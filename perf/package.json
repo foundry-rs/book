@@ -17,13 +17,13 @@
     "test": "vp test --run"
   },
   "dependencies": {
-    "@pierre/diffs": "1.6.4",
+    "@pierre/diffs": "1.7.1",
     "@pierre/trees": "1.0.0",
     "@vercel/functions": "^3.11.3",
     "@viz-js/viz": "3.31.0",
     "fflate": "0.8.3",
-    "hono": "^4.13.18",
-    "lucide-react": "^1.73.0",
+    "hono": "^4.13.20",
+    "lucide-react": "^1.78.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
