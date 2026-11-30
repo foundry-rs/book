@@ -51,6 +51,8 @@ export const cmdReference: SidebarItem[] = [
       { text: "getRecordedLogs", link: "/reference/cheatcodes/get-recorded-logs" },
       { text: "debugTraceRecording", link: "/reference/cheatcodes/debug-trace-recording" },
       { text: "setNonce", link: "/reference/cheatcodes/set-nonce" },
+      { text: "setNonceUnsafe", link: "/reference/cheatcodes/set-nonce-unsafe" },
+      { text: "resetNonce", link: "/reference/cheatcodes/reset-nonce" },
       { text: "getNonce", link: "/reference/cheatcodes/get-nonce" },
       { text: "mockCall", link: "/reference/cheatcodes/mock-call" },
       { text: "mockCalls", link: "/reference/cheatcodes/mock-calls" },
@@ -171,6 +173,7 @@ export const cmdReference: SidebarItem[] = [
     items: [
       { text: "sign", link: "/reference/cheatcodes/sign" },
       { text: "signCompact", link: "/reference/cheatcodes/sign-compact" },
+      { text: "signWithNonceUnsafe", link: "/reference/cheatcodes/sign-with-nonce-unsafe" },
       { text: "Ed25519", link: "/reference/cheatcodes/ed25519" },
       { text: "P256", link: "/reference/cheatcodes/p256" },
       { text: "secp256k1 arithmetic", link: "/reference/cheatcodes/ec-arithmetic" },
