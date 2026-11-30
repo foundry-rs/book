@@ -42,7 +42,6 @@ contract TokenV1 is UUPSUpgradeable, OwnableUpgradeable {
 
     function initialize(address owner) external initializer { // [!code hl]
         __Ownable_init(owner);
-        __UUPSUpgradeable_init();
     }
 
     function mint(address to, uint256 amount) external onlyOwner {
