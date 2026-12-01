@@ -233,6 +233,7 @@ export const cmdReference: SidebarItem[] = [
       { text: "shuffle", link: "/reference/cheatcodes/shuffle" },
       { text: "ensNamehash", link: "/reference/cheatcodes/ens-namehash" },
       { text: "foundryVersion", link: "/reference/cheatcodes/foundry-version" },
+      { text: "verbosity", link: "/reference/cheatcodes/verbosity" },
       { text: "eip712HashType", link: "/reference/cheatcodes/eip712-hash-type" },
       { text: "eip712HashStruct", link: "/reference/cheatcodes/eip712-hash-struct" },
       { text: "eip712HashTypedData", link: "/reference/cheatcodes/eip712-hash-typed-data" },
