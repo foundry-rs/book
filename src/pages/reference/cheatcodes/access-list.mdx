@@ -67,6 +67,7 @@ $ forge test --root src/snippets/projects/storage_warmth --match-contract Access
 
 - The list applies to transactions that start after `accessList`. It does not warm anything in the transaction already running, such as the test function itself.
 - Without call isolation, the test's calls run inside the test's own transaction, so the list does not apply to them. Pin isolation for tests that depend on it, for example with `/// forge-config: default.isolate = true`.
+- Calls to `view` and `pure` functions use `STATICCALL`, which call isolation does not run as a separate transaction, so they do not get the list.
 - `noAccessList` has no effect if no access list is set.
 - Access lists do not exist before the Berlin hard fork. With an earlier `evm_version`, the list is ignored.
 

@@ -59,4 +59,39 @@ contract AccessListTest {
         vm.assertEq(callGas(), base + 2400 + 1900 - 2100);
     }
     // [!endregion warm-entries]
+
+    /// Returns the gas of a `counter.number()` STATICCALL, using scratch space so that memory
+    /// expansion does not change the result.
+    function viewGas() internal view returns (uint256 used) {
+        address target = address(counter);
+        bytes4 selector = counter.number.selector;
+        assembly {
+            mstore(0, selector)
+            let start := gas()
+            if iszero(staticcall(gas(), target, 0, 4, 0, 32)) { revert(0, 0) }
+            used := sub(start, gas())
+        }
+    }
+
+    function testAccessListSkipsStaticCalls() public {
+        viewGas();
+        uint256 base = viewGas();
+
+        WarmthVm.AccessListItem[] memory access = new WarmthVm.AccessListItem[](1);
+        access[0] = WarmthVm.AccessListItem(address(0xbeef), new bytes32[](1));
+        vm.accessList(access);
+
+        // A `view` call is a STATICCALL, which isolation does not run as its own transaction.
+        vm.assertEq(viewGas(), base);
+    }
+
+    function testCoolMakesNextCallPayColdAccountAccess() public {
+        callGas();
+        uint256 base = callGas();
+
+        // The isolated call's slots start cold anyway, but the test's CALL pays 2600 instead of 100.
+        vm.cool(address(counter));
+        vm.assertEq(callGas(), base + 2500);
+        vm.assertEq(callGas(), base);
+    }
 }

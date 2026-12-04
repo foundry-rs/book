@@ -35,7 +35,7 @@ $ forge test --root src/snippets/projects/storage_warmth --match-contract Warmth
 ### Gotchas
 
 - Precompiles and the transaction's `block.coinbase` ([EIP-3651](https://eips.ethereum.org/EIPS/eip-3651)) stay warm, as do the accounts in the running transaction's access list. The transaction's recipient, such as the test contract, is cooled.
-- With [call isolation](/forge/testing#call-isolation), the default, each top-level call from the test runs as its own transaction that starts cold anyway, so `cool` on another contract does not change the gas of the next call to it.
+- With [call isolation](/forge/testing#call-isolation), the default, each top-level call from the test runs as its own transaction, so the slots of another contract are cold in the next call to it anyway. `cool` still cools the account in the test's own transaction, so the test's next call to it pays the 2600 gas cold account access instead of 100.
 
 ### Related Cheatcodes
 
