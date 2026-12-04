@@ -212,7 +212,9 @@ export function demoResponse(input: string) {
       (benchmark !== null && (!benchmark || benchmark.length > 256))
     )
       return Response.json({ error: 'Invalid history selection' }, { status: 400 })
-    const cutoff = historyCutoff(range as HistoryRange)
+    // The demo runs are a fixed snapshot, so ranges count back from its last update rather than
+    // the wall clock, which would empty the default 90-day view once the snapshot ages.
+    const cutoff = historyCutoff(range as HistoryRange, Date.parse(index.updatedAt))
     const [before, beforeCommit] = cursor?.split(',') ?? []
     return Response.json(
       historySeries(
