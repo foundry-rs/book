@@ -21,7 +21,7 @@ Returns the address of the deployment whose [`vm.label`](/reference/cheatcodes/l
 
 Forge records a deployed contract's label in the broadcast file when the script labels its address. This tells apart several deployments of the same contract, which [`getDeployment`](/reference/cheatcodes/get-deployment) cannot do.
 
-The cheatcode looks in the most recent run on that chain, from any script, that has a confirmed deployment with that label. Deployments include `CREATE` and `CREATE2` transactions and the contracts they create, listed under `additionalContracts`. A later run without a receipt for the label, such as an interrupted redeploy or a `dry-run` simulation, is skipped, so the previous deployment is returned.
+The cheatcode looks in the most recent run on that chain, from any script, that has a confirmed deployment with that label. Deployments include `CREATE` and `CREATE2` transactions and contracts created during any confirmed transaction, such as by a factory call, which the broadcast file lists under `additionalContracts`. A later run without a receipt for the label, such as an interrupted redeploy or a `dry-run` simulation, is skipped, so the previous deployment is returned.
 
 ### Parameters
 
