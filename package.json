@@ -23,7 +23,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
-    "vocs": "2.13.0",
+    "vocs": "2.14.1",
     "waku": "1.0.0-rc.5"
   },
   "devDependencies": {
