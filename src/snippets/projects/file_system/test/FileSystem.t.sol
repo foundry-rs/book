@@ -55,7 +55,7 @@ contract FileSystemTest {
     // [!endregion binary]
 
     // [!region metadata]
-    function testFsMetadata() public {
+    function testFsMetadata() public view {
         FsVm.FsMetadata memory file = vm.fsMetadata("fixtures/greeting.txt");
         vm.assertFalse(file.isDir);
         vm.assertEq(file.length, 12);
