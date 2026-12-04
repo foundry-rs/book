@@ -17,7 +17,7 @@ function fromRlp(bytes calldata rlp) external pure returns (bytes[] memory data)
 
 Both work on a flat list of byte strings. `fromRlp` fails on a payload that is a single item rather than a list (`Failed to decode RLP: unexpected string`), or on a list that contains another list (`Failed to decode RLP: unexpected list`).
 
-Useful for building raw transactions to sign or execute, and for reading fields out of a raw block header or transaction, for example one from `cast block <number> --raw`.
+Useful for building or reading flat RLP lists such as a legacy transaction, or a raw block header from `cast block <number> --raw`. Typed transactions (EIP-2718) start with a type byte and nest an access list, so `fromRlp` cannot decode them and `toRlp` cannot build them.
 
 ### Parameters
 
