@@ -390,13 +390,10 @@
     "promptAddress",
     "promptUint",
     "rememberKeys",
-    "resetNonce",
     "resolveEnv",
     "revertTo",
     "revertToAndDelete",
     "serializeUintToHex",
-    "setNonceUnsafe",
-    "signWithNonceUnsafe",
     "snapshot",
     "stopRecord",
     "tryFfi"
