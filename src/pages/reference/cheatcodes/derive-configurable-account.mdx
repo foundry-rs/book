@@ -63,7 +63,7 @@ $ forge test --root src/snippets/projects/configurable_accounts --match-contract
 ### Gotchas
 
 - List the owners in ascending address order. For a P-256 owner, the address is `keccak256(x || y)[12:]` of its public key, as in `p256Owner` above.
-- A configuration update changes the owners and version but not the address, so derive the address from the initial configuration.
+- A configuration update changes the owners, threshold and version but not the address, so derive the address from the initial configuration.
 
 ### Related Cheatcodes
 
