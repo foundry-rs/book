@@ -16,7 +16,7 @@ Returns the addresses of every deployment of `contractName` on `chainId`, read f
 
 `contractName` is matched against the `contractName` key of each transaction. A deployment is a `CREATE` or `CREATE2` transaction, and only transactions with a receipt are returned.
 
-The cheatcode reads every timestamped run file under the [`broadcast`](/config/reference/project#broadcast) directory, from any script, and skips `-latest` files. The result is sorted newest first: by run file timestamp, then by block number within a run.
+The cheatcode reads every timestamped run file under the [`broadcast`](/config/reference/project#broadcast) directory, from any script, and skips `-latest` files. The result is sorted newest first: by run file timestamp, then by block number within a run. Transactions in the same block stay in the order the script sent them, oldest first.
 
 ### Parameters
 

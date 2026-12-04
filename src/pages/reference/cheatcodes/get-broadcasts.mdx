@@ -19,7 +19,7 @@ Returns every transaction for `contractName` on `chainId` with type `txType`, re
 
 `contractName` is matched against the `contractName` key of each transaction. Only transactions with a receipt are returned.
 
-The cheatcode reads every timestamped run file under the [`broadcast`](/config/reference/project#broadcast) directory, from any script, and skips `-latest` files. The result is sorted newest first: by run file timestamp, then by block number within a run.
+The cheatcode reads every timestamped run file under the [`broadcast`](/config/reference/project#broadcast) directory, from any script, and skips `-latest` files. The result is sorted newest first: by run file timestamp, then by block number within a run. Transactions in the same block stay in the order the script sent them, oldest first.
 
 ### Parameters
 

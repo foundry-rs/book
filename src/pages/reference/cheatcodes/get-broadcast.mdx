@@ -30,7 +30,7 @@ Returns the most recent transaction of type `txType` for `contractName` on `chai
 
 `contractName` is matched against the `contractName` key of each transaction. For a call, this is the contract that was called. Only transactions with a receipt count.
 
-The cheatcode reads every timestamped run file under the [`broadcast`](/config/reference/project#broadcast) directory, from any script, and skips `-latest` files. It picks the newest run file on that chain with a matching transaction, then returns the one in the highest block.
+The cheatcode reads every timestamped run file under the [`broadcast`](/config/reference/project#broadcast) directory, from any script, and skips `-latest` files. It picks the newest run file on that chain with a matching transaction, then returns the one in the highest block. If several share that block, it returns the one the script sent first.
 
 ### Parameters
 
