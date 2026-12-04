@@ -6,12 +6,12 @@ import {Vault} from "../../src/Vault.sol";
 
 contract ExpectRevertNewTest is Base {
     // [!region before]
-    // Passes before 1.10.1, fails on 1.10.1.
+    // Passes on 1.8.0 through 1.10.0, fails from 1.10.1.
     function test_RevertWhen_ZeroCap_thenDeposit() public {
         vm.expectRevert(bytes("zero cap"));
         new Vault(0);
 
-        // Before 1.10.1 the test ended at `new`, so this never ran.
+        // On 1.8.0 through 1.10.0 the test ended at `new`, so this never ran.
         Vault vault = new Vault(1_000);
         vault.deposit(500); // reverts: "too much"
     }
