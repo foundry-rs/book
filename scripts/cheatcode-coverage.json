@@ -347,7 +347,6 @@
     "writeToml"
   ],
   "knownMissing": [
-    "accessList",
     "assertApproxEqAbs",
     "assertApproxEqAbsDecimal",
     "assertApproxEqRel",
@@ -366,8 +365,6 @@
     "assertNotEqDecimal",
     "assertTrue",
     "attachBlob",
-    "cool",
-    "coolSlot",
     "deleteSnapshot",
     "deleteSnapshots",
     "envExists",
@@ -377,7 +374,6 @@
     "getArtifactPathByDeployedCode",
     "getRawBlockHeader",
     "interceptInitcode",
-    "noAccessList",
     "parseJsonAddressArray",
     "parseJsonBoolArray",
     "parseJsonBytes32Array",
@@ -405,7 +401,6 @@
     "snapshot",
     "stopRecord",
     "toRlp",
-    "tryFfi",
-    "warmSlot"
+    "tryFfi"
   ]
 }
