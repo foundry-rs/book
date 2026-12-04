@@ -369,7 +369,6 @@
     "deleteSnapshots",
     "envExists",
     "eth_getLogs",
-    "fromRlp",
     "getArtifactPathByCode",
     "getArtifactPathByDeployedCode",
     "getRawBlockHeader",
@@ -400,7 +399,6 @@
     "signWithNonceUnsafe",
     "snapshot",
     "stopRecord",
-    "toRlp",
     "tryFfi"
   ]
 }
