@@ -169,10 +169,12 @@ for (const document of documents.values()) {
   }
 }
 
+const updatedAt = '2026-09-03T12:00:00.000Z'
+
 const index: RunIndex = {
   runs: summaries,
   schemaVersion: 1,
-  updatedAt: '2026-09-03T12:00:00.000Z',
+  updatedAt,
 }
 
 export function demoResponse(input: string) {
@@ -214,7 +216,7 @@ export function demoResponse(input: string) {
       return Response.json({ error: 'Invalid history selection' }, { status: 400 })
     // The demo runs are a fixed snapshot, so ranges count back from its last update rather than
     // the wall clock, which would empty the default 90-day view once the snapshot ages.
-    const cutoff = historyCutoff(range as HistoryRange, Date.parse(index.updatedAt))
+    const cutoff = historyCutoff(range as HistoryRange, Date.parse(updatedAt))
     const [before, beforeCommit] = cursor?.split(',') ?? []
     return Response.json(
       historySeries(
