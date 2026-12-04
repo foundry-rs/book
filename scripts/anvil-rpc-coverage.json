@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "repository": "foundry-rs/foundry",
-    "commit": "44f64f5ae61c989ed93d5405dc4ed04c5a13b55b",
+    "commit": "f20c90f0ea198b7612f3c78b090932aed1b80f2d",
     "path": "crates/anvil/core/src/eth/mod.rs"
   },
   "methods": [
@@ -19,6 +19,8 @@
     "anvil_getBlobsByTransactionHash",
     "anvil_getGenesisTime",
     "anvil_getIntervalMining",
+    "anvil_getLastBlockWallTime",
+    "anvil_getMiningPaused",
     "anvil_impersonateAccount",
     "anvil_impersonateSignature",
     "anvil_increaseTime",
@@ -46,7 +48,9 @@
     "anvil_setIntervalMining",
     "anvil_setLoggingEnabled",
     "anvil_setMinGasPrice",
+    "anvil_setMiningPaused",
     "anvil_setNextBlockBaseFeePerGas",
+    "anvil_setNextBlockParentBeaconBlockRoot",
     "anvil_setNextBlockPrevRandao",
     "anvil_setNextBlockTimestamp",
     "anvil_setNonce",
@@ -56,6 +60,9 @@
     "anvil_setValidatorFeeToken",
     "anvil_snapshot",
     "anvil_stopImpersonatingAccount",
+    "anvil_tempoConsensusIdentity",
+    "anvil_tempoCreateToken",
+    "anvil_tempoRotateConsensusIdentity",
     "evm_mine"
   ],
   "knownMissing": []
