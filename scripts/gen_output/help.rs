@@ -11,7 +11,7 @@ regex = "1"
 use clap::Parser;
 use regex::Regex;
 use std::borrow::Cow;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::io;
 use std::iter::once;
@@ -66,6 +66,10 @@ struct Args {
     #[arg(long)]
     sidebar_file: Option<PathBuf>,
 
+    /// Directory containing stable binaries to compare against the nightly commands.
+    #[arg(long)]
+    stable_bin_dir: Option<PathBuf>,
+
     /// Commands to generate markdown for.
     #[arg(required = true, num_args = 1..)]
     commands: Vec<PathBuf>,
@@ -84,15 +88,8 @@ fn write_file(file_path: &Path, content: &str) -> io::Result<()> {
     fs::write(file_path, content)
 }
 
-fn main() -> io::Result<()> {
-    let args = Args::parse();
-    debug_assert!(args.commands.len() >= 1);
-
-    let out_dir = args.out_dir;
-    fs::create_dir_all(&out_dir)?;
-
-    let mut todo_iter: Vec<Cmd> = args
-        .commands
+fn collect_commands(commands: &[PathBuf], verbose: bool) -> io::Result<Vec<(Cmd<'_>, String)>> {
+    let mut todo_iter: Vec<Cmd> = commands
         .iter()
         .rev() // reverse to keep the order (pop)
         .map(|path| Cmd::new(path, vec![]))
@@ -102,7 +99,7 @@ fn main() -> io::Result<()> {
     // Iterate over all commands and their subcommands.
     while let Some(cmd) = todo_iter.pop() {
         let (new_subcmds, stdout) = get_entry(&cmd)?;
-        if args.verbose && !new_subcmds.is_empty() {
+        if verbose && !new_subcmds.is_empty() {
             println!("Found subcommands for `{cmd}`: {}", new_subcmds.join(", "));
         }
         // Add new subcommands to todo_iter (so that they are processed in the correct order).
@@ -119,9 +116,40 @@ fn main() -> io::Result<()> {
         output.push((cmd, stdout));
     }
 
+    Ok(output)
+}
+
+fn main() -> io::Result<()> {
+    let args = Args::parse();
+    debug_assert!(args.commands.len() >= 1);
+
+    let out_dir = args.out_dir;
+    fs::create_dir_all(&out_dir)?;
+
+    let output = collect_commands(&args.commands, args.verbose)?;
+    let stable = if let Some(dir) = args.stable_bin_dir {
+        let binaries: Vec<_> = args
+            .commands
+            .iter()
+            .map(|path| dir.join(path.file_name().unwrap()))
+            .collect();
+        let commands = collect_commands(&binaries, false)?;
+        Some(
+            commands
+                .iter()
+                .map(|(cmd, _)| cmd.to_string())
+                .collect::<HashSet<_>>(),
+        )
+    } else {
+        None
+    };
+
     // Generate markdown files.
     for (cmd, stdout) in &output {
-        cmd_markdown(&out_dir, cmd, stdout)?;
+        let nightly_only = stable
+            .as_ref()
+            .is_some_and(|names| !names.contains(&cmd.to_string()));
+        cmd_markdown(&out_dir, cmd, stdout, nightly_only)?;
     }
 
     // Skip generating SUMMARY.mdx as it's not needed for vocs
@@ -207,13 +235,15 @@ fn parse_sub_commands(s: &str) -> Vec<String> {
 }
 
 /// Writes the markdown for a command to out_dir.
-fn cmd_markdown(out_dir: &Path, cmd: &Cmd, stdout: &str) -> io::Result<()> {
+fn cmd_markdown(out_dir: &Path, cmd: &Cmd, stdout: &str, nightly_only: bool) -> io::Result<()> {
     let (description, _) = parse_description(stdout);
     let description = normalize_description(cmd, description);
     let provenance = format!(
         "_Generated from `{cmd} --help`; see [CLI reference versions](/reference/versions). Regenerate this page instead of editing it directly._"
     );
-    let generation_note = if cmd.subcommands.is_empty() {
+    let generation_note = if nightly_only {
+        "\n\n:::note[Nightly only]\nThis command is available in the nightly build. The [stable release used for comparison](/reference/versions) does not include it.\n:::"
+    } else if cmd.subcommands.is_empty() {
         "\n\n:::note[Generated CLI reference]\nThis reference is generated from the installed command's `--help` output. See [CLI reference versions](/reference/versions) for the exact binaries used.\n:::"
     } else {
         ""
