@@ -1,0 +1,65 @@
+---
+description: Replaces ${VAR} environment variable placeholders in a string
+---
+
+## `resolveEnv`
+
+### Signature
+
+```solidity
+function resolveEnv(string calldata input) external returns (string memory);
+```
+
+### Description
+
+Returns `input` with every `${NAME}` placeholder replaced by the value of the environment variable `NAME`. This is the same placeholder syntax Foundry uses in `foundry.toml`, for example in `[rpc_endpoints]`.
+
+Whitespace inside the braces is ignored, so `${ NAME }` resolves like `${NAME}`. A string without placeholders is returned unchanged.
+
+### Parameters
+
+| Parameter | Type     | Description                                 |
+|-----------|----------|---------------------------------------------|
+| `input`   | `string` | The string with `${NAME}` placeholders      |
+
+### Returns
+
+| Type     | Description                                   |
+|----------|-----------------------------------------------|
+| `string` | `input` with every placeholder replaced       |
+
+### Examples
+
+```solidity [test/ResolveEnv.t.sol]
+// [!include ~/snippets/projects/env_vars/test/ResolveEnv.t.sol:resolve-env]
+```
+
+Only the `${NAME}` form is a placeholder. A bare `$NAME` is left as it is:
+
+```solidity [test/ResolveEnv.t.sol]
+// [!include ~/snippets/projects/env_vars/test/ResolveEnv.t.sol:resolve-env-bare]
+```
+
+### Gotchas
+
+:::warning
+If any placeholder names a variable that is not set, the whole call reverts with:
+
+```
+vm.resolveEnv: failed to resolve env var: environment variable `NAME` not found
+```
+
+Check the variable with [`envExists`](/reference/cheatcodes/env-exists) first if it may be missing.
+:::
+
+```solidity [test/ResolveEnv.t.sol]
+// [!include ~/snippets/projects/env_vars/test/ResolveEnv.t.sol:resolve-env-missing]
+```
+
+- Values are substituted once. A value that itself contains `${OTHER}` is returned as written and is not resolved again.
+
+### Related Cheatcodes
+
+- [`envExists`](/reference/cheatcodes/env-exists) - Check whether an environment variable is set
+- [`envString`](/reference/cheatcodes/env-string) - Read environment variables as strings
+- [`setEnv`](/reference/cheatcodes/set-env) - Set environment variables

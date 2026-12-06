@@ -154,6 +154,8 @@ export const cmdReference: SidebarItem[] = [
       { text: "unixTime", link: "/reference/cheatcodes/unix-time" },
       { text: "setEnv", link: "/reference/cheatcodes/set-env" },
       { text: "envOr", link: "/reference/cheatcodes/env-or" },
+      { text: "envExists", link: "/reference/cheatcodes/env-exists" },
+      { text: "resolveEnv", link: "/reference/cheatcodes/resolve-env" },
       { text: "envBool", link: "/reference/cheatcodes/env-bool" },
       { text: "envUint", link: "/reference/cheatcodes/env-uint" },
       { text: "envInt", link: "/reference/cheatcodes/env-int" },

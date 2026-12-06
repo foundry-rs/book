@@ -1,0 +1,47 @@
+---
+description: Checks whether an environment variable is set
+---
+
+## `envExists`
+
+### Signature
+
+```solidity
+function envExists(string calldata name) external view returns (bool result);
+```
+
+### Description
+
+Returns `true` if the environment variable `name` is set, and `false` otherwise. Unlike [`envString`](/reference/cheatcodes/env-string) and the other `env*` cheatcodes, it never reverts when the variable is missing.
+
+### Parameters
+
+| Parameter | Type     | Description                   |
+|-----------|----------|-------------------------------|
+| `name`    | `string` | The environment variable name |
+
+### Returns
+
+| Parameter | Type   | Description                              |
+|-----------|--------|------------------------------------------|
+| `result`  | `bool` | `true` if the variable is set, else `false` |
+
+### Examples
+
+```solidity [test/EnvExists.t.sol]
+// [!include ~/snippets/projects/env_vars/test/EnvExists.t.sol:env-exists]
+```
+
+### Gotchas
+
+- A variable set to an empty string exists, so `envExists` returns `true` for it:
+
+```solidity [test/EnvExists.t.sol]
+// [!include ~/snippets/projects/env_vars/test/EnvExists.t.sol:env-exists-empty]
+```
+
+### Related Cheatcodes
+
+- [`envOr`](/reference/cheatcodes/env-or) - Read environment variables with default values
+- [`resolveEnv`](/reference/cheatcodes/resolve-env) - Replace `${VAR}` placeholders in a string
+- [`setEnv`](/reference/cheatcodes/set-env) - Set environment variables
