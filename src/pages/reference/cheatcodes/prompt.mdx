@@ -10,13 +10,18 @@ description: Displays an interactive prompt for user input in scripts
 function prompt(string calldata promptText) external returns (string memory input);
 function promptSecret(string calldata promptText) external returns (string memory input);
 function promptSecretUint(string calldata promptText) external returns (uint256);
+function promptAddress(string calldata promptText) external returns (address);
+function promptUint(string calldata promptText) external returns (uint256);
 ```
 
 ### Description
 
 Displays an interactive prompt to the user for inserting arbitrary data.
 
-`vm.prompt` displays an interactive input, while `vm.promptSecret` and `vm.promptSecretUint` display a hidden input, used for passwords and other secret information that should not leak to the terminal.
+- `vm.prompt`, `vm.promptAddress`, and `vm.promptUint` display a visible interactive input. `vm.promptAddress` parses the entered value as an `address`, and `vm.promptUint` parses it as a `uint256`.
+- `vm.promptSecret` and `vm.promptSecretUint` display a hidden input, used for passwords and other secret information that should not leak to the terminal.
+
+The typed variants (`promptAddress`, `promptUint`, and `promptSecretUint`) parse the entered text using the same rules as [`parseAddress`](/reference/cheatcodes/parse-address) and [`parseUint`](/reference/cheatcodes/parse-uint), and revert if the input cannot be parsed as the target type.
 
 ### Parameters
 
@@ -26,10 +31,11 @@ Displays an interactive prompt to the user for inserting arbitrary data.
 
 ### Returns
 
-| Type      | Description                                              |
-| --------- | -------------------------------------------------------- |
-| `string`  | The user's input (for `prompt` and `promptSecret`)       |
-| `uint256` | The user's input parsed as uint (for `promptSecretUint`) |
+| Type      | Description                                                            |
+| --------- | ---------------------------------------------------------------------- |
+| `string`  | The user's input (for `prompt` and `promptSecret`)                     |
+| `address` | The user's input parsed as an address (for `promptAddress`)            |
+| `uint256` | The user's input parsed as a `uint256` (for `promptUint` and `promptSecretUint`) |
 
 ### Configuration
 
@@ -64,14 +70,14 @@ string memory rpcEndpoint = vm.prompt("RPC endpoint");
 vm.createSelectFork(rpcEndpoint);
 ```
 
-#### Parse user input into native types
+#### Prompt directly for native types
 
-Use string parsing cheatcodes to parse user responses:
+Use `vm.promptAddress`, `vm.promptUint`, and `vm.promptSecretUint` to read typed inputs directly without wrapping `vm.prompt` in parsing cheatcodes (for other types, combine `vm.prompt` with string parsing cheatcodes):
 
 ```solidity [script/Transfer.s.sol]
-uint privateKey = vm.promptSecretUint("Private key");
-address to = vm.parseAddress(vm.prompt("Send to"));
-uint amount = vm.parseUint(vm.prompt("Amount (wei)"));
+uint256 privateKey = vm.promptSecretUint("Private key");
+address to = vm.promptAddress("Send to");
+uint256 amount = vm.promptUint("Amount (wei)");
 vm.broadcast(privateKey);
 payable(to).transfer(amount);
 ```
