@@ -263,6 +263,49 @@ max_block_delay = 1000
 
 Foundry will fuzz both the call sequence and the time or block distance between calls. This is especially useful for vesting, auctions, TWAPs, cooldowns, and any logic that depends on `block.timestamp` or `block.number`.
 
+#### Gas starvation
+
+Use `gas_starvation_weight` to find contracts that ignore a call that ran out of gas:
+
+```toml [foundry.toml]
+[invariant]
+gas_starvation_weight = 10 # Percent of handler calls
+```
+
+A contract can ignore that a call it made failed, through `try`/`catch` or an unchecked low-level call, and continue with inconsistent state:
+
+```solidity
+contract Vault {
+    Ledger public immutable ledger = new Ledger();
+    uint256 public paid;
+
+    // Ignores that the ledger ran out of gas.
+    function payWithLowLevelCall() external {
+        ++paid;
+        (bool recorded,) = address(ledger).call(abi.encodeCall(Ledger.record, ()));
+        recorded;
+    }
+}
+```
+
+A caller reaches this path with a low gas limit, but a normal campaign gives every call all its gas, so it never does. With this setting, Foundry runs the selected handler calls twice from the same state. The second run limits one call that the handler makes to another contract to less gas than it used. Foundry keeps the second run only when the limited call still succeeds although a call below it ran out of gas. Otherwise it keeps the normal run, so a call that only reverts for lack of gas never fails your test, and your handler code never runs short of gas.
+
+The counterexample names the starved call and its gas limit:
+
+```text
+[FAIL: payment not recorded]
+	[Sequence] (original: 15, shrunk: 1)
+		sender=0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 addr=[test/GasStarvation.t.sol:LowLevelCallHandler]0x2e234DAe75C793f67A35089C9d99245E1C58470b starved_call=0 starved_gas=476205 calldata=pay() args=[]
+```
+
+`starved_call` is the position of the call among the calls that the handler made to other contracts, and `starved_gas` is its gas limit. Foundry stores both with the persisted failure and the corpus, and replays them.
+
+Keep these limits in mind:
+
+- Each selected handler call executes twice, so higher values lower the campaign throughput.
+- Foundry limits only the direct calls of the handler. If your handler calls through a helper, such as an actor proxy that returns the result of a failed call, Foundry treats the helper as the contract that ignored the failure.
+- Campaigns with `call_override` ignore the setting.
+
 #### Optimization mode
 
 If an invariant function returns `int256` instead of asserting, Foundry switches from "find a failure" mode to "maximize this value" mode:
