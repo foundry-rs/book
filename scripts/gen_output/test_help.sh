@@ -16,7 +16,8 @@ case "$*" in
     if [[ "$0" == */nightly/* || -n "${PROMOTED:-}" ]]; then
       printf '\nCommands:\n  build\n'
     fi ;;
-  'build --help'|'cache build --help') echo 'Build' ;;
+  'build --help'|'cache build --help')
+    printf 'Read input with read value <<< text\n\nUsage: forge build\n  Example: read value <<< text\n' ;;
   *) exit 1 ;;
 esac
 EOF
@@ -29,6 +30,9 @@ generate() {
 
 generate --stable-bin-dir "$tmp/stable"
 grep -q 'Nightly only' "$tmp/pages/cache/build.mdx"
+# MDX parses bare angle brackets as tags. The terminal block must stay literal.
+grep -qx 'Read input with read value &lt;&lt;&lt; text' "$tmp/pages/build.mdx"
+grep -qx '  Example: read value <<< text' "$tmp/pages/build.mdx"
 if grep -q 'Nightly only' "$tmp/pages/build.mdx"; then
   echo 'A stable command was marked as nightly' >&2
   exit 1

@@ -289,7 +289,8 @@ fn yaml_double_quote(value: &str) -> String {
 /// Returns the markdown for a command's help output.
 fn help_markdown(cmd: &Cmd, stdout: &str) -> String {
     let (description, s) = parse_description(stdout);
-    let processed_description = preprocess_help(description);
+    // A shell here-string in prose looks like an opening tag to MDX.
+    let processed_description = preprocess_help(description).replace("<<<", "&lt;&lt;&lt;");
     let help = preprocess_help(s.trim());
     format!("{processed_description}\n\n:::terminal\n\n```bash\n$ {cmd} --help\n```\n\n```txt\n{help}\n```\n\n:::")
 }
