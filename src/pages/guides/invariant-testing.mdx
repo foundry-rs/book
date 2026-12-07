@@ -303,7 +303,9 @@ The counterexample names the starved call and its gas limit:
 Keep these limits in mind:
 
 - Each selected handler call executes twice, so higher values lower the campaign throughput.
-- Foundry limits only the direct calls of the handler. If your handler calls through a helper, such as an actor proxy that returns the result of a failed call, Foundry treats the helper as the contract that ignored the failure.
+- Foundry limits only the direct calls of the handler, and not the calls of a contract that the handler creates. If your handler calls through a helper, such as an actor proxy that returns the result of a failed call, Foundry treats the helper as the contract that ignored the failure.
+- A call that transfers value keeps the 2300 gas stipend that the network adds to it.
+- A handler call that uses a cheatcode with effects outside the EVM, such as `vm.writeLine`, `vm.ffi` or `vm.setEnv`, runs once and is not limited.
 - Campaigns with `call_override` ignore the setting.
 
 #### Optimization mode
