@@ -1,0 +1,76 @@
+---
+description: Returns the path to the artifact of a project contract given its deployed bytecode
+---
+
+## `getArtifactPathByDeployedCode`
+
+### Signature
+
+```solidity
+function getArtifactPathByDeployedCode(bytes calldata deployedCode) external view returns (string memory path);
+```
+
+### Description
+
+Returns the path to the artifact JSON file of the project contract whose **deployed** bytecode (aka runtime bytecode) matches `deployedCode`. The path is absolute and points into the project's `out` directory, for example `/path/to/project/out/Counter.sol/Counter.json`.
+
+Use it to find out which project contract runs at an address, by passing `address(target).code`.
+
+The comparison is not byte-for-byte. Foundry picks the artifact whose bytecode is most similar to `deployedCode`, so deployed code that holds `immutable` values still matches its artifact.
+
+### Parameters
+
+| Parameter      | Type    | Description                              |
+|----------------|---------|------------------------------------------|
+| `deployedCode` | `bytes` | The deployed (runtime) bytecode to match |
+
+### Returns
+
+| Parameter | Type     | Description                                 |
+|-----------|----------|---------------------------------------------|
+| `path`    | `string` | The absolute path to the artifact JSON file |
+
+### Examples
+
+Find the artifact of a deployed contract, then deploy a fresh copy of it with [`deployCode`](/reference/cheatcodes/deploy-code):
+
+:::code-group
+
+```solidity [test/ArtifactPath.t.sol]
+// [!include ~/snippets/projects/artifact_paths/test/ArtifactPath.t.sol:by-deployed-code]
+```
+
+```solidity [src/Counter.sol]
+// [!include ~/snippets/projects/artifact_paths/src/Counter.sol]
+```
+
+:::
+
+A contract with an `immutable` still matches:
+
+:::code-group
+
+```solidity [test/ArtifactPath.t.sol]
+// [!include ~/snippets/projects/artifact_paths/test/ArtifactPath.t.sol:by-deployed-code-immutable]
+```
+
+```solidity [src/Token.sol]
+// [!include ~/snippets/projects/artifact_paths/src/Token.sol]
+```
+
+:::
+
+```bash
+$ forge test --root src/snippets/projects/artifact_paths --match-contract ArtifactPathTest
+```
+
+### Gotchas
+
+- If no artifact matches, the cheatcode reverts with `vm.getArtifactPathByDeployedCode: no matching artifact found`.
+- Only contracts compiled as part of the project have artifacts to match, including test contracts.
+
+### Related Cheatcodes
+
+- [`getArtifactPathByCode`](/reference/cheatcodes/get-artifact-path-by-code) - Returns the artifact path given creation bytecode
+- [`getDeployedCode`](/reference/cheatcodes/get-deployed-code) - Returns the runtime bytecode of an artifact
+- [`deployCode`](/reference/cheatcodes/deploy-code) - Deploys a contract from an artifact
