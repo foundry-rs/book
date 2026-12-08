@@ -1,0 +1,79 @@
+---
+description: Returns the path to the artifact of a project contract given its creation bytecode
+---
+
+## `getArtifactPathByCode`
+
+### Signature
+
+```solidity
+function getArtifactPathByCode(bytes calldata code) external view returns (string memory path);
+```
+
+### Description
+
+Returns the path to the artifact JSON file of the project contract whose **creation** bytecode matches `code`. The path is absolute and points into the project's `out` directory, for example `/path/to/project/out/Counter.sol/Counter.json`.
+
+`code` can end with ABI-encoded constructor arguments: the cheatcode decodes them with the contract's constructor and ignores them when it compares the bytecode.
+
+The comparison is not byte-for-byte. Foundry picks the artifact whose bytecode is most similar to `code`, so small differences such as a changed metadata hash still match.
+
+### Parameters
+
+| Parameter | Type    | Description                                                     |
+|-----------|---------|-----------------------------------------------------------------|
+| `code`    | `bytes` | The creation bytecode, optionally followed by constructor arguments |
+
+### Returns
+
+| Parameter | Type     | Description                               |
+|-----------|----------|-------------------------------------------|
+| `path`    | `string` | The absolute path to the artifact JSON file |
+
+### Examples
+
+:::code-group
+
+```solidity [test/ArtifactPath.t.sol]
+// [!include ~/snippets/projects/artifact_paths/test/ArtifactPath.t.sol:by-code]
+```
+
+```solidity [src/Counter.sol]
+// [!include ~/snippets/projects/artifact_paths/src/Counter.sol]
+```
+
+:::
+
+With constructor arguments appended:
+
+:::code-group
+
+```solidity [test/ArtifactPath.t.sol]
+// [!include ~/snippets/projects/artifact_paths/test/ArtifactPath.t.sol:by-code-args]
+```
+
+```solidity [src/Token.sol]
+// [!include ~/snippets/projects/artifact_paths/src/Token.sol]
+```
+
+:::
+
+```bash
+$ forge test --root src/snippets/projects/artifact_paths --match-contract ArtifactPathTest
+```
+
+### Gotchas
+
+- If no artifact matches, the cheatcode reverts with `vm.getArtifactPathByCode: no matching artifact found`:
+
+```solidity [test/ArtifactPath.t.sol]
+// [!include ~/snippets/projects/artifact_paths/test/ArtifactPath.t.sol:no-match]
+```
+
+- Only contracts compiled as part of the project have artifacts to match, including test contracts.
+
+### Related Cheatcodes
+
+- [`getArtifactPathByDeployedCode`](/reference/cheatcodes/get-artifact-path-by-deployed-code) - Returns the artifact path given runtime bytecode
+- [`getCode`](/reference/cheatcodes/get-code) - Returns the creation bytecode of an artifact
+- [`projectRoot`](/reference/cheatcodes/project-root) - Returns the root directory of the project
