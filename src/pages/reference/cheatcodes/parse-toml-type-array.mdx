@@ -1,0 +1,43 @@
+---
+description: Parses a TOML array and coerces its elements to a described Solidity type
+---
+
+## `parseTomlTypeArray`
+
+### Signature
+
+```solidity
+function parseTomlTypeArray(string calldata toml, string calldata key, string calldata typeDescription) external pure returns (bytes memory);
+```
+
+### Description
+
+Parses the TOML array at `key` and coerces every element to the type described by `typeDescription`, returning the ABI-encoded array.
+
+This is the array variant of [`parseTomlType`](/reference/cheatcodes/parse-toml-type) and the TOML version of [`parseJsonTypeArray`](/reference/cheatcodes/parse-json-type-array): `typeDescription` describes a single element, and the result decodes as a dynamic array of that type. An array of tables (`[[items]]`) decodes as an array of structs.
+
+### Parameters
+
+| Parameter         | Type     | Description                                          |
+|-------------------|----------|------------------------------------------------------|
+| `toml`            | `string` | The TOML string to parse                             |
+| `key`             | `string` | The JSONPath key of the array                        |
+| `typeDescription` | `string` | Solidity type or EIP-712 `encodeType` description of one element |
+
+### Returns
+
+| Type    | Description                                          |
+|---------|------------------------------------------------------|
+| `bytes` | The ABI-encoded array, ready for `abi.decode`        |
+
+### Examples
+
+```solidity [test/TypedParsing.t.sol]
+// [!include ~/snippets/projects/typed_parsing/test/TypedParsing.t.sol:toml-type-array]
+```
+
+### Related Cheatcodes
+
+- [`parseTomlType`](/reference/cheatcodes/parse-toml-type) - Parse a single value with a type description
+- [`parseToml`](/reference/cheatcodes/parse-toml) - Parse TOML with inferred types
+- [`parseJsonTypeArray`](/reference/cheatcodes/parse-json-type-array) - Parse a JSON array with a type description

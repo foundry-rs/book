@@ -1,0 +1,48 @@
+---
+description: Parses TOML and coerces it to a described Solidity type in field order
+---
+
+## `parseTomlType`
+
+### Signature
+
+```solidity
+function parseTomlType(string calldata toml, string calldata typeDescription) external pure returns (bytes memory);
+function parseTomlType(string calldata toml, string calldata key, string calldata typeDescription) external pure returns (bytes memory);
+```
+
+### Description
+
+Parses a string of TOML data and coerces it to the type described by `typeDescription`, returning the ABI-encoded value for use with `abi.decode`.
+
+This is the TOML version of [`parseJsonType`](/reference/cheatcodes/parse-json-type). Fields are encoded in the order given by the type description, whatever the order of the keys in the TOML table.
+
+`typeDescription` is either a plain Solidity type (for example `uint256` or `address[]`) or an EIP-712 style `encodeType` string such as `Item(uint256 a,string b)`. Nested structs append their definitions, exactly as in EIP-712: `Order(Item item,address maker)Item(uint256 a,string b)`. You can generate these strings for the structs in your project with `forge eip712`.
+
+The overload with `key` parses only the value at the given [JSONPath](/reference/cheatcodes/parse-toml#jsonpath-key-syntax) key, such as `.item`. It reverts if the key does not exist.
+
+### Parameters
+
+| Parameter         | Type     | Description                                          |
+|-------------------|----------|------------------------------------------------------|
+| `toml`            | `string` | The TOML string to parse                             |
+| `key`             | `string` | The JSONPath key to parse (optional)                 |
+| `typeDescription` | `string` | Solidity type or EIP-712 `encodeType` description    |
+
+### Returns
+
+| Type    | Description                                    |
+|---------|------------------------------------------------|
+| `bytes` | The ABI-encoded value, ready for `abi.decode`  |
+
+### Examples
+
+```solidity [test/TypedParsing.t.sol]
+// [!include ~/snippets/projects/typed_parsing/test/TypedParsing.t.sol:toml-type]
+```
+
+### Related Cheatcodes
+
+- [`parseToml`](/reference/cheatcodes/parse-toml) - Parse TOML with inferred types
+- [`parseTomlTypeArray`](/reference/cheatcodes/parse-toml-type-array) - Parse a TOML array with a type description
+- [`parseJsonType`](/reference/cheatcodes/parse-json-type) - Parse JSON with a type description
