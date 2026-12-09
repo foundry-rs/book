@@ -387,8 +387,6 @@
     "parseTomlStringArray",
     "parseTomlType",
     "parseTomlTypeArray",
-    "promptAddress",
-    "promptUint",
     "rememberKeys",
     "resolveEnv",
     "revertTo",
