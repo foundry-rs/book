@@ -69,6 +69,7 @@ export const cmdReference: SidebarItem[] = [
       { text: "resumeGasMetering", link: "/reference/cheatcodes/resume-gas-metering" },
       { text: "lastFrameGas", link: "/reference/cheatcodes/last-frame-gas" },
       { text: "txGasPrice", link: "/reference/cheatcodes/tx-gas-price" },
+      { text: "nextCallGasPrice", link: "/reference/cheatcodes/next-call-gas-price" },
       { text: "warmSlot", link: "/reference/cheatcodes/warm-slot" },
       { text: "coolSlot", link: "/reference/cheatcodes/cool-slot" },
       { text: "cool", link: "/reference/cheatcodes/cool" },
