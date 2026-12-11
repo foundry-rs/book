@@ -18,7 +18,7 @@ function nextCallGasPrice(uint256 newGasPrice) external;
 
 Sets `tx.gasprice` for the next call or contract creation made at the current call depth, like [`prank`](/reference/cheatcodes/prank) does for `msg.sender`. Calls that the next call makes see the same gas price. When the call returns or reverts, `tx.gasprice` goes back to its previous value.
 
-The next call is the next `CALL`, `STATICCALL`, plain ETH transfer or `new` from the current contract. Other cheatcode calls in between do not use it up.
+The next call is the next `CALL`, `STATICCALL`, plain ETH transfer or `new` from the current contract. [`deployCode`](/reference/cheatcodes/deploy-code) counts too, since it creates the contract as a create made by the current contract. Other cheatcode calls in between do not use it up.
 
 A gas price from [`txGasPrice`](/reference/cheatcodes/tx-gas-price) takes precedence. If `vm.txGasPrice` is set before or during the call, that price applies and stays after the call returns. A price set by `nextCallGasPrice` in a call that ends without making another call is dropped.
 
