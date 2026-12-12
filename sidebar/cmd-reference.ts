@@ -170,6 +170,8 @@ export const cmdReference: SidebarItem[] = [
       { text: "parseJsonKeys", link: "/reference/cheatcodes/parse-json-keys" },
       { text: "parseJsonType", link: "/reference/cheatcodes/parse-json-type" },
       { text: "parseJsonTypeArray", link: "/reference/cheatcodes/parse-json-type-array" },
+      { text: "parseTomlType", link: "/reference/cheatcodes/parse-toml-type" },
+      { text: "parseTomlTypeArray", link: "/reference/cheatcodes/parse-toml-type-array" },
       { text: "parseTomlKeys", link: "/reference/cheatcodes/parse-toml-keys" },
       { text: "serializeJson", link: "/reference/cheatcodes/serialize-json" },
       { text: "serializeJsonType", link: "/reference/cheatcodes/serialize-json-type" },
