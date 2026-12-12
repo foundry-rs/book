@@ -18,11 +18,17 @@ $ cast send $TO --value 1ether --private-key $PRIVATE_KEY
 $ cast send $CONTRACT "transfer(address,uint256)" $TO 1000000000000000000 --private-key $PRIVATE_KEY
 ```
 
+```bash [Send raw calldata]
+$ cast send $CONTRACT $CALLDATA --private-key $PRIVATE_KEY
+```
+
 ```bash [Deploy contract]
 $ cast send --create $BYTECODE --private-key $PRIVATE_KEY
 ```
 
 :::
+
+Instead of a function signature, you can pass calldata that is already encoded, such as the output of `cast calldata`, as a `0x`-prefixed hex string with no arguments after it. Cast sends the bytes as given, so they do not have to follow the ABI. `--data $CALLDATA` does the same, and `cast call` and `cast estimate` accept calldata in place of the signature too.
 
 ### Signing options
 
