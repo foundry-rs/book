@@ -77,6 +77,19 @@ contract TypedParsingTest {
         vm.assertEq(vm.parseJsonUint('{"fee": 30}', ".pool.fee", 100), 100);
     }
 
+    function testInvalidKeyReverts() public pure {
+        // `fee` is not a valid JSONPath (`.fee` is), so the default does not apply.
+        try vm.parseJsonUint('{"fee": 30}', "fee", 100) returns (uint256) {
+            revert("expected a revert for an invalid key");
+        } catch {}
+    }
+
+    function testEmptyArrayIsNotMissing() public pure {
+        address[] memory fallbackOwners = new address[](1);
+        fallbackOwners[0] = address(1);
+        vm.assertEq(vm.parseJsonAddressArray('{"owners": []}', ".owners", fallbackOwners).length, 0);
+    }
+
     // [!region toml-type]
     function testParseTomlType() public pure {
         string memory toml = '[item]\nname = "widget"\namount = 42\n';
