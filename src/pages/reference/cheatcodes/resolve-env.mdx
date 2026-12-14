@@ -56,7 +56,7 @@ Check the variable with [`envExists`](/reference/cheatcodes/env-exists) first if
 // [!include ~/snippets/projects/env_vars/test/ResolveEnv.t.sol:resolve-env-missing]
 ```
 
-- Values are substituted once. A value that itself contains `${OTHER}` is returned as written and is not resolved again.
+- Placeholders are replaced one at a time, in input order. Each `${NAME}` in the input replaces the first matching text in the result so far, and substituted values are not scanned again. With `OUTER=${INNER}`, `"${OUTER}"` returns `"${INNER}"`. If the input also has that placeholder later, the later lookup replaces the copy that came from the value instead: with `OUTER=${INNER}` and `INNER=x`, `"${OUTER} ${INNER}"` returns `"x ${INNER}"`.
 
 ### Related Cheatcodes
 
