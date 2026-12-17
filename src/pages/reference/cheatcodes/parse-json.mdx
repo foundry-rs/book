@@ -70,11 +70,36 @@ vm.parseJsonAddress(json, key)   // Parse as address
 vm.parseJsonBytes(json, key)     // Parse as bytes
 vm.parseJsonBytes32(json, key)   // Parse as bytes32
 vm.parseJsonString(json, key)    // Parse as string
-vm.parseJsonUintArray(json, key) // Parse as uint256[]
-// ... and more array variants
+vm.parseJsonUintArray(json, key)    // Parse as uint256[]
+vm.parseJsonIntArray(json, key)     // Parse as int256[]
+vm.parseJsonBoolArray(json, key)    // Parse as bool[]
+vm.parseJsonAddressArray(json, key) // Parse as address[]
+vm.parseJsonBytesArray(json, key)   // Parse as bytes[]
+vm.parseJsonBytes32Array(json, key) // Parse as bytes32[]
+vm.parseJsonStringArray(json, key)  // Parse as string[]
 ```
 
 These can parse hex strings, stringified numbers, and regular values into the target type.
+
+```solidity [test/TypedParsing.t.sol]
+// [!include ~/snippets/projects/typed_parsing/test/TypedParsing.t.sol:json-arrays]
+```
+
+To decode structs with fields in a fixed order, use [`parseJsonType`](/reference/cheatcodes/parse-json-type) and [`parseJsonTypeArray`](/reference/cheatcodes/parse-json-type-array).
+
+#### Default values
+
+Each typed function above also has an overload that takes a default value as its last argument, such as `parseJsonUint(json, key, defaultValue)`. It returns `defaultValue` when `key` does not exist, including when a parent of `key` is missing:
+
+```solidity [test/TypedParsing.t.sol]
+// [!include ~/snippets/projects/typed_parsing/test/TypedParsing.t.sol:default-values]
+```
+
+The default applies only to a missing key. A key that exists is parsed as usual, so a `null` or a value of the wrong type still reverts, and an empty array returns an empty array. The key must still be a valid JSONPath, such as `.fee` rather than `fee`.
+
+```solidity [test/TypedParsing.t.sol]
+// [!include ~/snippets/projects/typed_parsing/test/TypedParsing.t.sol:default-value-reverts]
+```
 
 ### Examples
 

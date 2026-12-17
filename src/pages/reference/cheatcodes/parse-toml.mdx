@@ -84,9 +84,22 @@ vm.parseTomlAddress(toml, key)   // Parse as address
 vm.parseTomlBytes(toml, key)     // Parse as bytes
 vm.parseTomlBytes32(toml, key)   // Parse as bytes32
 vm.parseTomlString(toml, key)    // Parse as string
-vm.parseTomlUintArray(toml, key) // Parse as uint256[]
-// ... and more array variants
+vm.parseTomlUintArray(toml, key)    // Parse as uint256[]
+vm.parseTomlIntArray(toml, key)     // Parse as int256[]
+vm.parseTomlBoolArray(toml, key)    // Parse as bool[]
+vm.parseTomlAddressArray(toml, key) // Parse as address[]
+vm.parseTomlBytesArray(toml, key)   // Parse as bytes[]
+vm.parseTomlBytes32Array(toml, key) // Parse as bytes32[]
+vm.parseTomlStringArray(toml, key)  // Parse as string[]
 ```
+
+```solidity [test/TypedParsing.t.sol]
+// [!include ~/snippets/projects/typed_parsing/test/TypedParsing.t.sol:toml-arrays]
+```
+
+To decode structs with fields in a fixed order, use [`parseTomlType`](/reference/cheatcodes/parse-toml-type) and [`parseTomlTypeArray`](/reference/cheatcodes/parse-toml-type-array).
+
+Each typed function also has an overload that takes a default value as its last argument, such as `parseTomlUint(toml, key, defaultValue)`. It returns `defaultValue` when `key` does not exist and works like the [JSON default values](/reference/cheatcodes/parse-json#default-values).
 
 ### Examples
 
