@@ -369,8 +369,6 @@
     "deleteSnapshots",
     "envExists",
     "eth_getLogs",
-    "getArtifactPathByCode",
-    "getArtifactPathByDeployedCode",
     "getRawBlockHeader",
     "interceptInitcode",
     "parseJsonAddressArray",
@@ -395,7 +393,6 @@
     "revertToAndDelete",
     "serializeUintToHex",
     "snapshot",
-    "stopRecord",
     "tryFfi"
   ]
 }
