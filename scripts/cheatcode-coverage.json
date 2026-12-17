@@ -393,7 +393,6 @@
     "resolveEnv",
     "revertTo",
     "revertToAndDelete",
-    "serializeUintToHex",
     "snapshot",
     "stopRecord",
     "tryFfi"
