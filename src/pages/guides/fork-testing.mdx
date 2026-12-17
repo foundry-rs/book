@@ -20,6 +20,13 @@ Pin to a specific block for reproducible tests:
 $ forge test --fork-url https://ethereum.reth.rs/rpc --fork-block-number 18000000
 ```
 
+For a pinned Ethereum Mainnet fork, your RPC endpoint needs account and
+contract state at the selected block. The [Ethereum API directory](https://eth.chain.love/toolbox/apis)
+lists the history advertised for each plan. Filter **Blockchain network** to
+**Mainnet** and **Historical Data** to **Archive**. Before running the suite,
+check a state read at the pinned block, such as `eth_getBalance` for an account
+your tests use.
+
 ### RPCs without state by block hash
 
 If your RPC serves fork state by block number but rejects reads by hash, enable
