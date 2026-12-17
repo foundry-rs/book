@@ -26,7 +26,20 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Install Foundry
+      - name: Install stable Foundry for the CLI reference comparison
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: stable
+          cache: false
+
+      - name: Keep the stable binaries before installing nightly
+        run: |
+          mkdir "$RUNNER_TEMP/foundry-stable"
+          for bin in forge cast anvil chisel; do
+            cp "$(command -v "$bin")" "$RUNNER_TEMP/foundry-stable/$bin"
+          done
+
+      - name: Install nightly Foundry
         uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
         with:
           version: nightly
@@ -34,6 +47,9 @@ jobs:
       - uses: tempoxyz/gh-actions/vendor/dtolnay/rust-toolchain@d5402286a7abdfb7232173b3228d56473feb8a66 # 2026-09-29T02-04-45Z-d5402286
         with:
           toolchain: nightly
+
+      - name: Test CLI reference markers
+        run: ./scripts/gen_output/test_help.sh
 
       - name: Set up Vite+
         uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
@@ -97,7 +113,7 @@ jobs:
           git config --global user.name "GitHub Actions Bot"
           git config --global user.email "<>"
           git config --global url."https://github.com/".insteadOf "git@github.com:"
-          ./scripts/gen_output.sh
+          FOUNDRY_STABLE_BIN_DIR="$RUNNER_TEMP/foundry-stable" ./scripts/gen_output.sh
 
       - name: Create pull request
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
