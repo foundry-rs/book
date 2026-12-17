@@ -19,7 +19,7 @@ Signs [EIP-712](https://eips.ethereum.org/EIPS/eip-712) typed data using the sec
 The overloads differ in who signs:
 
 - With `privateKey`, the provided key signs the typed data. The result equals `vm.sign(privateKey, vm.eip712HashTypedData(jsonData))`.
-- With only `jsonData`, the signer provided to the script is used. If you set `--sender`, Foundry uses the matching signer or the owner's signer when the sender has a configured owner. Without `--sender`, exactly one signer must be available.
+- With only `jsonData`, the script's sender signs: the address from `--sender`, or a Tempo configurable account (`--tempo.configurable-account`, or the one linked to your keystore on a Tempo chain, which needs no `--sender`). A sender with a configured owner signs with the owner's key. When the script has no sender, exactly one signer must be available.
 - With `signer`, the unlocked script wallet with that address is used. Reverts if no unlocked signer matches.
 
 The script wallet overloads pass the typed data to the wallet backend. What you see on a hardware wallet depends on the backend. Ledger receives the domain separator and message hash and may require blind signing.
