@@ -15,6 +15,10 @@ function writeToml(string calldata json, string calldata path, string calldata v
 
 Writes a serialized JSON object to a TOML file after conversion.
 
+`writeToml` stores TOML integers in the signed 64-bit range. To preserve integers outside that range on Forge v1.10.1, pass them as decimal strings in the JSON input.
+The December 7, 2026 nightly [writes out-of-range JSON integers as decimal strings](https://github.com/foundry-rs/foundry/pull/18915) when the input number has no decimal point or exponent.
+Use `parseTomlUint` or `parseTomlInt` to read those strings back as Solidity integers.
+
 If no `valueKey` is provided, the TOML object will be written to a new file (overwriting if it exists).
 
 If a `valueKey` is provided, the file must already exist and be valid TOML. The value at the JSONPath `valueKey` will be replaced with the new object after TOML conversion.
