@@ -263,6 +263,33 @@ max_block_delay = 1000
 
 Foundry will fuzz both the call sequence and the time or block distance between calls. This is especially useful for vesting, auctions, TWAPs, cooldowns, and any logic that depends on `block.timestamp` or `block.number`.
 
+#### Fuzzing the gas price
+
+If your contract reads `tx.gasprice`, set `max_gas_price` under `[invariant]` to vary the price of each generated call. Use a Forge build that includes [foundry#19019](https://github.com/foundry-rs/foundry/pull/19019), such as the December 8, 2026 nightly.
+
+In a fresh local Forge project, save the following test. It quotes the cost of 50,000 gas and checks that the quote fits a budget of 0.0015 ether. The budget holds up to a gas price of 30 gwei.
+
+```solidity [test/GasQuote.t.sol]
+// [!include ~/snippets/projects/invariant_gas_price/test/GasQuote.t.sol]
+```
+
+Run [`forge test`](/reference/forge/test) with the default local gas price of zero. Then set the maximum to 100 gwei, expressed in wei, for one run.
+
+```bash
+$ forge test --match-contract GasQuoteTest
+$ FOUNDRY_INVARIANT_MAX_GAS_PRICE=100000000000 forge test --match-contract GasQuoteTest --fuzz-seed 0x1
+```
+
+The first run passes. The second fails with `quote exceeds budget`. Look for `gasprice=` on the `update()` call in the counterexample. That price is visible inside the call, which still executes without charging the sender. The invariant itself sees the configured gas price, so it checks the quote stored by the call.
+
+Run the test again without the override.
+
+```bash
+$ forge test --match-contract GasQuoteTest
+```
+
+Forge replays the saved call at its recorded price and reports the same failure.
+
 #### Gas starvation
 
 Use `gas_starvation_weight` to find contracts that ignore a call that ran out of gas:
