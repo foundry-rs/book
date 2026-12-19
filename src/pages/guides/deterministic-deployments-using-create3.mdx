@@ -1,0 +1,80 @@
+---
+description: Deploy contracts to deterministic addresses across chains with CREATE3, where the address does not depend on the deployment bytecode.
+---
+
+## Deterministic Deployments with CREATE3
+
+`CREATE3` is not an EVM opcode. It is a pattern implemented by a factory contract: the factory is deployed once at a deterministic address, uses `CREATE2` to deploy a small proxy, and that proxy uses `CREATE` to place your contract at an address derived only from the factory and a salt.
+
+Compared with [CREATE2](/guides/deterministic-deployments-using-create2), the resulting address does **not** depend on the contract's init code:
+
+```text
+CREATE2 address = keccak256(0xff ++ deployer ++ salt ++ keccak256(initCode))[12:]
+CREATE3 address = derived from (deployer, salt) only
+```
+
+That is useful when the same logical contract must live at the same address on many chains, but its bytecode differs (different compiler settings, constructor arguments, or chain-specific code). With CREATE2, any bytecode change would change the address.
+
+### Using CreateX
+
+[CreateX](https://github.com/pcaversaccio/createx) is a widely deployed CREATE3 factory available at `0xba5Ed099633D3B313e4D5F7bdc1305d3c28ba5Ed` on 200+ chains. The example below uses a minimal interface; in a real project import `ICreateX` from the repository.
+
+```solidity [script/DeployCounter.s.sol]
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import {Script} from "forge-std/Script.sol";
+import {Counter} from "../src/Counter.sol";
+
+interface ICreateX {
+    function computeCreate3Address(bytes32 salt) external view returns (address);
+    function deployCreate3(bytes32 salt, bytes calldata initCode) external payable returns (address);
+}
+
+contract DeployCounter is Script {
+    ICreateX constant CREATEX = ICreateX(0xba5Ed099633D3B313e4D5F7bdc1305d3c28ba5Ed);
+
+    function run() external {
+        vm.startBroadcast();
+
+        // Salt layout: 20-byte caller || 1-byte redeploy flag || 11 bytes of entropy.
+        bytes32 salt = bytes32(
+            abi.encodePacked(
+                bytes20(address(this)),
+                hex"00", // no cross-chain redeploy protection
+                bytes11(hex"0000000000000000000001")
+            )
+        );
+
+        // CreateX hashes the salt before deriving the address. With the layout
+        // above (caller protection, no redeploy flag), the guarded salt is:
+        bytes32 guardedSalt = keccak256(
+            abi.encodePacked(bytes32(uint256(uint160(address(this)))), salt)
+        );
+        address predicted = CREATEX.computeCreate3Address(guardedSalt);
+
+        // Append abi.encode(...) here if the contract has constructor arguments.
+        bytes memory initCode = type(Counter).creationCode;
+        address deployed = CREATEX.deployCreate3(salt, initCode);
+        require(deployed == predicted, "unexpected CREATE3 address");
+
+        vm.stopBroadcast();
+    }
+}
+```
+
+Run it with:
+
+```bash
+forge script script/DeployCounter.s.sol --rpc-url $RPC_URL --broadcast
+```
+
+Because the address ignores `initCode`, the same salt deploys the same address on every chain where CreateX is available, even when the bytecode differs. For proxied contracts, `deployCreate3AndInit(salt, initCode, data, values)` deploys and initializes in one transaction; see the [CreateX documentation](https://github.com/pcaversaccio/createx#create3-deployment) for the `Values` struct and ETH handling.
+
+### Security considerations
+
+- **Frontrunning:** put the caller in the first 20 bytes of the salt so only that caller can deploy to the predicted address. CreateX enforces this protection when the first 20 bytes match `msg.sender`.
+- **Cross-chain redeploy protection:** set the 21st byte to `0x01` to mix `block.chainid` into the guarded salt, or explicitly to `0x00` to opt out. With the flag set, the guarded salt is `keccak256(abi.encode(msg.sender, block.chainid, salt))`.
+- **Predict with the guarded salt:** `computeCreate3Address` takes the *guarded* salt, while `deployCreate3` takes the raw salt. Mixing them up predicts a different address.
+- **Bytecode independence cuts both ways:** one address can hold different code on different chains or after a redeploy, so integrations must agree on what is expected there.
+- CreateX is [unaudited](https://github.com/pcaversaccio/createx#security); verify the factory address for your chain before relying on it.
