@@ -265,7 +265,7 @@ Foundry will fuzz both the call sequence and the time or block distance between 
 
 #### Fuzzing the gas price
 
-If your contract reads `tx.gasprice`, set `max_gas_price` under `[invariant]` to vary the price of each generated call. Use a Forge build that includes [foundry#19019](https://github.com/foundry-rs/foundry/pull/19019), such as the December 8, 2026 nightly.
+If your contract reads `tx.gasprice`, set `max_gas_price` under `[invariant]` to vary the price of each generated call. This setting is available since v1.11.0 ([foundry#19019](https://github.com/foundry-rs/foundry/pull/19019)).
 
 In a fresh local Forge project, save the following test. It quotes the cost of 50,000 gas and checks that the quote fits a budget of 0.0015 ether. The budget holds up to a gas price of 30 gwei.
 
