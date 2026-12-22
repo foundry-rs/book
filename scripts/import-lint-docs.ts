@@ -172,7 +172,12 @@ export function readLintDocs(foundry: string): LintDoc[] {
 
 export function renderPage(lint: LintDoc): string {
   const description = JSON.stringify(lint.title.replace(/`/g, ""));
-  return `---\ndescription: ${description}\n---\n\n${generatedNotice}\n\n${shiftHeadings(lint.body, 1)}\n`;
+  // Foundry's docs link to each other as files; the book serves them as routes.
+  const body = shiftHeadings(lint.body, 1).replace(
+    /\]\(\.\/([a-z0-9-]+)\.md(#[^)]*)?\)/g,
+    "](/forge/linting/$1$2)",
+  );
+  return `---\ndescription: ${description}\n---\n\n${generatedNotice}\n\n${body}\n`;
 }
 
 function region(

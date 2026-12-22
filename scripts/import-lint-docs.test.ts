@@ -325,3 +325,12 @@ test("heading conversion preserves fenced examples and round-trips canonical con
     body,
   );
 });
+
+test("links between lint docs point to book routes", () => {
+  const body =
+    "# Title\n\nSee [`other`](./other-lint.md) and [bad](./other-lint.md#why-is-this-bad).";
+  const page = renderPage({ id: "example", severity: "Info", title: "Title", body });
+  expect(page).toContain(
+    "See [`other`](/forge/linting/other-lint) and [bad](/forge/linting/other-lint#why-is-this-bad).",
+  );
+});

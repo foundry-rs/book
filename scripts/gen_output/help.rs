@@ -259,7 +259,7 @@ fn yaml_double_quote(value: &str) -> String {
 /// Returns the markdown for a command's help output.
 fn help_markdown(cmd: &Cmd, stdout: &str) -> String {
     let (description, s) = parse_description(stdout);
-    let processed_description = preprocess_help(description);
+    let processed_description = escape_mdx(&preprocess_help(description));
     let help = preprocess_help(s.trim());
     format!("{processed_description}\n\n:::terminal\n\n```bash\n$ {cmd} --help\n```\n\n```txt\n{help}\n```\n\n:::")
 }
@@ -333,6 +333,21 @@ fn preprocess_help(s: &str) -> Cow<'_, str> {
         result = re.replace_all(&result, *replacement).to_string();
     }
     Cow::Owned(result)
+}
+
+/// Escapes the characters that start JSX or an expression in MDX, except in inline code.
+fn escape_mdx(s: &str) -> String {
+    let mut in_code = false;
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '`' => in_code = !in_code,
+            '<' | '{' if !in_code => out.push('\\'),
+            _ => {}
+        }
+        out.push(c);
+    }
+    out
 }
 
 /// Command with subcommands.

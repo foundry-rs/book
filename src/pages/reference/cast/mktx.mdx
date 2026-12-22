@@ -136,8 +136,9 @@ Tempo:
           Opt into TIP-1009 expiring-nonce mode with a validity window.
           
           Convenience flag that combines `--tempo.expiring-nonce` with a
-          relative `--tempo.valid-before`. Sets nonce_key = U256::MAX, nonce =
-          0, and valid_before = now + seconds.
+          relative `--tempo.valid-before`. Sets nonce_key = U256::MAX and
+          valid_before = now + seconds. The nonce defaults to 0; see
+          `--tempo.expiring-nonce` for how an explicit nonce is used.
           
           Maximum value is 300 seconds; networks that have not activated the T11
           hardfork reject windows above 30 seconds. The transaction must be
@@ -197,10 +198,17 @@ Tempo:
           returns the fully-sponsored transaction, which is then submitted via
           the regular RPC. No local sponsor key is required.
           
+          The service picks the fee token it pays with. When that is not the
+          token the gas was estimated for, the transaction is estimated for the
+          service's token and signed again. Sponsor services only sign
+          transactions that expire within an hour, so without
+          `--tempo.valid-before` or `--tempo.expires` the transaction is valid
+          for five minutes.
+          
           This option is supported by `cast send` and `cast erc20`. Forge
           commands currently support local sponsorship through `--tempo.sponsor`
           and `--tempo.sponsor-signer` instead.
-
+          
           Example: `cast send 0x... --sponsor-url
           https://sponsor.moderato.tempo.xyz`
           
@@ -210,7 +218,9 @@ Tempo:
           Print the sponsor signature hash and exit.
           
           Computes the `fee_payer_signature_hash` for the transaction so that a
-          sponsor knows what hash to sign. The transaction is not sent.
+          sponsor knows what hash to sign. The transaction is not sent. An
+          estimated gas limit depends on the fee token of `--tempo.sponsor`, so
+          pass the same sponsor when sending, or pin `--gas-limit`.
 
       --tempo.key-id <KEY_ID>
           Access key ID for Tempo Keychain signature transactions.
@@ -221,21 +231,78 @@ Tempo:
       --tempo.expiring-nonce
           Enable expiring nonce mode for Tempo transactions.
           
-          Sets nonce to 0 and nonce_key to U256::MAX, enabling time-bounded
-          transaction validity via `--tempo.valid-before` and
-          `--tempo.valid-after`.
+          Sets nonce_key to U256::MAX, enabling time-bounded transaction
+          validity via `--tempo.valid-before` and `--tempo.valid-after`.
+          
+          The nonce is not sequential in this mode and defaults to 0. From the
+          T12 hardfork (TIP-1106) an explicitly supplied nonce is kept as an
+          opaque discriminator, so otherwise identical transactions with
+          different nonces are distinct. Earlier hardforks reject any nonce
+          other than 0. `forge script` takes no nonce and from T12 uses each
+          transaction's ordinal across the complete script plan, including
+          completed transactions on resume.
 
       --tempo.valid-before <VALID_BEFORE>
-          Upper bound timestamp for Tempo expiring nonce transactions.
+          Upper bound timestamp for Tempo transactions.
           
-          The transaction is only valid before this unix timestamp. Requires
-          `--tempo.expiring-nonce`.
+          The transaction is only valid before this unix timestamp. Required by
+          `--tempo.expiring-nonce`, where it must fall within the expiry window
+          of the active hardfork. Defaults to five minutes from now with
+          `--sponsor-url`.
 
       --tempo.valid-after <VALID_AFTER>
-          Lower bound timestamp for Tempo expiring nonce transactions.
+          Lower bound timestamp for Tempo transactions.
           
-          The transaction is only valid after this unix timestamp. Requires
-          `--tempo.expiring-nonce`.
+          The transaction is only valid after this unix timestamp.
+
+      --tempo.configurable-account <ADDRESS>
+          Sign as this Tempo configurable account (T14), failing unless it is
+          one.
+          
+          Not needed for a sender named with `--from` or `--sender`, or linked
+          to the keystore: a configurable account sender is detected from the
+          chain, and the local owner keys (the wallet options, `--tempo.owner`,
+          and owner keys in the Tempo Accounts store) sign for it, as many as
+          reach the threshold. `cast tempo zone withdraw` only looks a sender up
+          on Tempo L1 when `--from` is not the wallet's key, so an EOA upgraded
+          to a configurable account names itself here to withdraw.
+
+      --tempo.config <CONFIG>
+          The configuration of the configurable account that signs, instead of
+          rebuilding it from the chain.
+          
+          JSON, inline or in a file, with `salt`, `version`, `threshold` and
+          `owners` (each an `owner` and a `weight`), as `cast wallet owners
+          --json` prints it. It is checked against the account's configuration
+          commitment. An account that has not sent its first transaction yet has
+          none onchain, so it needs this unless it is the 1-of-1 account of a
+          local key.
+
+      --tempo.owner <SIGNER>
+          An owner key of the configurable account that signs, in addition to
+          the wallet options.
+          
+          Repeat for several owners. Takes the forms of
+          `--tempo.sponsor-signer`: `env://VAR`, `keystore://PATH`,
+          `account://NAME`, `ledger://`, `trezor://`, `aws://`, `gcp://`,
+          `turnkey://`, or `private-key://KEY`.
+
+      --tempo.eoa
+          Sign with the key itself instead of the Tempo configurable account
+          linked to its keystore.
+          
+          On a Tempo chain where T14 is active, a keystore that `cast wallet
+          new` created for a configurable account signs as that account unless
+          `--from`, `--sender` or this flag names the key.
+
+      --tempo.configurable-access-key <ADDRESS>
+          Sign with this Tempo configurable account as an access key of the
+          sender `--from` (T14, TIP-1111).
+          
+          The sender must have authorized the account with key type
+          `configurable`. Its local owner keys, found as for
+          `--tempo.configurable-account`, approve the transaction inside a
+          keychain signature for the sender.
 
       --force
           Skip the EIP-7702 authorization disclosure confirmation
@@ -363,6 +430,20 @@ Wallet options - raw:
           
           Relaxes the wallet requirement.
 
+      --tempo.digest
+          Also print the digest that the owners of the Tempo configurable
+          account `--from` sign.
+          
+          Prints the unsigned transaction and the digest, separated by a tab.
+          Each owner signs the digest with `cast wallet sign --no-hash <DIGEST>`
+          (or a passkey in a browser), and `cast wallet assemble` combines the
+          signatures into the signed transaction.
+          
+          Gas estimation models the largest owner quorum the account accepts (at
+          most eight approvals), each a maximum-size WebAuthn signature. An
+          account that is not registered yet needs `--tempo.config` to estimate
+          registration gas, or an explicit `--gas-limit`.
+
       --ethsign
           Call `eth_signTransaction` using the `--from` argument or $ETH_FROM as
           sender
@@ -390,9 +471,11 @@ Wallet options - keystore:
       --password-file <PASSWORD_FILE>
           The keystore password file path.
           
-          Used with --keystore.
+          Used with --keystore or --account, and ignored otherwise so that
+          exporting ETH_PASSWORD does not affect commands using another signer
+          or none.
           
-          [env: ETH_PASSWORD=]
+          [env: ETH_PASSWORD]
 
 Wallet options - hardware wallet:
   -l, --ledger
@@ -430,7 +513,7 @@ Wallet options - Tempo:
           When set, the transaction is signed with this access key on behalf of
           `--tempo.root-account`.
           
-          [env: TEMPO_ACCESS_KEY=]
+          [env: TEMPO_ACCESS_KEY]
 
       --tempo.root-account <ADDRESS>
           Tempo root account address (the `from` address for keychain

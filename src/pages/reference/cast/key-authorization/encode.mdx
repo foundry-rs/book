@@ -26,8 +26,9 @@ Options:
           Chain ID for replay protection
 
       --key-type <KEY_TYPE>
-          Type of access key being authorized: secp256k1, p256, or webauthn. The
-          root signature type is determined by the configured signer
+          Type of access key being authorized: secp256k1, p256, webauthn, or
+          configurable (a configurable account as the access key, T14). The root
+          signature type is determined by the configured signer
           
           [default: secp256k1]
 
@@ -61,7 +62,9 @@ Options:
           
           Admin keys may authorize/revoke other keys but cannot carry an expiry,
           spending limits, or call scopes, and require a bound account
-          (`--account` for `encode`, signer-derived for `sign`).
+          (`--account` for `encode`, signer-derived for `sign`). Tempo nodes
+          reject admin key authorizations on T14 or later, where TIP-1137
+          retires admin keys.
 
       --account <ADDRESS>
           Bind this authorization to a target account (T6).

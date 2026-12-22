@@ -3,6 +3,7 @@
 $ forge remappings
 // [!endregion command]
 // [!region output]
+lib/solady/:forge-std/=lib/solady/test/utils/forge-std/
 forge-std/=lib/forge-std/src/
 solady/=lib/solady/src/
 // [!endregion output]

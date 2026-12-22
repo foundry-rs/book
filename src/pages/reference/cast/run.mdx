@@ -53,7 +53,13 @@ Options:
           replayed.
 
       --replay-system-txes
-          Whether to replay system transactions
+          Whether to attempt local replay of system transactions.
+          
+          Without this flag, ordinary block replay leaves out system
+          transactions mined before the target and warns about each one. ArbOS
+          internal transactions (type `0x6a`) are always left out without a
+          warning. Replay support depends on the selected network. Canonical
+          Monad system transactions are replayed regardless of this flag.
 
       --prestate-tracer
           Use debug_traceTransaction to fetch the prestate instead of replaying
@@ -225,7 +231,8 @@ Rpc options:
           check.
 
       --enable-tx-gas-limit
-          Enable the tx gas limit checks as imposed by Osaka (EIP-7825)
+          Enable the tx gas limit checks as imposed by Osaka (EIP-7825) and
+          Amsterdam (EIP-8037)
 
 Display options:
       --color <COLOR>
