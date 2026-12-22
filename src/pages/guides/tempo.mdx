@@ -1,16 +1,16 @@
 ---
-description: Use Foundry's upstream Tempo support to configure projects, send Tempo transactions, manage tokens, policies, keychains, and debug local Tempo workflows.
+description: Use Foundry's upstream Tempo support to configure projects, create accounts, send Tempo transactions, manage tokens, policies, keychains, and debug local Tempo workflows.
 ---
 
 ## Foundry on Tempo
 
 Foundry ships Tempo support in the main `foundry-rs/foundry` release. You no longer need a separate Tempo fork or a special `foundryup` channel.
 
-The Tempo guide is a Foundry workflow hub. It explains how Tempo capabilities show up in `forge`, `cast`, and `anvil`, and links to generated command references for exact CLI syntax. Protocol-level details live in the [Tempo developer docs](https://docs.tempo.xyz/docs) and the numbered [Tempo Improvement Proposals](https://docs.tempo.xyz/docs/protocol/tips).
+The Tempo guide is a Foundry workflow hub. It explains how Tempo capabilities show up in `forge`, `cast`, and `anvil`, and links to generated command references for exact CLI syntax. Protocol-level details live in the [Tempo developer docs](https://tempo.com/docs) and the numbered [Tempo Improvement Proposals](https://tips.sh).
 
-Tempo T6 is the current hardfork for hardfork-specific behavior. Most projects should avoid pinning old Tempo hardforks unless they intentionally need historical semantics.
+T14 is the active hardfork on Tempo mainnet and the Moderato testnet, and the default for local Tempo execution in Foundry v1.11.0. Sections that need a certain hardfork say so.
 
-This first implementation keeps Tempo as a single guide page. The related [MPP-backed RPC endpoints](/guides/mpp) guide stays separate and is linked here where payment-gated RPC behavior matters.
+For RPC endpoints that charge per request, see [MPP-backed RPC endpoints](/guides/mpp).
 
 ## Setup and configuration
 
@@ -84,6 +84,14 @@ When you fork a live Tempo RPC, Anvil can infer the network from the upstream ch
 $ anvil --fork-url $TEMPO_RPC_URL
 ```
 
+On a local node, the dev accounts already hold the fee tokens. To fund another account, use `tempo_fundAddress`, which adds 1,000,000 of each fee token:
+
+```bash
+$ cast rpc tempo_fundAddress $ADDRESS --rpc-url http://127.0.0.1:8545
+```
+
+The same call on the public Moderato RPC requests tokens from the testnet faucet. See [Tempo methods](/anvil/rpc-methods#tempo-methods) for the other methods that Anvil adds in Tempo mode.
+
 ### Set TIP-20 balances
 
 In Tempo mode, use `anvil_dealTIP20` to set a TIP-20 token balance for an account. It writes the balance directly into native TIP-20 storage, so it works with precompile-backed TIP-20 balances that ERC-20 slot discovery cannot reach.
@@ -109,6 +117,67 @@ On a Tempo node, `anvil_dealERC20` first checks whether the token is a deployed 
 
 See [`anvil`](/reference/anvil/anvil) for the full reference. Do not add historical hardfork flags to normal Anvil examples; pinning old hardforks should be intentional.
 
+## Accounts
+
+A Tempo account can be a plain key, as on other EVM chains, or a [configurable account](https://tips.sh/1107). A configurable account has a list of owners with weights and a threshold that their approvals must reach. You can change the owners without changing the address. Configurable accounts need T14.
+
+### Create an account
+
+On a T14 network, `cast wallet new` creates a configurable account with one owner key. Name the network with `--chain` or `--rpc-url`:
+
+```bash
+$ cast wallet new dev --chain tempo
+```
+
+Cast saves the owner key in the `dev` keystore and links it to the account in `dev.tempo-account` next to it. The account exists onchain only after its first transaction, but you can fund its address right away. Pass `--eoa` to create a plain key instead.
+
+Use the keystore as usual. Cast sees the link and sends from the account:
+
+```bash
+$ cast send $TOKEN "transfer(address,uint256)" $RECIPIENT 1000000 \
+    --rpc-url tempo --account dev
+```
+
+To send from the plain key, pass `--tempo.eoa`.
+
+:::note
+On a local Anvil node with the default chain ID, Cast does not recognize the network as Tempo when it sends, so it also uses the plain key. Add a Tempo option such as `--tempo.fee-token PathUSD` to send from the account.
+:::
+
+### Manage owners
+
+[`cast wallet owners`](/reference/cast/wallet/owners) shows the owners and threshold of an account that has sent a transaction, and changes them:
+
+```bash
+$ cast wallet owners $ACCOUNT --rpc-url tempo
+$ cast wallet owners add $ACCOUNT $NEW_OWNER --threshold 2 --rpc-url tempo --account dev
+```
+
+Once more than one owner must approve, add the other owners that you hold with `--tempo.owner`. It takes a signer such as `account://bob` or `ledger://`, and you can repeat it:
+
+```bash
+$ cast send $TOKEN "transfer(address,uint256)" $RECIPIENT 1000000 \
+    --rpc-url tempo --account dev --tempo.owner account://bob
+```
+
+When the owners are on different machines, see:
+
+- [Send a Tempo multisig's first transaction](/cast/sending-transactions#send-a-tempo-multisigs-first-transaction) to create an account with several owners and collect their signatures.
+- [Rotate Tempo account owners](/cast/wallet-operations#rotating-tempo-account-owners) to replace all owners at once.
+- [Broadcast a script with offline owners](#broadcast-a-script-with-offline-owners) for scripts.
+
+### Upgrade a plain key
+
+[`cast wallet upgrade`](/reference/cast/wallet/upgrade) turns a plain key into a configurable account at the same address ([TIP-1113](https://tips.sh/1113)):
+
+```bash
+$ cast wallet upgrade --owner $ALICE --owner $BOB --threshold 2 --rpc-url tempo --account old-key
+```
+
+:::warning
+You cannot undo an upgrade. Afterward, the old key can no longer sign for the account; only the owners can. Without `--owner`, the key itself becomes the only owner. Close the account's MPP payment channels first, because the old key can still spend their deposits.
+:::
+
 ## Tempo transactions
 
 Tempo transaction options apply to [`cast send`](/reference/cast/send), [`cast mktx`](/reference/cast/mktx), [`forge create`](/reference/forge/create), and [`forge script`](/reference/forge/script). Native Tempo batching uses [`cast batch-mktx`](/reference/cast/batch-mktx) and [`cast batch-send`](/reference/cast/batch-send). This guide gives a capability map; use the generated references for exact syntax.
@@ -117,7 +186,7 @@ For protocol semantics, start with Tempo's [transaction specification](https://d
 
 ### Fee tokens
 
-Use `--tempo.fee-token` when a transaction should pay gas in a TIP-20 token. The value can be an address, numeric TIP-20 token ID, or known token symbol:
+Tempo has no native token. Every transaction pays gas in a TIP-20 token whose currency is USD. Choose the token with `--tempo.fee-token`. The value can be an address, a numeric TIP-20 token ID, or a known symbol: `PathUSD`, `AlphaUSD`, `BetaUSD`, `ThetaUSD`, or `OUSD`.
 
 ```bash
 $ cast send $CONTRACT_ADDRESS "increment()" \
@@ -126,7 +195,17 @@ $ cast send $CONTRACT_ADDRESS "increment()" \
     --private-key $PRIVATE_KEY
 ```
 
-If the flag is omitted, Tempo transaction building follows the network's [default fee-token rules](https://docs.tempo.xyz/docs/protocol/fees/spec-fee/#fee-token-preferences). Use [`cast classify`](/reference/cast/classify) when you need to inspect a raw Tempo transaction's payment/general lane classification.
+If you omit the option, the network's [fee-token rules](https://tempo.com/docs/protocol/fees/spec-fee#fee-token-preferences) decide: first the preference that the account saved onchain, then the token that the transaction transfers, then PathUSD, and from T13 OUSD when PathUSD does not cover the fee. Cast prints its choice, for example `Paying gas in PathUSD (0x20C0…)`.
+
+Foundry adds no priority fee on Tempo by default. To add one, pass `--priority-gas-price` or set [`eip1559_fee_estimate`](/config/reference/build-and-runtime#eip1559_fee_estimate) to `aggressive`.
+
+Read balances per token. A Tempo node answers `cast balance` with a meaningless placeholder, and Cast warns about it:
+
+```bash
+$ cast erc20-token balance $TOKEN $ADDRESS --rpc-url tempo
+```
+
+Use [`cast classify`](/reference/cast/classify) when you need to inspect a raw Tempo transaction's payment/general lane classification.
 
 ### Nonce lanes and expiring nonces
 
@@ -146,11 +225,44 @@ $ forge script script/Deploy.s.sol \
     --private-key $PRIVATE_KEY
 ```
 
-Use `--tempo.expiring-nonce` with `--tempo.valid-before` and `--tempo.valid-after` when a transaction should only be valid during a timestamp window. Use `--tempo.expires` for a relative validity window.
+An expiring nonce makes a transaction valid only for a short time and removes the need to track a sequence. `--tempo.expires` sets the time in seconds, up to 300:
+
+```bash
+$ cast send $TOKEN "transfer(address,uint256)" $RECIPIENT 1000000 \
+    --rpc-url tempo --tempo.expires 60 --private-key $PRIVATE_KEY
+```
+
+For exact timestamps, use `--tempo.expiring-nonce` with `--tempo.valid-before`, and `--tempo.valid-after` if the transaction must not run before a certain time.
+
+Two identical transactions with an expiring nonce and the same deadline have the same hash, so only one of them can run. To send both, give each a different `--nonce`. From T12, Tempo treats this value as a label and not as a sequence number ([TIP-1106](https://tips.sh/1106)). `forge script` sets it for you.
 
 ### Batch transactions
 
 Use [`cast batch-mktx`](/reference/cast/batch-mktx) to build a signed or unsigned native Tempo batch transaction, and [`cast batch-send`](/reference/cast/batch-send) to publish one from call specs. `forge script --batch` broadcasts a script's remaining transactions as one native Tempo batch transaction.
+
+### Broadcast a script with offline owners
+
+A script can send from a [configurable account](#accounts) whose owners are on different machines. Run it with the owners that you have:
+
+```bash
+$ forge script script/Deploy.s.sol --rpc-url tempo --broadcast \
+    --sender $ACCOUNT --account dev
+```
+
+If their weight does not reach the threshold, Forge sends nothing. It saves the transactions and prints a digest for each one. Every other owner that is needed signs each digest and sends you the signatures:
+
+```bash
+$ cast wallet sign --no-hash $DIGEST --account bob
+```
+
+Resume the script with one `--tempo.owner-signature` per signature, in any order:
+
+```bash
+$ forge script script/Deploy.s.sol --rpc-url tempo --resume --sender $ACCOUNT \
+    --tempo.owner-signature $SIGNATURE_1 --tempo.owner-signature $SIGNATURE_2
+```
+
+The digests cover the nonces and fees, so do not send other transactions from the account before you resume. This flow does not support a sponsor or expiring nonces. If the account has not sent a transaction yet, also pass its configuration with `--tempo.config`.
 
 ### Sponsorship
 
@@ -168,7 +280,7 @@ For multi-transaction `forge script --broadcast` runs, prefer `--tempo.sponsor-s
 
 #### Remote sponsor services
 
-With `--sponsor-url`, the sender-signed transaction is forwarded to a sponsor service via `eth_signRawTransaction`. The service selects the fee token it pays with, adds its fee payer signature, and returns the fully sponsored transaction, which is then submitted through the regular RPC; no local sponsor key is required. Hosted Tempo networks run such a service, built on the Accounts SDK [relay handler](https://docs.tempo.xyz/docs/server/relay-handler); the deployed worker is public at [`tempoxyz/tempo-apps`](https://github.com/tempoxyz/tempo-apps/tree/main/apps/fee-payer).
+With `--sponsor-url`, the sender-signed transaction is forwarded to a sponsor service via `eth_signRawTransaction`. The service selects the fee token it pays with, adds its fee payer signature, and returns the fully sponsored transaction, which is then submitted through the regular RPC; no local sponsor key is required. Hosted Tempo networks run such a service, described in Tempo's [fee sponsorship guide](https://tempo.com/docs/guide/payments/sponsor-user-fees); the deployed worker is public at [`tempoxyz/tempo-apps`](https://github.com/tempoxyz/tempo-apps/tree/main/apps/fee-payer).
 
 ```bash
 $ cast send $TOKEN "transfer(address,uint256)" $RECIPIENT 1000 \
@@ -196,7 +308,9 @@ The sponsor account defaults to the last dev account and pays with its stored fe
 
 ### Access-key and session signing
 
-For transaction-layer keychain signing, pass `--tempo.access-key` with `--tempo.root-account`. Foundry signs on behalf of the root account using the access key. For wallet sessions, use `--tempo.session` to sign with a temporary session key from `$TEMPO_HOME/wallet/sessions.toml`.
+For transaction-layer keychain signing, pass `--tempo.access-key` with `--tempo.root-account`. Foundry signs on behalf of the root account using the access key. For wallet sessions, use `--tempo.session` to sign with a temporary session key from `$TEMPO_HOME/wallet/store.json`.
+
+An access key can also be a configurable account, so that several people approve its transactions ([TIP-1111](https://tips.sh/1111)). Pass its address with `--tempo.configurable-access-key` and the account that authorized it with `--from`.
 
 Scripts also support interactive session creation with `--session`, `--session-root`, `--session-expires`, `--session-scope`, `--session-target`, `--session-selector`, and `--session-spend-limit`. For persistent session setup outside a script run, see [`cast wallet session`](/reference/cast/wallet/session), [`cast wallet session create`](/reference/cast/wallet/session/create), and [`cast wallet session revoke`](/reference/cast/wallet/session/revoke).
 
@@ -210,6 +324,14 @@ Use [`cast tip20-token`](/reference/cast/tip20-token) for Tempo-specific TIP-20 
 - [`cast tip20-token logo-check`](/reference/cast/tip20-token/logo-check) validates a logo URI offline against Tempo constraints.
 - [`cast tip20-token logo-set`](/reference/cast/tip20-token/logo-set) updates a token logo URI.
 - [`cast tip20-token mine`](/reference/cast/tip20-token/mine) mines a TIP-1022 salt for virtual-address registration.
+- [`cast tip20-token grant-role`](/reference/cast/tip20-token/grant-role), [`revoke-role`](/reference/cast/tip20-token/revoke-role), and [`has-role`](/reference/cast/tip20-token/has-role) manage who can mint, pause, and burn.
+
+A new token gives its admin only the `admin` role. To mint, the admin first grants the `issuer` role:
+
+```bash
+$ cast tip20-token grant-role $TOKEN issuer $ISSUER --rpc-url tempo --account admin
+$ cast erc20-token mint $TOKEN $RECIPIENT 1000000 --rpc-url tempo --account issuer
+```
 
 Use [`cast virtual-address`](/reference/cast/virtual-address) for vaddr workflows:
 
@@ -219,9 +341,31 @@ Use [`cast virtual-address`](/reference/cast/virtual-address) for vaddr workflow
 
 Foundry keeps the workflow details here and links to Tempo's [TIP-20 docs](https://docs.tempo.xyz/docs/protocol/tip20/overview), [virtual-address docs](https://docs.tempo.xyz/docs/protocol/tip20/virtual-addresses), and [TIP-1022](https://docs.tempo.xyz/docs/protocol/tips/tip-1022) for protocol semantics.
 
+## Storage credits
+
+Writing to an empty storage slot costs 250,000 gas on Tempo, much more than on Ethereum. When a contract clears one of its slots, it earns a storage credit, which pays 245,000 gas of a later slot that the same contract creates ([TIP-1060](https://tips.sh/1060)). Credits replace the gas refund for clearing storage.
+
+You do not need to do anything to use them. For example, the same one-slot write costs 276,282 gas in a contract without credits and 31,282 gas in a contract with one. Keep this in mind when you compare the gas of two receipts.
+
+Read a contract's credits with [`cast storage-credits balance`](/reference/cast/storage-credits/balance):
+
+```bash
+$ cast storage-credits balance $CONTRACT --rpc-url tempo
+```
+
+A contract can change how it uses its credits by calling the precompile at `0x1060000000000000000000000000000000000000`:
+
+| Mode | Effect |
+| --- | --- |
+| `refund` | Default. The transaction pays for new slots up front and gets the credits back as a refund at the end. |
+| `preserve` | New slots cost the full price, and the contract keeps its credits. |
+| `direct` | Credits lower the gas while the transaction runs, so it needs a lower gas limit. |
+
+A mode applies only to the caller's own storage and ends with the transaction, so the contract has to set it in the call that writes the storage. [`cast storage-credits set-mode`](/reference/cast/storage-credits/set-mode) sets it for your account, not for a contract that you call.
+
 ## Policies and receive policies
 
-Tempo T6 adds reusable TIP-403 registry policies and account-level receive policies. Foundry exposes both as `cast` workflows.
+Tempo has reusable TIP-403 registry policies and account-level receive policies. Foundry exposes both as `cast` workflows.
 
 Use [`cast tip403`](/reference/cast/tip403) to manage reusable policy IDs:
 
@@ -247,9 +391,9 @@ For support and protocol details, see the Tempo [TIP-403 overview](https://docs.
 
 ## Access keys, keychain, and sessions
 
-Tempo accounts can authorize limited access keys, temporary sessions, and T6 admin access keys. Foundry separates interactive wallet login, on-chain keychain management, offline authorization payloads, and transaction-layer signing.
+Tempo accounts can authorize limited access keys, temporary sessions, and admin access keys. Foundry separates interactive wallet login, on-chain keychain management, offline authorization payloads, and transaction-layer signing.
 
-Use [`cast tempo login`](/reference/cast/tempo/login) for local key authorization against wallet.tempo. It persists keys in `$TEMPO_HOME/wallet/keys.toml` or `~/.tempo/wallet/keys.toml`, and it can print the browser URL with `--no-browser` when a browser cannot be opened.
+Use [`cast tempo login`](/reference/cast/tempo/login) for local key authorization against wallet.tempo. It saves keys in `$TEMPO_HOME/wallet/store.json`, where `TEMPO_HOME` defaults to `~/.tempo`, and it can print the browser URL with `--no-browser` when a browser cannot be opened.
 
 Use browser login for ordinary wallet authorization. For offline payloads, admin-key payloads, or flows that should not depend on a browser, use [`cast key-authorization`](/reference/cast/key-authorization) and [`cast keychain authorize`](/reference/cast/keychain/authorize).
 
@@ -269,7 +413,7 @@ Use [`cast keychain`](/reference/cast/keychain) for account keychain operations:
 
 Use [`cast key-authorization encode`](/reference/cast/key-authorization/encode), [`cast key-authorization sign`](/reference/cast/key-authorization/sign), and [`cast key-authorization inspect`](/reference/cast/key-authorization/inspect) when you need to build, sign, review, or transport an authorization payload outside the normal on-chain [`cast keychain authorize`](/reference/cast/keychain/authorize) path.
 
-T6 `KeyAuthorization` adds `is_admin` and `account` fields. Admin access keys are key-management keys: they can authorize and revoke other keys, but they cannot carry expiry, spending limits, or call scopes. The `account` binding prevents an admin authorization from being replayed across accounts that share the same admin key.
+`KeyAuthorization` has `is_admin` and `account` fields. Admin access keys are key-management keys: they can authorize and revoke other keys, but they cannot carry expiry, spending limits, or call scopes. The `account` binding prevents an admin authorization from being replayed across accounts that share the same admin key.
 
 For protocol context, see Tempo's [AccountKeychain docs](https://docs.tempo.xyz/docs/protocol/transactions/AccountKeychain), [TIP-1011](https://docs.tempo.xyz/docs/protocol/tips/tip-1011), and [TIP-1049](https://tips.sh/1049).
 
@@ -321,6 +465,25 @@ cast send "$FEE_TOKEN" 'approve(address,uint256)' "$TO" 1 --from "$ACCOUNT" \
 
 `network = "tempo"` makes Forge use Tempo EVM behavior for local tests and scripts. Forked tests and scripts can infer Tempo behavior from live Tempo RPCs through `--fork-url` and `--rpc-url`.
 
+TIP-20 balances live in a precompile, but `forge-std`'s `deal` works on them like on any ERC-20 token:
+
+```solidity [test/Till.t.sol]
+IERC20 constant PATH_USD = IERC20(0x20C0000000000000000000000000000000000000);
+
+function test_pay() public {
+    deal(address(PATH_USD), alice, 1_000e6);
+
+    vm.startPrank(alice);
+    PATH_USD.approve(address(till), 25e6);
+    till.pay(25e6);
+    vm.stopPrank();
+
+    assertEq(PATH_USD.balanceOf(address(till)), 25e6);
+}
+```
+
+Do not test payments with `vm.deal` or `{value: ...}`. A native balance exists only in tests, so such a payment passes locally and fails on Tempo.
+
 When contracts call Tempo's `SignatureVerifier`, use the generated cheatcode references instead of hand-rolled test bindings where they apply:
 
 - [`signKeychain`](/reference/cheatcodes/sign-keychain) signs a digest as an encoded Tempo keychain signature for `verifyKeychain`.
@@ -339,7 +502,7 @@ Run the tests with [`forge test`](/reference/forge/test). Use [`forge script`](/
 
 ### Trace and log debugging
 
-Foundry decodes current Tempo surfaces in traces and logs, including `ReceivePolicyGuard`, TIP-403 policy registry calls, account-keychain calls, `SignatureVerifier`, and T6 admin-key calls/events. Relevant decoded events include `TransferBlocked`, `ReceiptClaimed`, `ReceiptBurned`, and `ReceivePolicyUpdated`.
+Foundry decodes current Tempo surfaces in traces and logs, including `ReceivePolicyGuard`, TIP-403 policy registry calls, account-keychain calls, `SignatureVerifier`, and admin-key calls and events. Relevant decoded events include `TransferBlocked`, `ReceiptClaimed`, `ReceiptBurned`, and `ReceivePolicyUpdated`.
 
 A practical held-transfer debugging path is:
 
@@ -359,7 +522,9 @@ Use this map to jump from workflow prose to generated command output:
 - Tempo transactions: [`cast send`](/reference/cast/send), [`cast mktx`](/reference/cast/mktx), [`cast batch-mktx`](/reference/cast/batch-mktx), [`cast batch-send`](/reference/cast/batch-send), [`cast classify`](/reference/cast/classify), [`cast channel-id`](/reference/cast/channel-id).
 - Tokens and virtual addresses: [`cast erc20-token`](/reference/cast/erc20-token), [`cast tip20-token`](/reference/cast/tip20-token), [`cast tip20-token create`](/reference/cast/tip20-token/create), [`cast tip20-token logo-check`](/reference/cast/tip20-token/logo-check), [`cast tip20-token logo-set`](/reference/cast/tip20-token/logo-set), [`cast virtual-address`](/reference/cast/virtual-address).
 - Policies and held transfers: [`cast tip403`](/reference/cast/tip403), [`cast receive-policy`](/reference/cast/receive-policy).
-- Accounts and signing: [`cast tempo login`](/reference/cast/tempo/login), [`cast keychain`](/reference/cast/keychain), [`cast key-authorization`](/reference/cast/key-authorization), [`cast wallet session`](/reference/cast/wallet/session), [`cast wallet session create`](/reference/cast/wallet/session/create), [`cast wallet session revoke`](/reference/cast/wallet/session/revoke).
+- Zones: [`cast tempo zone deposit`](/reference/cast/tempo/zone/deposit), [`cast tempo zone withdraw`](/reference/cast/tempo/zone/withdraw).
+- Storage credits: [`cast storage-credits`](/reference/cast/storage-credits).
+- Accounts and signing: [`cast wallet new`](/reference/cast/wallet/new), [`cast wallet owners`](/reference/cast/wallet/owners), [`cast wallet upgrade`](/reference/cast/wallet/upgrade), [`cast tempo login`](/reference/cast/tempo/login), [`cast keychain`](/reference/cast/keychain), [`cast key-authorization`](/reference/cast/key-authorization), [`cast wallet session`](/reference/cast/wallet/session), [`cast wallet session create`](/reference/cast/wallet/session/create), [`cast wallet session revoke`](/reference/cast/wallet/session/revoke).
 - Debugging: [`cast logs`](/reference/cast/logs), [`cast trace`](/reference/cast/trace), [`cast receive-policy receipt decode`](/reference/cast/receive-policy/receipt/decode), [`cast receive-policy claim`](/reference/cast/receive-policy/claim).
 - Payment-gated RPCs: [MPP-backed RPC endpoints](/guides/mpp).
 
