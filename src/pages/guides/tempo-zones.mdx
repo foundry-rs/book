@@ -70,8 +70,10 @@ Here `--approve` covers the amount and the withdrawal fee. The zone keeps the fe
 | --- | --- |
 | `--to` | Tempo address that receives the tokens. Defaults to the sender. |
 | `--fallback-recipient` | Zone address that gets the tokens back if the payment on Tempo fails. Defaults to the sender. |
-| `--reveal-to` | Compressed secp256k1 public key that can decrypt who sent the withdrawal. |
+| `--reveal-to` | Compressed secp256k1 public key that can decrypt who sent the withdrawal. Works only before T15. |
 | `--wait-l1` | Wait until the tokens arrive on Tempo. |
+
+From Tempo's [T15 upgrade](https://tempo.com/docs/protocol/upgrades/network-upgrades#t15), zones [reject withdrawals that set `--reveal-to`](https://github.com/tempoxyz/tempo/pull/9883). To prove who sent a withdrawal without it, give the recipient your zone address and the zone transaction hash. They can check both against the [sender tag](https://tempo.com/docs/zones/concepts/withdrawals#sender-tags-and-selective-reveals) of the withdrawal on Tempo.
 
 Without `--wait-l1`, the receipt only means that the zone accepted the request. With it, Cast waits up to 180 seconds after the zone includes the request; change this with `--wait-timeout`. Waiting needs the portal address and a Tempo RPC. Cast picks the public RPC for the zone's network unless you set `--l1-rpc-url`.
 
@@ -98,8 +100,25 @@ $ cast tempo zone withdraw --token $EARN_SHARE --to $EARN_ROUTER --amount 100000
 
 The refund address is public, so use one that does not identify the zone account.
 
-:::note
-Tempo's organization-scoped routers check which organization a deposit comes from. Cast cannot reveal the organization of a withdrawal yet, so these routers reject Earn deposits from Cast. Use [Viem](https://tempo.com/docs/zones/guides/earn-from-a-zone) for them. Redemptions have no such check.
+Tempo's published [Earn router](https://github.com/tempoxyz/contracts/blob/main/src/earn/router/SingleZoneEarnRouter.sol) does not check which organization a deposit comes from. Tempo [plans routers that do](https://tempo.com/docs/zones/guides/earn-from-a-zone) for T15. Deposits through those routers need [`--reveal-org`](#reveal-your-organization); redemptions do not.
+
+### Reveal your organization
+
+From T15, the contract that a withdrawal calls can read the sender's organization ID, for example to accept deposits from one organization only. It reads `0` unless you add `--reveal-org`. T15 is not active on testnet or mainnet yet; see [Tempo's planned dates](https://tempo.com/docs/protocol/upgrades/network-upgrades#t15).
+
+```bash
+$ cast tempo zone withdraw --token $TOKEN --to $CONTRACT --amount 1000000 --approve \
+    --callback-gas-limit 10000000 --callback-data $CALLBACK_DATA --reveal-org \
+    --rpc-url "https://api.tempo.xyz/rpc/$ZONE_CHAIN_ID" \
+    --rpc-headers "tempo-api-key: $TEMPO_API_KEY" --account dev
+```
+
+This makes your organization ID public on Tempo, but not your zone address. Cast rejects `--reveal-org` without a nonzero `--callback-gas-limit` or together with `--reveal-to`.
+
+Even with the option, the contract reads `0` if your account is in no organization or if the zone does not enforce organization rules (`ZoneIdentity`). If the contract then rejects the call, the tokens go to the fallback recipient and the zone keeps the fee.
+
+:::note[Nightly only]
+`--reveal-org` is not in a stable Foundry release yet. It needs a [nightly build](/introduction/installation) newer than December 22, 2026.
 :::
 
 ### Send from a configurable account
