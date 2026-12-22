@@ -1,5 +1,28 @@
 import { describe, expect, test } from "vite-plus/test";
-import { parseFoundryVersions } from "./fetch-benchmarks.ts";
+import { getRepositoryUrl, parseFoundryVersions } from "./fetch-benchmarks.ts";
+
+describe("getRepositoryUrl", () => {
+  const repoUrls = new Map([
+    ["morpho-org-morpho-blue", "https://github.com/morpho-org/morpho-blue"],
+    ["tempoxyz-tempo", "https://github.com/tempoxyz/tempo"],
+    ["vectorized-solady", "https://github.com/vectorized/solady"],
+  ]);
+
+  test("links rows named without the owner or with a subdirectory", () => {
+    expect(getRepositoryUrl("vectorized-solady", repoUrls)).toBe(
+      "https://github.com/vectorized/solady",
+    );
+    expect(getRepositoryUrl("morpho-blue", repoUrls)).toBe(
+      "https://github.com/morpho-org/morpho-blue",
+    );
+    expect(getRepositoryUrl("tempoxyz-tempo-crates-zones-contracts", repoUrls)).toBe(
+      "https://github.com/tempoxyz/tempo",
+    );
+    expect(getRepositoryUrl("tempoxyz-temporal", repoUrls)).toBe(
+      "https://github.com/search?q=tempoxyz-temporal",
+    );
+  });
+});
 
 describe("parseFoundryVersions", () => {
   test("parses the current stable and development versions", () => {
