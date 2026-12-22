@@ -1,17 +1,45 @@
 ---
-description: "Create a new random keypair Examples: - cast wallet new (print a new private key and address) - cast wallet new my-wallet (save to the default keystore directory) - cast wallet new ~/.foundry/keystores dev (save to an encrypted keystore)"
+description: "Create a new random keypair, or a Tempo configurable account on Tempo With a Tempo signal, the new key becomes the only owner of a Tempo configurable account (TIP-1107) with threshold 1 and salt 0, and both the account address and the owner key address are printed. Send from the account address. A Tempo signal is `--chain` (or `CHAIN` with `--configurable-account`), `chain` or a Tempo network in `foundry.toml`, or an RPC (`--rpc-url`, `ETH_RPC_URL` or `foundry.toml`) that serves a Tempo chain. The account is only created where the T14 hardfork is active: the RPC is asked when one is given, otherwise the compiled Tempo hardfork schedule is read for the chain. Without a Tempo signal, or before T14, it creates a plain key (EOA). Pass `--eoa` to always create one. On T14 a configurable account cannot sign MPP payment-channel vouchers itself; from T15 it can (TIP-1166). The account needs no saved configuration: it is recomputed from the key. A keystore is linked to its account in a `<keystore>.tempo-account` file next to it, so that `--account <name>` sends from the account on T14; pass `--eoa` there to send from the key. Examples: - cast wallet new (print a new private key and address) - cast wallet new my-wallet (save to the default keystore directory) - cast wallet new ~/.foundry/keystores dev (save to an encrypted keystore) - cast wallet new --chain tempo (create a Tempo configurable account) - cast wallet new --chain tempo --eoa (create a plain key on Tempo)"
 ---
 
 _Generated from `cast wallet new --help`; see [CLI reference versions](/reference/versions). Regenerate this page instead of editing it directly._
 
 ## cast wallet new
 
-Create a new random keypair
+Create a new random keypair, or a Tempo configurable account on Tempo
+
+With a Tempo signal, the new key becomes the only owner of a Tempo configurable
+account
+(TIP-1107) with threshold 1 and salt 0, and both the account address and the
+owner key
+address are printed. Send from the account address. A Tempo signal is `--chain`
+(or
+`CHAIN` with `--configurable-account`), `chain` or a Tempo network in
+`foundry.toml`, or an
+RPC (`--rpc-url`, `ETH_RPC_URL` or `foundry.toml`) that serves a Tempo chain.
+The account is
+only created where the T14 hardfork is active: the RPC is asked when one is
+given,
+otherwise the compiled Tempo hardfork schedule is read for the chain. Without a
+Tempo
+signal, or before T14, it creates a plain key (EOA). Pass `--eoa` to always
+create one. On
+T14 a configurable account cannot sign MPP payment-channel vouchers itself; from
+T15 it can
+(TIP-1166).
+
+The account needs no saved configuration: it is recomputed from the key. A
+keystore is
+linked to its account in a `<keystore>.tempo-account` file next to it, so that
+`--account <name>` sends from the account on T14; pass `--eoa` there to send
+from the key.
 
 Examples:
 - cast wallet new (print a new private key and address)
 - cast wallet new my-wallet (save to the default keystore directory)
 - cast wallet new ~/.foundry/keystores dev (save to an encrypted keystore)
+- cast wallet new --chain tempo (create a Tempo configurable account)
+- cast wallet new --chain tempo --eoa (create a plain key on Tempo)
 
 :::terminal
 
@@ -26,7 +54,7 @@ Arguments:
   [PATH]
           If provided, then keypair will be written to an encrypted JSON
           keystore.
-
+          
           A single bare argument that is not an existing directory is treated as
           ACCOUNT_NAME and saved under the default keystore directory
           (`~/.foundry/keystores`), matching `cast wallet import <name>`.
@@ -56,11 +84,18 @@ Options:
       --force
           Overwrite existing keystore files without prompting
 
-      --touch-id
-          Enroll the keystore for Touch ID-assisted authentication on macOS.
+      --configurable-account
+          Create a Tempo configurable account owned by the new key. This is the
+          default when a Tempo signal is present and T14 is active there; the
+          flag also reports when there is none
 
-          The macOS login password and explicit keystore passwords remain
-          available.
+      --eoa
+          Create a plain key (EOA) even with a Tempo signal
+
+      --chain <CHAIN>
+          The chain to create the wallet for. A Tempo chain creates a
+          configurable account. Defaults to `CHAIN` with
+          `--configurable-account`
 
   -h, --help
           Print help (see a summary with '-h')
@@ -73,6 +108,84 @@ Options:
 
       --profile <PROFILE>
           The configuration profile to use
+
+Rpc options:
+  -r, --rpc-url <URL>
+          The RPC endpoint
+          
+          [alias: --fork-url]
+
+  -k, --insecure
+          Allow insecure RPC connections (accept invalid HTTPS certificates).
+          
+          When the provider's inner runtime transport variant is HTTP, this
+          configures the reqwest client to accept invalid certificates.
+
+      --rpc-timeout <RPC_TIMEOUT>
+          Timeout for the RPC request in seconds.
+          
+          The specified timeout will be used to override the default timeout for
+          RPC requests.
+          
+          Default value: 45
+          
+          [env: ETH_RPC_TIMEOUT=]
+
+      --no-proxy
+          Disable automatic proxy detection.
+          
+          Use this in sandboxed environments (e.g., Cursor IDE sandbox, macOS
+          App Sandbox) where system proxy detection causes crashes. When
+          enabled, HTTP_PROXY/HTTPS_PROXY environment variables and system proxy
+          settings will be ignored.
+
+      --compute-units-per-second <CUPS>
+          Sets the number of assumed available compute units per second for this
+          provider.
+          
+          default value: 330
+          
+          See also
+          [https://docs.alchemy.com/reference/compute-units#what-are-cups-compute-units-per-second](https://docs.alchemy.com/reference/compute-units#what-are-cups-compute-units-per-second)
+
+      --no-rpc-rate-limit
+          Disables rate limiting for this node's provider.
+          
+          See also
+          [https://docs.alchemy.com/reference/compute-units#what-are-cups-compute-units-per-second](https://docs.alchemy.com/reference/compute-units#what-are-cups-compute-units-per-second)
+          
+          [alias: --no-rate-limit]
+
+      --flashbots
+          Use the Flashbots RPC URL with fast mode
+          ([https://rpc.flashbots.net/fast](https://rpc.flashbots.net/fast)).
+          
+          This shares the transaction privately with all registered builders.
+          
+          See:
+          [https://docs.flashbots.net/flashbots-protect/quick-start#faster-transactions](https://docs.flashbots.net/flashbots-protect/quick-start#faster-transactions)
+
+      --jwt-secret <JWT_SECRET>
+          JWT Secret for the RPC endpoint.
+          
+          The JWT secret will be used to create a JWT for an RPC. For example,
+          the following can be used to simulate a CL `engine_forkchoiceUpdated`
+          call:
+          
+          cast rpc --jwt-secret <JWT_SECRET> engine_forkchoiceUpdatedV2
+          '["0x6bb38c26db65749ab6e472080a3d20a2f35776494e72016d1e339593f21c59bc",
+          "0x6bb38c26db65749ab6e472080a3d20a2f35776494e72016d1e339593f21c59bc",
+          "0x6bb38c26db65749ab6e472080a3d20a2f35776494e72016d1e339593f21c59bc"]'
+          
+          [env: ETH_RPC_JWT_SECRET=]
+
+      --rpc-headers <RPC_HEADERS>
+          Specify custom headers for RPC requests
+          
+          [env: ETH_RPC_HEADERS=]
+
+      --curl
+          Print the equivalent curl command instead of making the RPC request
 
 Display options:
       --color <COLOR>
