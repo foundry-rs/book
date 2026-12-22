@@ -645,7 +645,7 @@ $ cast rpc tempo_simulateV1 '{"blockStateCalls":[{"calls":[{"from":"'$SENDER'","
 
 #### consensus_getLatest
 
-Returns the latest [local consensus](#local-tempo-consensus) state: `finalized` — the latest finalized block with its certificate, in the format of `consensus_getFinalization`, and `notarized`. Both are `null` until Anvil has mined a block. No parameters.
+Returns the latest [local consensus](#local-tempo-consensus) state: `finalized` — the latest finalized block with its certificate, in the format of `consensus_getFinalization`, or `null` until Anvil has mined a block, and `notarized`, which is always `null` on Anvil. No parameters.
 
 ```bash [Get the latest consensus state]
 $ cast rpc consensus_getLatest
