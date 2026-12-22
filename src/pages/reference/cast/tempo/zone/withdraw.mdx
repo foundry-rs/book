@@ -52,6 +52,15 @@ Options:
           
           [default: 0x]
 
+      --reveal-org
+          Reveal the sender's organization ID to the L1 withdrawal callback
+          (T15).
+          
+          The ID becomes public on Tempo. Requires a nonzero
+          --callback-gas-limit. The outbox records the ID only while the zone
+          enforces ZoneIdentity. Otherwise the callback reads 0, and a router
+          that serves a single organization rejects the deposit.
+
       --wait-l1
           Wait for successful L1 delivery, including callback execution. Does
           not wait for a return deposit
@@ -272,6 +281,17 @@ Wallet options - remote:
           
           See: [https://docs.turnkey.com/getting-started/quickstart](https://docs.turnkey.com/getting-started/quickstart)
 
+      --azure
+          Use Azure Key Vault.
+          
+          Ensure the AZURE_KEY_VAULT_KEY_ID environment variable is set to the
+          key identifier, e.g.
+          `https://<vault>.vault.azure.net/keys/<name>/<version>`. Without a
+          version, the latest version is used, so the address changes when the
+          key is rotated.
+          
+          See: [https://learn.microsoft.com/azure/key-vault/keys/about-keys](https://learn.microsoft.com/azure/key-vault/keys/about-keys)
+
 Wallet options - Tempo:
       --tempo.access-key <PRIVATE_KEY>
           Tempo access key private key.
@@ -320,7 +340,7 @@ Configurable account (T14):
           Repeat for several owners. Takes the forms of
           `--tempo.sponsor-signer`: `env://VAR`, `keystore://PATH`,
           `account://NAME`, `ledger://`, `trezor://`, `aws://`, `gcp://`,
-          `turnkey://`, or `private-key://KEY`.
+          `turnkey://`, `azure://`, or `private-key://KEY`.
 
       --tempo.eoa
           Sign with the key itself instead of the Tempo configurable account
