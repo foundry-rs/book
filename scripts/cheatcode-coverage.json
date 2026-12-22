@@ -368,8 +368,6 @@
     "deleteSnapshot",
     "deleteSnapshots",
     "eth_getLogs",
-    "getArtifactPathByCode",
-    "getArtifactPathByDeployedCode",
     "getRawBlockHeader",
     "interceptInitcode",
     "parseJsonAddressArray",
@@ -390,7 +388,6 @@
     "revertTo",
     "revertToAndDelete",
     "snapshot",
-    "stopRecord",
     "tryFfi"
   ]
 }
