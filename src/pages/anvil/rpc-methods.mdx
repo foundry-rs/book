@@ -100,6 +100,24 @@ Returns the current mining interval in seconds, or `null` if interval mining is 
 $ cast rpc anvil_getIntervalMining
 ```
 
+#### anvil_setMiningPaused
+
+Pauses or resumes automatic block production without changing the mining mode. While paused, the interval keeps ticking but blocks that come due are skipped, so the next block is mined on the first tick after mining resumes. Ready transactions in automine mode are mined once mining resumes. The pause persists across mining mode changes. Manual mining with `anvil_mine` or `evm_mine` is not affected.
+
+Parameters: `paused` — `true` to pause, `false` to resume.
+
+```bash [Pause automatic mining]
+$ cast rpc anvil_setMiningPaused true
+```
+
+#### anvil_getMiningPaused
+
+Returns `true` if automatic block production is paused with `anvil_setMiningPaused`. No parameters.
+
+```bash [Check whether mining is paused]
+$ cast rpc anvil_getMiningPaused
+```
+
 #### anvil_mine
 
 Mines a series of blocks. Alias: `hardhat_mine`.
@@ -190,6 +208,14 @@ Returns the genesis block timestamp in Unix seconds. Anvil also serves this valu
 
 ```bash [Get the genesis timestamp]
 $ cast rpc anvil_getGenesisTime
+```
+
+#### anvil_getLastBlockWallTime
+
+Returns the Unix wall-clock time, in milliseconds, at which the current head block was installed. No parameters.
+
+```bash [Get the wall time of the head block]
+$ cast rpc anvil_getLastBlockWallTime
 ```
 
 ### State snapshots
@@ -450,12 +476,22 @@ $ cast rpc anvil_setMinGasPrice 0x4A817C800
 
 #### anvil_setNextBlockPrevRandao
 
-Sets the `prevrandao` value of the next block. This is a one-shot override: it applies to the next mined block only.
+Sets the `prevrandao` value of the next block. This is a one-shot override: it applies to the next mined block only. Aliases: `anvil_setPrevRandao`, `hardhat_setPrevRandao`.
 
 Parameters: `prevrandao` — 32-byte value.
 
 ```bash [Override the next prevrandao]
 $ cast rpc anvil_setNextBlockPrevRandao $VALUE
+```
+
+#### anvil_setNextBlockParentBeaconBlockRoot
+
+Sets the parent beacon block root of the next block. This is a one-shot override: it applies to the next mined block only, after which Anvil goes back to the zero root. From Cancun, the root is stored by the [EIP-4788](https://eips.ethereum.org/EIPS/eip-4788) beacon roots contract when the block is mined.
+
+Parameters: `root` — 32-byte value.
+
+```bash [Override the next parent beacon block root]
+$ cast rpc anvil_setNextBlockParentBeaconBlockRoot $ROOT
 ```
 
 #### anvil_setLoggingEnabled
@@ -550,6 +586,32 @@ Parameters: `userToken`, `validatorToken`, `amount` — liquidity to mint.
 
 ```bash [Mint FeeAMM liquidity]
 $ cast rpc anvil_setFeeAmmLiquidity $USER_TOKEN $VALIDATOR_TOKEN 0x56BC75E2D63100000
+```
+
+#### anvil_tempoCreateToken
+
+Creates a native TIP-20 token at a chosen address, with optional initial mints, and returns the token address.
+
+Parameters: one object with `address` — TIP-20 address to initialize, `name`, `symbol`, `currency` — currency denomination, `quoteToken` — deployed TIP-20 token used as the quote token, `admin` — account that receives the default admin and issuer roles, and `mint` (optional) — list of `{"to": ..., "amount": ...}` initial mints, with amounts in the token's smallest units as a number or hex string. Omitting `mint` creates a token with zero supply.
+
+```bash [Create a TIP-20 token]
+$ cast rpc anvil_tempoCreateToken '{"address":"'$TOKEN'","name":"Test USD","symbol":"TUSD","currency":"USD","quoteToken":"'$QUOTE_TOKEN'","admin":"'$ADMIN'","mint":[{"to":"'$RECIPIENT'","amount":1000000}]}'
+```
+
+#### anvil_tempoConsensusIdentity
+
+Returns the public identity of the local development consensus committee: `identity` (compressed BLS12-381 G2 public key), `proposer` (ed25519 proposer key), `fromEpoch` (first epoch using this identity), `epochLength`, `participants`, and `quorum`. No parameters.
+
+```bash [Get the consensus identity]
+$ cast rpc anvil_tempoConsensusIdentity
+```
+
+#### anvil_tempoRotateConsensusIdentity
+
+Schedules a new development consensus identity two epochs after the epoch of the next block, and returns it in the same format as `anvil_tempoConsensusIdentity`. The returned `fromEpoch` is the first epoch that uses the new identity. No parameters.
+
+```bash [Rotate the consensus identity]
+$ cast rpc anvil_tempoRotateConsensusIdentity
 ```
 
 #### anvil_classifyTransaction

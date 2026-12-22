@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af # v1.21.2
+        uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
         with:
           cache: true
           node-version: "24"
@@ -44,6 +44,9 @@ jobs:
 
       - name: Check imported lint references
         run: vp run import:lints -- --check
+
+      - name: Check imported config reference
+        run: vp run import:config -- --check
 
       - name: Check
         run: vp run check
@@ -67,7 +70,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af # v1.21.2
+        uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
         with:
           cache: true
           node-version: "24"

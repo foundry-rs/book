@@ -188,4 +188,4 @@ When you write a tool that reads broadcast files:
 - Skip `dry-run` directories unless you want transactions that were not sent.
 - Read `-latest` files only after `forge script` exits, because Forge rewrites them during a broadcast.
 
-Inside a Solidity script or test, the `vm.getDeployment`, `vm.getDeployments`, `vm.getBroadcast`, and `vm.getBroadcasts` cheatcodes read the timestamped broadcast files for you. They return only transactions that have a receipt.
+Inside a Solidity script or test, the [`vm.getDeployment`](/reference/cheatcodes/get-deployment), [`vm.getDeployments`](/reference/cheatcodes/get-deployments), [`vm.getBroadcast`](/reference/cheatcodes/get-broadcast), and [`vm.getBroadcasts`](/reference/cheatcodes/get-broadcasts) cheatcodes read the timestamped broadcast files for you. They return only transactions that have a receipt.

@@ -12,7 +12,7 @@ the installed CLI as the source of truth for current behavior.
 - `src/snippets/projects/`: source files used by documentation examples.
 - `src/snippets/output/`: captured Foundry command output.
 - `src/data/`: generated changelog data rendered on `/changelog`; refresh with
-  `bun run fetch-changelog` instead of editing by hand.
+  `vp run fetch-changelog` instead of editing by hand.
 - `sidebar/`: authored navigation plus generated CLI reference navigation.
 - `scripts/gen_output/`: CLI reference and example-output generators.
 - `public/`: static images and other public assets.
@@ -21,15 +21,18 @@ the installed CLI as the source of truth for current behavior.
 
 ## Commands
 
+This repository uses pnpm, pinned via `packageManager` in `package.json`, and
+runs it through Vite+ (`vp`), as CI does. Do not use Bun.
+
 ```bash
-bun install              # Install pinned dependencies.
-bun dev                  # Start the local Vocs server.
-bunx vocs build          # Validate content without refreshing remote data.
-bun run build            # Refresh remote data and run the production build.
-./scripts/gen_output.sh  # Regenerate CLI references and captured output.
+vp install --frozen-lockfile # Install pinned dependencies.
+vp run dev                   # Start the local Vocs server.
+vp exec vocs build           # Validate content without refreshing remote data.
+vp run build                 # Refresh remote data and run the production build.
+./scripts/gen_output.sh      # Regenerate CLI references and captured output.
 ```
 
-`bun run build` fetches remote benchmark and changelog data. Use the direct
+`vp run build` fetches remote benchmark and changelog data. Use the direct
 Vocs build for a focused content change, then use the production build when the
 changed path or release workflow requires it.
 
@@ -85,6 +88,40 @@ The importer validates required sections and examples. Verify the rendered Vocs 
 The weekly update workflow refreshes lint references and the
 cheatcode manifest from the exact same commit as its installed Forge binary.
 
+### Config reference
+
+Per-key documentation in `src/pages/config/reference/` is generated from Foundry's
+`crates/config/assets/config-reference.json`, which `cargo config-reference` builds from the doc
+comments of the config fields in `crates/config`. Edit a key's description, type, or default in
+Foundry, then run `vp run import:config -- --foundry /path/to/foundry`. The importer owns:
+
+- The content of every region between `{/* config-reference:begin ... */}` and
+  `{/* config-reference:end */}` markers.
+- All of `default-config.mdx`.
+- `scripts/config-reference.json`, the snapshot of the source file and its Foundry commit.
+
+Authored prose outside regions (page intros, workflow sections, examples, and documentation of
+nested tables the source does not list, such as `model_checker` fields) is yours to edit.
+
+A begin marker takes these attributes:
+
+- `keys="a b.* c"`: keys the region renders, where `b.*` stands for every key below `b`,
+  ordered by the first pattern each key matches, then by source order.
+- `level=4`: heading level of each key (default 4). Keys nest one level below a table key in the
+  same region, except below a section's own table, such as `[fuzz]`.
+- `fallback title="Other settings"`: the one region that receives keys no other region claims.
+
+Each key belongs to exactly one region. An exact key name claims a key over `.*`, so a page can
+take `fuzz.run` while another takes `fuzz.*`; two regions claiming a key equally fail the import.
+New Foundry keys that no region matches land in the fallback region on
+`build-and-runtime.mdx` with a warning; move them to a fitting region, then run
+`vp run import:config` without `--foundry` to re-render the snapshot.
+
+Run `vp run import:config -- --check` to re-render the snapshot offline and fail on stale pages
+or duplicate claims; it warns about fallback keys. Add `--foundry /path/to/foundry` to also
+compare the snapshot with that checkout. The weekly update workflow imports the revision matching
+its installed Forge binary.
+
 ### Source snippets
 
 Put runnable Solidity examples under `src/snippets/projects/` and include them
@@ -105,11 +142,12 @@ Match validation to the change:
 
 1. Run `git diff --check` for every change.
 2. Run the exact Foundry command used by a new or changed example.
-3. Run `bunx vocs build` for pages, navigation, snippets, links, or Vocs config.
+3. Run `vp exec vocs build` for pages, navigation, snippets, links, or Vocs
+   config.
 4. Inspect generated `dist/public/llms.txt` or page Markdown under
    `dist/public/assets/md/` when a change affects agent retrieval.
-5. Run `bun run build` when changing benchmark integration or the full production
-   build path.
+5. Run `vp run build` when changing benchmark integration or the full
+   production build path.
 
 The Vocs build checks internal links and resolves included snippets into the
 rendered pages. It does not compile Solidity examples for you. Do not commit
