@@ -24,7 +24,7 @@
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
     "vocs": "2.14.1",
-    "waku": "1.0.0-rc.6"
+    "waku": "1.0.0-rc.5"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
