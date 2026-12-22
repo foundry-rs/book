@@ -55,7 +55,9 @@ We use the terms `number`, `string`, `object`, `array`, `boolean`, `null` as def
 | Object (`{}`) | `tuple` |
 
 :::warning
-Floating point numbers with decimal digits are not allowed. Use scientific notation for large numbers.
+`parseJson` decodes JSON numbers as Solidity integers. For example, `1.5e1` parses as `15`, while `1.5` is rejected.
+
+Before v1.11.0, `parseJson` can round large integers written in scientific notation ([foundry#18916](https://github.com/foundry-rs/foundry/pull/18916)). To keep a large integer exact on those versions, store it as a decimal string and read it with `parseJsonUint` or `parseJsonInt`.
 :::
 
 ### Type Coercion
