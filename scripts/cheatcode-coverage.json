@@ -367,21 +367,13 @@
     "attachBlob",
     "deleteSnapshot",
     "deleteSnapshots",
-    "envExists",
     "eth_getLogs",
-    "getArtifactPathByCode",
-    "getArtifactPathByDeployedCode",
     "getRawBlockHeader",
     "interceptInitcode",
-    "promptAddress",
-    "promptUint",
     "rememberKeys",
-    "resolveEnv",
     "revertTo",
     "revertToAndDelete",
-    "serializeUintToHex",
     "snapshot",
-    "stopRecord",
     "tryFfi"
   ]
 }

@@ -1,0 +1,50 @@
+---
+description: Stops recording storage reads and writes
+---
+
+## `stopRecord`
+
+### Signature
+
+```solidity
+function stopRecord() external;
+```
+
+### Description
+
+Tells the VM to stop recording storage reads and writes started by [`record`](/reference/cheatcodes/record). Reads and writes made after `stopRecord` are not added to the data that [`accesses`](/reference/cheatcodes/accesses) returns.
+
+`stopRecord` does not clear the data recorded so far. You can still read it with `accesses` after recording stops.
+
+### Examples
+
+:::code-group
+
+```solidity [test/StopRecord.t.sol]
+// [!include ~/snippets/projects/storage_recording/test/StopRecord.t.sol:stop-record]
+```
+
+```solidity [src/NumsContract.sol]
+// [!include ~/snippets/projects/storage_recording/src/NumsContract.sol]
+```
+
+:::
+
+```bash
+$ forge test --root src/snippets/projects/storage_recording --match-contract StopRecordTest
+```
+
+### Gotchas
+
+- Calling `record` again starts a new recording and clears the data recorded before:
+
+```solidity [test/StopRecord.t.sol]
+// [!include ~/snippets/projects/storage_recording/test/StopRecord.t.sol:record-again]
+```
+
+- Calling `stopRecord` when recording is not active does nothing.
+
+### Related Cheatcodes
+
+- [`record`](/reference/cheatcodes/record) - Starts recording storage reads and writes
+- [`accesses`](/reference/cheatcodes/accesses) - Gets recorded storage reads and writes

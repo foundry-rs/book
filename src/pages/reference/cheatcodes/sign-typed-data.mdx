@@ -1,0 +1,91 @@
+---
+description: Signs EIP-712 typed data given as JSON, returning (v, r, s)
+---
+
+## `signTypedData`
+
+:::note
+Available since v1.11.0 ([foundry#18693](https://github.com/foundry-rs/foundry/pull/18693)). forge-std declares it since v1.18.0. The examples use their own interface, so they need no dependencies.
+:::
+
+### Signature
+
+```solidity
+function signTypedData(uint256 privateKey, string calldata jsonData) external pure returns (uint8 v, bytes32 r, bytes32 s);
+function signTypedData(string calldata jsonData) external pure returns (uint8 v, bytes32 r, bytes32 s);
+function signTypedData(address signer, string calldata jsonData) external pure returns (uint8 v, bytes32 r, bytes32 s);
+```
+
+### Description
+
+Signs [EIP-712](https://eips.ethereum.org/EIPS/eip-712) typed data using the secp256k1 curve, returning `(v, r, s)`. `jsonData` is a JSON document in the standard `eth_signTypedData_v4` format with `types`, `primaryType`, `domain`, and `message` fields, the same input that [`eip712HashTypedData`](/reference/cheatcodes/eip712-hash-typed-data) accepts.
+
+The overloads differ in who signs:
+
+- With `privateKey`, the provided key signs the typed data. The result equals `vm.sign(privateKey, vm.eip712HashTypedData(jsonData))`.
+- With only `jsonData`, the script's sender signs: the address from `--sender`, or a Tempo configurable account (`--tempo.configurable-account`, or the one linked to your keystore on a Tempo chain, which needs no `--sender`). A sender with a configured owner signs with the owner's key. When the script has no sender, exactly one signer must be available.
+- With `signer`, the unlocked script wallet with that address is used. Reverts if no unlocked signer matches.
+
+The script wallet overloads pass the typed data to the wallet backend. What you see on a hardware wallet depends on the backend. Ledger receives the domain separator and message hash and may require blind signing.
+
+### Parameters
+
+| Parameter    | Type      | Description                                         |
+|--------------|-----------|-----------------------------------------------------|
+| `privateKey` | `uint256` | The private key to sign with                        |
+| `signer`     | `address` | Address of an unlocked script wallet                |
+| `jsonData`   | `string`  | The typed data as `eth_signTypedData_v4` style JSON |
+
+### Returns
+
+| Parameter | Type      | Description                      |
+|-----------|-----------|----------------------------------|
+| `v`       | `uint8`   | The recovery id                  |
+| `r`       | `bytes32` | First 32 bytes of the signature  |
+| `s`       | `bytes32` | Second 32 bytes of the signature |
+
+### Examples
+
+#### Sign with a private key
+
+```solidity [test/SignTypedData.t.sol]
+// [!include ~/snippets/projects/cheatcodes/test/SignTypedData.t.sol:private-key]
+```
+
+#### Sign with a script wallet
+
+This script signs the typed data it receives with the wallet you pass to `forge script`, and returns the signature as bytes:
+
+```solidity [script/SignTypedData.s.sol]
+// [!include ~/snippets/projects/cheatcodes/script/SignTypedData.s.sol:script-wallet]
+```
+
+```bash [Sign with a Ledger]
+$ forge script script/SignTypedData.s.sol --sig "run(string)" "$(cat typed-data.json)" --ledger
+```
+
+#### Choose one of several script wallets
+
+When you pass more than one wallet and no `--sender`, name the signer:
+
+```solidity [script/SignTypedData.s.sol]
+// [!include ~/snippets/projects/cheatcodes/script/SignTypedData.s.sol:script-wallet-signer]
+```
+
+### Gotchas
+
+:::warning[Signature Byte Order]
+When encoding the signature as bytes, for example for OpenZeppelin's ECDSA library or a Safe, the order is `(r, s, v)`, not `(v, r, s)`:
+```solidity
+bytes memory signature = abi.encodePacked(r, s, v);
+```
+:::
+
+- The cheatcode reverts if `jsonData` is not valid EIP-712 typed data, for example when a type used by `primaryType` is missing from `types`.
+- Without a registered signer, the wallet overloads revert with `no wallets available` in `forge test`. You can use the `privateKey` overload directly in tests.
+
+### Related Cheatcodes
+
+- [`eip712HashTypedData`](/reference/cheatcodes/eip712-hash-typed-data) - Compute the digest that is signed
+- [`sign`](/reference/cheatcodes/sign) - Sign a digest, returning `(v, r, s)`
+- [`signCompact`](/reference/cheatcodes/sign-compact) - Sign a digest, returning a compact signature
