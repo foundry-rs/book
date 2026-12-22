@@ -3,9 +3,9 @@
 /.vscode
 
 /cache/
-/docs/snippets/projects/**/cache/
+/src/snippets/projects/**/cache/
 /out/
-/docs/snippets/projects/**/out/
+/src/snippets/projects/**/out/
 
 /node_modules
 /playwright-report/

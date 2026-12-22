@@ -148,6 +148,4 @@ Enable execution traces for debugging:
 $ anvil --print-traces
 ```
 
-```bash [Enable step tracing for debug_* methods]
-$ anvil --steps-tracing
-```
+You do not need a flag for `debug_traceTransaction`: Anvil replays the transaction to record its steps.
