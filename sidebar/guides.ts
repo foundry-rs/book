@@ -15,6 +15,10 @@ export const guidesSidebar: Sidebar = {
           text: "Deterministic Deployments (CREATE2)",
           link: "/guides/deterministic-deployments-using-create2",
         },
+        {
+          text: "Deterministic Deployments (CREATE3)",
+          link: "/guides/deterministic-deployments-using-create3",
+        },
         { text: "Multi-Chain Deployments", link: "/guides/multi-chain-deployments" },
         { text: "Upgrading Contracts", link: "/guides/upgrading-contracts" },
       ],

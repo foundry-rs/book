@@ -1,0 +1,98 @@
+---
+description: Deploy contracts to deterministic addresses across chains with CREATE3, where the address does not depend on the deployment bytecode.
+---
+
+## Deterministic Deployments with CREATE3
+
+`CREATE3` is not an EVM opcode. It is a pattern implemented by a factory contract: the factory uses `CREATE2` to deploy a small proxy, and that proxy uses `CREATE` to place your contract at an address derived only from the factory and a salt.
+
+Compared with [CREATE2](/guides/deterministic-deployments-using-create2), the resulting address does **not** depend on the contract's init code:
+
+```text
+CREATE2 address = keccak256(0xff ++ deployer ++ salt ++ keccak256(init_code))[12:]
+CREATE3 address = derived from (factory, salt) only
+```
+
+That is useful when the same logical contract must live at the same address on many chains, but its bytecode differs (different compiler settings, constructor arguments, or chain-specific code). With CREATE2, any change to the init code changes the address.
+
+### Deploy with CreateX
+
+[CreateX](https://github.com/pcaversaccio/createx) is a widely deployed factory with CREATE3 support. It has the same address, `0xba5Ed099633D3B313e4D5F7bdc1305d3c28ba5Ed`, on every [supported chain](https://createx.rocks).
+
+`deployCreate3` does not use your salt as is. It first derives a guarded salt from it, and the first 21 bytes of your salt select how:
+
+| Bytes | Content | Effect |
+|-------|---------|--------|
+| 0-19 | Your deployer address | Only this address can deploy with the salt |
+| 20 | `0x00` or `0x01` | `0x01` also mixes `block.chainid` into the guarded salt, so the address differs per chain |
+| 21-31 | Any value | Distinguishes your deployments |
+
+`computeCreate3Address` expects the guarded salt, so the script computes it before predicting the address:
+
+```solidity [script/DeployCreate3.s.sol]
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import {Script, console} from "forge-std/Script.sol";
+import {Counter} from "../src/Counter.sol";
+
+interface ICreateX {
+    function computeCreate3Address(bytes32 salt) external view returns (address);
+    function deployCreate3(bytes32 salt, bytes memory initCode) external payable returns (address);
+}
+
+contract DeployCreate3 is Script {
+    ICreateX constant CREATEX = ICreateX(0xba5Ed099633D3B313e4D5F7bdc1305d3c28ba5Ed);
+
+    function run() public {
+        vm.startBroadcast();
+
+        // CreateX checks the salt against its caller, which is the broadcasting account.
+        (, address deployer,) = vm.readCallers(); // [!code hl]
+
+        // 20-byte deployer, 1-byte redeploy protection flag, 11 bytes of your choice.
+        bytes32 salt = bytes32(abi.encodePacked(deployer, hex"00", bytes11(uint88(1))));
+
+        // The guarded salt CreateX derives for a deployer-protected salt with flag 0x00.
+        bytes32 guardedSalt = keccak256(abi.encode(deployer, salt));
+        address expected = CREATEX.computeCreate3Address(guardedSalt);
+
+        // Append abi.encode(...) here if the contract has constructor arguments.
+        bytes memory initCode = type(Counter).creationCode;
+        address deployed = CREATEX.deployCreate3(salt, initCode);
+
+        vm.stopBroadcast();
+
+        require(deployed == expected, "Address mismatch");
+        console.log("Deployed at:", deployed);
+    }
+}
+```
+
+Run it with the same account on each chain:
+
+```bash
+$ forge script script/DeployCreate3.s.sol --account deployer --broadcast --rpc-url mainnet
+$ forge script script/DeployCreate3.s.sol --account deployer --broadcast --rpc-url optimism
+```
+
+Because the address depends only on CreateX, the deployer and the salt, both commands deploy to the same address even if the bytecode of `Counter` differs.
+
+To deploy and initialize a contract in one transaction, use `deployCreate3AndInit`. See the [CreateX documentation](https://github.com/pcaversaccio/createx#available-versatile-functions) for its parameters.
+
+### Security considerations
+
+- **Frontrunning:** put your deployer address in the first 20 bytes of the salt. Without it, anyone can use the same salt on a chain where you have not deployed yet and take the address.
+- **Keep the deployer key:** a protected salt only works from that account, so you need the same key for every later chain.
+- **Redeploy protection:** with the flag set to `0x01`, the guarded salt is `keccak256(abi.encode(deployer, block.chainid, salt))` and the address differs on each chain. CreateX reverts for any flag above `0x01`.
+- **Same address, different code:** a CREATE3 address says nothing about the code behind it. Check the code on each chain before you trust the address.
+- **Unaudited factory:** CreateX is [unaudited](https://github.com/pcaversaccio/createx#security-considerations). Check that the factory exists on your chain before you rely on it:
+
+```bash
+$ cast code 0xba5Ed099633D3B313e4D5F7bdc1305d3c28ba5Ed --rpc-url $RPC_URL
+```
+
+### Next steps
+
+- [Deterministic Deployments with CREATE2](/guides/deterministic-deployments-using-create2)
+- [Multi-Chain Deployments](/guides/multi-chain-deployments)
