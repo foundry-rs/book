@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "repository": "foundry-rs/foundry",
-    "commit": "f20c90f0ea198b7612f3c78b090932aed1b80f2d",
+    "commit": "6a0cdfc444353427613129315d7b875ef35e90b9",
     "path": "crates/anvil/core/src/eth/mod.rs"
   },
   "methods": [
@@ -63,7 +63,14 @@
     "anvil_tempoConsensusIdentity",
     "anvil_tempoCreateToken",
     "anvil_tempoRotateConsensusIdentity",
-    "evm_mine"
+    "consensus_getFinalization",
+    "consensus_getLatest",
+    "consensus_subscribe",
+    "consensus_unsubscribe",
+    "evm_mine",
+    "tempo_forkSchedule",
+    "tempo_fundAddress",
+    "tempo_simulateV1"
   ],
   "knownMissing": []
 }

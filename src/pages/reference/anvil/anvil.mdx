@@ -37,6 +37,12 @@ Options:
           
           [default: 10]
 
+      --allow-equal-timestamps
+          Allow blocks without an explicit timestamp to share their parent's
+          timestamp when the wall clock has not advanced past it, as on
+          sub-second chains. Always enabled on Tempo. By default each block
+          advances at least one second
+
   -b, --block-time <SECONDS>
           Block time in seconds for interval mining
           
@@ -62,8 +68,8 @@ Options:
           Dump the state and block environment of chain on exit to the given
           file.
           
-          If the value is a directory, the state will be written to
-          `<VALUE>/state.json`.
+          If the value is an existing directory or ends with a path separator,
+          the state will be written to `<VALUE>/state.json`.
 
       --fund-accounts <ADDRESS:AMOUNT>...
           Fund specific accounts with custom balances on startup.
@@ -103,7 +109,10 @@ Options:
           `mnemonic_random` or `mnemonic_seed` are used
 
       --max-persisted-states <MAX_PERSISTED_STATES>
-          Max number of states to persist on disk.
+          Max number of older states to keep, beyond the most recent ones.
+          
+          Block states of local and forked chains share unchanged data and stay
+          in memory; states loaded from a dump are persisted on disk.
           
           Note that `prune_history` will overwrite `max_persisted_states` to 0.
 
@@ -153,7 +162,8 @@ Options:
           
           These historical states will be loaded into the memory when
           `--load-state` / `--state`, and aids in RPC calls beyond the block at
-          which state was dumped.
+          which state was dumped. Without them, debug and trace calls cannot
+          replay transactions mined before the dump.
 
       --profile <PROFILE>
           The configuration profile to use
@@ -163,7 +173,9 @@ Options:
           most this number of states is kept in memory.
           
           If enabled, no state will be persisted on disk, so
-          `max_persisted_states` will be 0.
+          `max_persisted_states` will be 0. Calls that replay transactions,
+          including the default `debug_traceTransaction`, fail for blocks whose
+          state was dropped.
 
   -s, --state-interval <SECONDS>
           Interval in seconds at which the state and block environment is to be
@@ -180,7 +192,22 @@ Options:
           This is an alias for both --load-state and --dump-state.
           
           It initializes the chain with the state and block environment stored
-          at the file, if it exists, and dumps the chain's state on exit.
+          at the file, if it exists, and dumps the chain's state on exit. If the
+          value is an existing directory or ends with a path separator, the file
+          is `<VALUE>/state.json`.
+
+      --tempo.consensus-seed <SEED>
+          Development consensus seed for Tempo, as 32 bytes of hex.
+          
+          Defaults to a domain-separated hash of the dev-account mnemonic. Only
+          used on Tempo networks.
+
+      --tempo.epoch-length <BLOCKS>
+          Number of block heights in a Tempo consensus epoch. Only used on Tempo
+          networks.
+          
+          Defaults to the fork source's epoch length when it reports one,
+          otherwise 21600.
 
       --tempo.fee-payer <ADDRESS>
           The account used to sponsor Tempo fee-payer requests
@@ -200,7 +227,7 @@ Options:
           Time in milliseconds to group ready transactions into one auto-mined
           block. Defaults to 0 (no delay). Set a positive value to enable
           transaction coalescing
-
+          
           [default: 0]
 
   -V, --version
@@ -227,18 +254,14 @@ Display options:
   -v, --verbosity...
           Verbosity level of the log messages.
           
-          Pass multiple times to increase the verbosity (e.g. -v, -vv, -vvv).
+          Pass multiple times to increase the verbosity (e.g. -v, -vv).
           
-          Depending on the context the verbosity levels have different meanings.
-          
-          For example, the verbosity levels of the EVM are:
-          - 2 (-vv): Print logs for all tests.
-          - 3 (-vvv): Print execution traces for failing tests.
-          - 4 (-vvvv): Print execution traces for all tests, and setup traces
-          for failing tests.
-          - 5 (-vvvvv): Print execution and setup traces for all tests,
-          including storage changes and
-            backtraces with line numbers.
+          The verbosity levels of anvil are:
+          - 0 (default): Print mined blocks and transactions, `console.log`
+          output and failed RPC requests.
+          - 1 (-v): Also print the name of every RPC method call.
+          - 2 (-vv): Also print execution traces, as if `--print-traces` was
+          set.
 
 Server options:
       --allow-origin <ALLOW_ORIGIN>
@@ -285,8 +308,8 @@ Fork config:
           `--fork-block-number` argument.
           
           Multiple `--fork-url` flags can be provided to distribute requests
-          across endpoints using round-robin load balancing. On failure, the
-          retry layer rotates to the next endpoint.
+          across endpoints using round-robin load balancing. A request that an
+          endpoint fails to deliver moves on to the next endpoint.
           
           [alias: --rpc-url]
 
@@ -334,7 +357,7 @@ Fork config:
       --no-bal
           Disable pre-filling the fork cache with block access list (BAL)
           post-state.
-
+          
           By default, eligible Ethereum forks briefly try fetching a BAL at the
           fork block. Missing or invalid BALs fall back to ordinary state reads.
           This setting also applies to subsequent resets and does not disable
@@ -405,7 +428,13 @@ Environment config:
 
       --enable-tx-gas-limit
           Enable the transaction gas limit check as imposed by EIP-7825 (Osaka
-          hardfork)
+          hardfork).
+          
+          From Amsterdam, the cap always applies to regular gas only, and gas
+          above it becomes the EIP-8037 state gas reservoir. Tempo always
+          applies its hardfork's cap. Arbitrum chains keep the cap lifted,
+          because Arbitrum caps L2 execution gas, which excludes the L1 gas that
+          a transaction's gas limit includes.
           
           [alias: --tx-gas-limit]
 
@@ -441,19 +470,11 @@ EVM options:
 
       --print-traces
           Enable printing of traces for executed transactions and `eth_call` to
-          stdout
+          stdout.
+          
+          Also enabled by `-vv` or higher.
           
           [alias: --enable-trace-printing]
-
-      --steps-tracing
-          Enable steps tracing used for debug calls returning geth-style traces
-          
-          Steps are recorded by replaying the transaction from its parent
-          block's state, so they are unavailable once that state is pruned or
-          when loading a state dump created without
-          `--preserve-historical-states`.
-
-          [alias: --tracing]
 
 Networks:
       --celo
