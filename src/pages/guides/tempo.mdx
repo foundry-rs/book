@@ -482,7 +482,7 @@ function test_pay() public {
 }
 ```
 
-Do not test payments with `vm.deal` or `{value: ...}`. A native balance exists only in tests, so such a payment passes locally and fails on Tempo.
+Do not test payments with `vm.deal` or `{value: ...}`. Tempo has no native token, so a call that sends value reverts in these tests, as it does on Tempo, even after `vm.deal` sets a balance.
 
 When contracts call Tempo's `SignatureVerifier`, use the generated cheatcode references instead of hand-rolled test bindings where they apply:
 
