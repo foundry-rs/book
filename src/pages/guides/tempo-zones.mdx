@@ -1,0 +1,113 @@
+---
+description: Deposit into and withdraw from private Tempo Zones with cast tempo zone.
+---
+
+## Tempo Zones
+
+[Tempo Zones](https://tempo.com/docs/zones) keep balances and payments private while the funds stay backed by TIP-20 tokens on Tempo. `cast tempo zone` moves tokens between the two: `deposit` pays the zone's portal contract on Tempo, and `withdraw` asks the zone to pay an address on Tempo.
+
+This guide covers the Cast commands. For accounts, organizations, and what stays private, see the [Tempo Zones docs](https://tempo.com/docs/zones).
+
+### Prerequisites
+
+- A [Foundry wallet](/cast/wallet-operations) with TIP-20 tokens for the transfer and the transaction fee.
+- The values of your zone:
+
+| | Testnet | Mainnet |
+| --- | --- | --- |
+| Zone ID | `3` | `2` |
+| Zone chain ID | `1424310003` | `421700002` |
+| Portal on Tempo | `0x5AD0000000000000000000000000000000000003` | `0x5AD0000000000000000000000000000000000002` |
+| Tempo RPC | `https://rpc.moderato.tempo.xyz` | `https://rpc.tempo.xyz` |
+
+- For withdrawals, a Tempo API key. The zone RPC at `https://api.tempo.xyz/rpc/<zone chain ID>` requires one.
+
+The mainnet zone only accepts deposits from allowlisted senders, so [onboard your organization](https://tempo.com/docs/zones) first. Your organization's rules also decide where you can withdraw to.
+
+Cast reads the zone from environment variables, so you do not have to repeat the options:
+
+```bash
+$ export L1_PORTAL_ADDRESS=0x5AD0000000000000000000000000000000000003
+$ export ZONE_ID=3
+$ export ZONE_CHAIN_ID=1424310003
+```
+
+### Deposit into a zone
+
+Run the deposit against the Tempo RPC, not the zone RPC. Amounts are in the token's smallest units, so `1000000` is 1 PathUSD:
+
+```bash
+$ cast tempo zone deposit --amount 1000000 --approve \
+    --rpc-url https://rpc.moderato.tempo.xyz --account dev
+```
+
+`--approve` first approves the portal when its allowance is too low. Without it, the deposit fails if you have not approved the portal yourself.
+
+By default, the command deposits PathUSD to your own address in the zone. Change this with:
+
+- `--token` for another TIP-20 token that the zone accepts. The mainnet zone does not accept PathUSD, so you need this option there.
+- `--to` for another recipient. Cast encrypts the recipient and the memo, so they are not visible on Tempo. The sender, token, and amount are.
+- `--memo` for a 32-byte transfer memo.
+- `--refund-recipient` for the Tempo address that gets the tokens back if the zone rejects the deposit. It defaults to the sender and is public.
+
+A successful receipt only means that Tempo accepted the deposit. The zone credits it later.
+
+### Withdraw from a zone
+
+Run the withdrawal against the zone RPC, and pass your API key as a header:
+
+```bash
+$ cast tempo zone withdraw --amount 1000000 --approve \
+    --rpc-url "https://api.tempo.xyz/rpc/$ZONE_CHAIN_ID" \
+    --rpc-headers "tempo-api-key: $TEMPO_API_KEY" --account dev
+```
+
+A zone only shows an account's data to its owner, so Cast signs a short-lived authorization token with your key before it connects. It uses `ZONE_ID` and `ZONE_CHAIN_ID` for this token and stops if the RPC reports another chain ID.
+
+Here `--approve` covers the amount and the withdrawal fee. The zone keeps the fee even when the payment on Tempo fails.
+
+| Option | Effect |
+| --- | --- |
+| `--to` | Tempo address that receives the tokens. Defaults to the sender. |
+| `--fallback-recipient` | Zone address that gets the tokens back if the payment on Tempo fails. Defaults to the sender. |
+| `--reveal-to` | Compressed secp256k1 public key that can decrypt who sent the withdrawal. |
+| `--wait-l1` | Wait until the tokens arrive on Tempo. |
+
+Without `--wait-l1`, the receipt only means that the zone accepted the request. With it, Cast waits up to 180 seconds after the zone includes the request; change this with `--wait-timeout`. Waiting needs the portal address and a Tempo RPC. Cast picks the public RPC for the zone's network unless you set `--l1-rpc-url`.
+
+### Call a contract on withdrawal
+
+A withdrawal can call its recipient contract on Tempo. Set `--callback-gas-limit` to the gas for that call, at most 10,000,000, and `--callback-data` to the data to pass, at most 1,024 bytes. Cast rejects callback data without a gas limit.
+
+`cast tempo zone earn` builds this data for a router that deposits into or redeems from an Earn vault and sends the result back to the zone:
+
+- `encode-deposit` converts a token into Earn shares.
+- `encode-redeem` converts Earn shares back into a token.
+
+For example, redeem 1 Earn share and return the tokens to your zone account:
+
+```bash
+$ DATA=$(cast tempo zone earn encode-redeem --router $EARN_ROUTER \
+    --min-vault-assets 990000 --min-output-amount 990000 \
+    --recipient $ZONE_ACCOUNT --refund-recipient $TEMPO_REFUND_ADDRESS)
+$ cast tempo zone withdraw --token $EARN_SHARE --to $EARN_ROUTER --amount 1000000 --approve \
+    --callback-gas-limit 10000000 --callback-data $DATA \
+    --rpc-url "https://api.tempo.xyz/rpc/$ZONE_CHAIN_ID" \
+    --rpc-headers "tempo-api-key: $TEMPO_API_KEY" --account dev
+```
+
+The refund address is public, so use one that does not identify the zone account.
+
+:::note
+Tempo's organization-scoped routers check which organization a deposit comes from. Cast cannot reveal the organization of a withdrawal yet, so these routers reject Earn deposits from Cast. Use [Viem](https://tempo.com/docs/zones/guides/earn-from-a-zone) for them. Redemptions have no such check.
+:::
+
+### Send from a configurable account
+
+Both commands also work for a [Tempo configurable account](/cast/sending-transactions#send-a-tempo-multisigs-first-transaction). Name the account with `--from` or `--tempo.configurable-account`, and add owners with `--tempo.owner`. An account that started as a plain key and was upgraded in place must use `--tempo.configurable-account` to withdraw.
+
+### Learn more
+
+- [Foundry on Tempo](/guides/tempo) for project setup and other Tempo commands
+- [`cast tempo zone deposit`](/reference/cast/tempo/zone/deposit) and [`cast tempo zone withdraw`](/reference/cast/tempo/zone/withdraw) for all options
+- [Onramp to a Zone](https://tempo.com/docs/zones/guides/onramp-to-a-zone) and [Offramp from a Zone](https://tempo.com/docs/zones/guides/offramp-from-a-zone) for screening, refunds, and tracking

@@ -50,6 +50,7 @@ export const guidesSidebar: Sidebar = {
       text: "Networks & Payments",
       items: [
         { text: "Tempo", link: "/guides/tempo" },
+        { text: "Tempo Zones", link: "/guides/tempo-zones" },
         { text: "Monad", link: "/guides/monad" },
         { text: "MPP-backed RPC Endpoints", link: "/guides/mpp" },
       ],
