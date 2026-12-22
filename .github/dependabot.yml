@@ -23,6 +23,10 @@ updates:
       timezone: UTC
     cooldown:
       default-days: 7
+    ignore:
+      # vocs 2.14.1 imports `unstable_notFoundPlugin`, which waku 1.0.0-rc.6 no longer exports.
+      - dependency-name: waku
+        versions: ["1.0.0-rc.6"]
     groups:
       npm-weekly:
         patterns:
