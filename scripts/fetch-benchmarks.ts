@@ -217,9 +217,15 @@ export function parseFoundryVersions(markdown: string) {
   };
 }
 
-function getRepositoryUrl(repoName: string, repoUrls: Map<string, string>): string {
+export function getRepositoryUrl(repoName: string, repoUrls: Map<string, string>): string {
   const fromMarkdown = repoUrls.get(repoName);
   if (fromMarkdown) return fromMarkdown;
+
+  // Rows may drop the owner ("morpho-blue" for "morpho-org/morpho-blue") or add a monorepo
+  // subdirectory ("tempoxyz-tempo-crates-zones-contracts" for "tempoxyz/tempo").
+  for (const [key, url] of repoUrls) {
+    if (key.endsWith(`-${repoName}`) || repoName.startsWith(`${key}-`)) return url;
+  }
 
   return `https://github.com/search?q=${encodeURIComponent(repoName)}`;
 }
