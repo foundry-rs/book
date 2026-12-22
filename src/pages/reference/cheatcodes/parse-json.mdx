@@ -57,9 +57,7 @@ We use the terms `number`, `string`, `object`, `array`, `boolean`, `null` as def
 :::warning
 `parseJson` decodes JSON numbers as Solidity integers. For example, `1.5e1` parses as `15`, while `1.5` is rejected.
 
-Forge v1.10.1 can round large integers written in scientific notation when you use `parseJson`.
-The [precision fix](https://github.com/foundry-rs/foundry/pull/18916) is available in the December 7, 2026 nightly.
-To preserve a large integer on v1.10.1, store it as a decimal string and read it with `parseJsonUint` or `parseJsonInt`.
+Before v1.11.0, `parseJson` can round large integers written in scientific notation ([foundry#18916](https://github.com/foundry-rs/foundry/pull/18916)). To keep a large integer exact on those versions, store it as a decimal string and read it with `parseJsonUint` or `parseJsonInt`.
 :::
 
 ### Type Coercion
