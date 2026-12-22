@@ -1,12 +1,12 @@
 ---
-description: "Convert a private key to an address"
+description: "Derive the address of a wallet or a Tempo configurable account"
 ---
 
 _Generated from `cast wallet address --help`; see [CLI reference versions](/reference/versions). Regenerate this page instead of editing it directly._
 
 ## cast wallet address
 
-Convert a private key to an address
+Derive the address of a wallet or a Tempo configurable account
 
 :::terminal
 
@@ -23,6 +23,11 @@ Arguments:
           key
 
 Options:
+      --tempo.config <CONFIG>
+          Use a version-zero Tempo configuration (JSON or file) to derive the
+          address offline. This uses only the public configuration, even when a
+          signing wallet is configured
+
   -h, --help
           Print help (see a summary with '-h')
 
@@ -85,9 +90,11 @@ Wallet options - keystore:
       --password-file <PASSWORD_FILE>
           The keystore password file path.
           
-          Used with --keystore.
+          Used with --keystore or --account, and ignored otherwise so that
+          exporting ETH_PASSWORD does not affect commands using another signer
+          or none.
           
-          [env: ETH_PASSWORD=]
+          [env: ETH_PASSWORD]
 
 Wallet options - hardware wallet:
   -l, --ledger
@@ -125,7 +132,7 @@ Wallet options - Tempo:
           When set, the transaction is signed with this access key on behalf of
           `--tempo.root-account`.
           
-          [env: TEMPO_ACCESS_KEY=]
+          [env: TEMPO_ACCESS_KEY]
 
       --tempo.root-account <ADDRESS>
           Tempo root account address (the `from` address for keychain
@@ -141,7 +148,7 @@ Wallet options - browser wallet:
 
       --browser-port <PORT>
           Port for the browser wallet server
-
+          
           [default: 9545]
 
       --browser-disable-open

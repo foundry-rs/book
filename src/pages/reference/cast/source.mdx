@@ -26,7 +26,12 @@ Options:
           Whether to flatten the source code
 
   -d <DIRECTORY>
-          The output directory/file to expand source tree into
+          Write sources into this directory, or to this file with --flatten.
+          Directory exports skip identical files and fail if an existing file
+          differs
+
+      --overwrite
+          Replace existing source files when exporting to a directory
 
   -e, --etherscan-api-key <KEY>
           The Etherscan (or equivalent) API key

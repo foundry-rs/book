@@ -115,10 +115,10 @@ Foundry uses `lib`, `node_modules`, or both, depending on which of them exist. T
 
 Whether to cache compiler output so that unchanged sources are not recompiled.
 
-The cache is stored in `cache_path`. When disabled, every build compiles all sources. The
-`--no-cache` flag disables the cache for one run, and `force` (or `--force`) clears it
-before building. The cache is also bypassed while `deny` is `warnings` or `notes`, so that
-warnings are reported on every build.
+The cache is stored in `cache_path`. When disabled, every build compiles and lints all
+sources. The `--no-cache` flag disables the cache for one run, and `force` (or `--force`)
+clears it before building. The compiler cache is also bypassed while `deny` is `warnings`
+or `notes`, so that warnings are reported on every build.
 
 ### `cache_path`
 
@@ -128,11 +128,13 @@ warnings are reported on every build.
 
 Directory for the compiler cache and other project caches, relative to the project root.
 
-It holds the compiler cache file (`solidity-files-cache.json`), the `forge coverage` and
-external compiler caches, and the sensitive parts of `forge script` broadcast logs, such as
-RPC URLs, which are kept out of `broadcast`. `test_failures_file` and `mutation_dir`
-default to paths under `cache` but are set separately, so changing `cache_path` does not
-move them. The `--cache-path` flag overrides this setting.
+It holds the compiler cache file (`solidity-files-cache.json`), the last lint-on-build
+result (`lint-cache.json`), which `forge build` replays while the lint inputs are
+unchanged, the `forge coverage` and external compiler caches, and the sensitive parts of
+`forge script` broadcast logs, such as RPC URLs, which are kept out of `broadcast`.
+`test_failures_file` and `mutation_dir` default to paths under `cache` but are set
+separately, so changing `cache_path` does not move them. The `--cache-path` flag overrides
+this setting.
 
 ### `broadcast`
 

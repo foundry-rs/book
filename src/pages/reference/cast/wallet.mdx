@@ -18,10 +18,12 @@ $ cast wallet --help
 Usage: cast wallet [OPTIONS] <COMMAND>
 
 Commands:
-  new               Create a new random keypair [alias: n]
+  new               Create a new random keypair, or a Tempo configurable account
+                    on Tempo [alias: n]
   new-mnemonic      Generates a random BIP39 mnemonic phrase [alias: nm]
   vanity            Generate a vanity address [alias: va]
-  address           Convert a private key to an address [aliases: a, addr]
+  address           Derive the address of a wallet or a Tempo configurable
+                    account [aliases: a, addr]
   derive            Derive accounts from a mnemonic [alias: d]
   sign              Sign a message or typed data [alias: s]
   sign-auth         EIP-7702 sign authorization [alias: sa]
@@ -31,6 +33,11 @@ Commands:
                     [alias: ls]
   session           Manage temporary Tempo wallet sessions
   touch-id          Manage Touch ID enrollment for encrypted keystores
+  owners            Show or change the owners of a Tempo configurable account.
+  upgrade           Upgrade an EOA to a Tempo configurable account in place
+                    (TIP-1113).
+  assemble          Combine owner signatures into a signed Tempo configurable
+                    account transaction.
   remove            Remove a wallet from the keystore [alias: rm]
   private-key       Derives private key from mnemonic [alias: pk]
   public-key        Get the public key for the given private key [alias: pubkey]

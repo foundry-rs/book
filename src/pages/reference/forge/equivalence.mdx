@@ -1,0 +1,130 @@
+---
+description: "Check whether two contracts' runtime bytecodes behave the same for every input. Like `hevm equivalence`, it symbolically explores both codes on shared calldata and compares success, return or revert data, storage, logs and balances. Examples: - forge equivalence --code-a 0x6001... --code-b 0x6001... - forge equivalence --code-a-file a.hex --code-b-file b.hex --sig \"f(uint256)\""
+---
+
+_Generated from `forge equivalence --help`; see [CLI reference versions](/reference/versions). Regenerate this page instead of editing it directly._
+
+## forge equivalence
+
+Check whether two contracts' runtime bytecodes behave the same for every input.
+
+Like `hevm equivalence`, it symbolically explores both codes on shared calldata
+and
+compares success, return or revert data, storage, logs and balances.
+
+Examples:
+- forge equivalence --code-a 0x6001... --code-b 0x6001...
+- forge equivalence --code-a-file a.hex --code-b-file b.hex --sig "f(uint256)"
+
+:::terminal
+
+```bash
+$ forge equivalence --help
+```
+
+```txt
+Usage: forge equivalence [OPTIONS]
+
+Options:
+      --code-a <HEX>
+          Runtime bytecode of the first contract, as hex
+
+      --code-a-file <PATH>
+          File holding the runtime bytecode of the first contract, as hex
+
+      --code-b <HEX>
+          Runtime bytecode of the second contract, as hex
+
+      --code-b-file <PATH>
+          File holding the runtime bytecode of the second contract, as hex
+
+      --sig <SIGNATURE>
+          Only explore ABI-encoded calls of this function, such as
+          `transfer(address,uint256)`
+
+      --calldata-lengths <LENGTHS>
+          Explore raw calldata of exactly these lengths, in bytes, instead of a
+          symbolic length
+
+      --max-calldata <BYTES>
+          Largest symbolic calldata, in bytes
+          
+          [default: 1024]
+
+      --max-returndata <BYTES>
+          Largest return data of a call into unknown code, in bytes
+          
+          [default: 256]
+
+      --empty-storage
+          Start from empty storage instead of arbitrary symbolic storage
+
+      --value <WEI>
+          Fix the call value, in wei, instead of leaving it symbolic
+
+      --promise-no-reent
+          Assume calls into unknown code never call back into the contracts, so
+          state-changing calls into it are abstracted instead of stopping the
+          check
+
+      --ignore-out-of-gas
+          Compare the contracts modulo gas, like hevm: leave out inputs on which
+          either contract runs out of gas instead of reporting them as a
+          difference
+
+      --solver <SOLVER>
+          Solver to use, such as z3, cvc5, yices or bitwuzla. Defaults to
+          `symbolic.solver`
+
+      --timeout <SECONDS>
+          Timeout for the whole check, in seconds. Defaults to
+          `symbolic.timeout`
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -j, --threads <THREADS>
+          Number of threads to use. Specifying 0 defaults to the number of
+          logical cores
+          
+          [alias: --jobs]
+
+      --profile <PROFILE>
+          The configuration profile to use
+
+Display options:
+      --color <COLOR>
+          The color of the log messages
+
+          Possible values:
+          - auto:   Intelligently guess whether to use color output (default)
+          - always: Force color output
+          - never:  Force disable color output
+
+      --json
+          Format log messages as JSON
+
+      --md
+          Format log messages as Markdown
+
+  -q, --quiet
+          Do not print log messages
+
+  -v, --verbosity...
+          Verbosity level of the log messages.
+          
+          Pass multiple times to increase the verbosity (e.g. -v, -vv, -vvv).
+          
+          Depending on the context the verbosity levels have different meanings.
+          
+          For example, the verbosity levels of the EVM are:
+          - 2 (-vv): Print logs for all tests.
+          - 3 (-vvv): Print execution traces for failing tests.
+          - 4 (-vvvv): Print execution traces for all tests, and setup traces
+          for failing tests.
+          - 5 (-vvvvv): Print execution and setup traces for all tests,
+          including storage changes and
+            backtraces with line numbers.
+```
+
+:::

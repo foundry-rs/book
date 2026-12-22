@@ -66,6 +66,13 @@ Build options:
           `test` and `script` are aliases for `.t.sol` and `.s.sol`.
 
 Linker options:
+      --disallow-linked-libraries
+          Reject contracts that depend on externally linked Solidity libraries.
+          
+          Internal libraries and dynamic test linking remain available.
+          Overrides `allow_linked_libraries` in configuration and environment
+          variables.
+
       --libraries <LIBRARIES>
           Set pre-linked libraries
           
@@ -94,16 +101,16 @@ Compiler options:
           Do not auto-detect the `solc` version
 
       --use <SOLC_VERSION>
-          Specify the solc version, path, or executable name on `PATH` to build
-          with.
+          Specify the solc version, Solar version, path, or executable name on
+          `PATH` to build with.
           
-          Valid values are in the format `x.y.z`, `solc:x.y.z`, `path/to/solc`,
-          or `solc`.
+          Valid values are in the format `x.y.z`, `solc:x.y.z`, `solar:x.y.z`,
+          `path/to/solc`, or `solc`.
 
       --offline
           Do not access the network.
           
-          Missing solc versions will not be installed.
+          Missing solc versions and Solar releases will not be installed.
 
       --use-literal-content
           Changes compilation to only use literal content and not URLs
@@ -210,7 +217,7 @@ Project options:
 
       --config-path <FILE>
           Path to the config file.
-
+          
           The project root is the config file's parent directory.
 
 Display options:

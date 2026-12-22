@@ -157,7 +157,7 @@ EVM options:
 
       --fork-state-by-number
           Fetch fork state by block number instead of hash.
-
+          
           Use for RPC endpoints that cannot serve state by block hash.
           Number-based reads cannot guarantee a consistent snapshot if the
           remote chain reorganizes and do not use the disk state cache.
@@ -166,12 +166,14 @@ EVM options:
       --fork-retries <RETRIES>
           Number of retries.
           
-          See --rpc-url.
+          Applies to the fork created by --rpc-url, and to forks created by
+          cheatcodes unless their `rpc_endpoints` entry sets `retries`.
 
       --fork-retry-backoff <BACKOFF>
           Initial retry backoff on encountering errors.
           
-          See --rpc-url.
+          Applies to the fork created by --rpc-url, and to forks created by
+          cheatcodes unless their `rpc_endpoints` entry sets `retry_backoff`.
 
       --no-storage-caching
           Explicitly disables the use of RPC caching.
@@ -185,8 +187,16 @@ EVM options:
       --no-fork-bal
           Disable parent-block BAL cache prewarming for transaction-hash fork
           cheatcodes.
-
+          
           Preceding transactions are still replayed when prewarming is enabled.
+
+      --fork-prefetch
+          Prefetch remote fork state before the EVM reads it.
+          
+          While reads miss the cache, each call into a fork contract is
+          simulated on the endpoint with `eth_createAccessList` and the state it
+          touches is fetched in batches. With storage caching, a new fork block
+          also fetches the keys cached for an older block on the same chain.
 
       --initial-balance <BALANCE>
           The initial balance of deployed test contracts
@@ -199,7 +209,11 @@ EVM options:
 
       --live-logs
           Whether to show `console.log` outputs in realtime during script/test
-          execution
+          execution.
+          
+          Ignored when `--json` or `--junit` writes a report to stdout.
+          Otherwise, logs print live instead of being captured, so `forge test
+          --json-file` does not include them.
 
       --always-use-create-2-factory
           Use the create 2 factory in all cases including tests and
@@ -263,6 +277,7 @@ Executor environment config:
 
       --enable-tx-gas-limit
           Whether to enable tx gas limit checks as imposed by Osaka (EIP-7825)
+          and Amsterdam (EIP-8037)
           
           [alias: --tx-gas-limit]
 
@@ -277,7 +292,7 @@ Executor environment config:
 
       --hardfork <HARDFORK>
           The runtime EVM hardfork to use.
-
+          
           Network-specific hardforks must be namespaced, for example `tempo:T5`.
 
 Networks:
@@ -306,6 +321,13 @@ Build options:
           `test` and `script` are aliases for `.t.sol` and `.s.sol`.
 
 Linker options:
+      --disallow-linked-libraries
+          Reject contracts that depend on externally linked Solidity libraries.
+          
+          Internal libraries and dynamic test linking remain available.
+          Overrides `allow_linked_libraries` in configuration and environment
+          variables.
+
       --libraries <LIBRARIES>
           Set pre-linked libraries
           
@@ -334,16 +356,16 @@ Compiler options:
           Do not auto-detect the `solc` version
 
       --use <SOLC_VERSION>
-          Specify the solc version, path, or executable name on `PATH` to build
-          with.
+          Specify the solc version, Solar version, path, or executable name on
+          `PATH` to build with.
           
-          Valid values are in the format `x.y.z`, `solc:x.y.z`, `path/to/solc`,
-          or `solc`.
+          Valid values are in the format `x.y.z`, `solc:x.y.z`, `solar:x.y.z`,
+          `path/to/solc`, or `solc`.
 
       --offline
           Do not access the network.
           
-          Missing solc versions will not be installed.
+          Missing solc versions and Solar releases will not be installed.
 
       --use-literal-content
           Changes compilation to only use literal content and not URLs
@@ -450,7 +472,7 @@ Project options:
 
       --config-path <FILE>
           Path to the config file.
-
+          
           The project root is the config file's parent directory.
 
       --corpus-out <DIR>

@@ -1,12 +1,12 @@
 ---
-description: "Classify a raw transaction as Tempo T5 payment/general lane"
+description: "Classify a raw transaction into the Tempo payment or general lane"
 ---
 
 _Generated from `cast classify --help`; see [CLI reference versions](/reference/versions). Regenerate this page instead of editing it directly._
 
 ## cast classify
 
-Classify a raw transaction as Tempo T5 payment/general lane
+Classify a raw transaction into the Tempo payment or general lane
 
 :::terminal
 
@@ -22,6 +22,11 @@ Arguments:
           The raw signed transaction
 
 Options:
+      --hardfork <HARDFORK>
+          The Tempo hardfork whose payment-lane rules apply, e.g. `t15`.
+          
+          Defaults to the latest hardfork active on Tempo mainnet.
+
   -h, --help
           Print help (see a summary with '-h')
 

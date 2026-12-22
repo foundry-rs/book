@@ -84,9 +84,11 @@ Wallet options - keystore:
       --password-file <PASSWORD_FILE>
           The keystore password file path.
           
-          Used with --keystore.
+          Used with --keystore or --account, and ignored otherwise so that
+          exporting ETH_PASSWORD does not affect commands using another signer
+          or none.
           
-          [env: ETH_PASSWORD=]
+          [env: ETH_PASSWORD]
 
 Wallet options - hardware wallet:
   -l, --ledger
@@ -124,7 +126,7 @@ Wallet options - Tempo:
           When set, the transaction is signed with this access key on behalf of
           `--tempo.root-account`.
           
-          [env: TEMPO_ACCESS_KEY=]
+          [env: TEMPO_ACCESS_KEY]
 
       --tempo.root-account <ADDRESS>
           Tempo root account address (the `from` address for keychain

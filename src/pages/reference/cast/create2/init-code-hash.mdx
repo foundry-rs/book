@@ -28,7 +28,7 @@ Options:
   -j, --threads <THREADS>
           Number of threads to use. Specifying 0 defaults to the number of
           logical cores
-
+          
           [alias: --jobs]
 
   -h, --help
@@ -50,13 +50,20 @@ Build options:
 
       --skip <SKIP>...
           Skip building files whose names contain the given filter.
-
+          
           `test` and `script` are aliases for `.t.sol` and `.s.sol`.
 
 Linker options:
+      --disallow-linked-libraries
+          Reject contracts that depend on externally linked Solidity libraries.
+          
+          Internal libraries and dynamic test linking remain available.
+          Overrides `allow_linked_libraries` in configuration and environment
+          variables.
+
       --libraries <LIBRARIES>
           Set pre-linked libraries
-
+          
           [env: DAPP_LIBRARIES=]
 
 Compiler options:
@@ -65,9 +72,9 @@ Compiler options:
 
   -D, --deny <LEVEL>
           A compiler error will be triggered at the specified diagnostic level.
-
+          
           Replaces the deprecated `--deny-warnings` flag.
-
+          
           Possible values: - `never`: Do not treat any diagnostics as errors. -
           `warnings`: Treat warnings as errors. - `notes`: Treat both, warnings
           and notes, as errors.
@@ -82,23 +89,23 @@ Compiler options:
           Do not auto-detect the `solc` version
 
       --use <SOLC_VERSION>
-          Specify the solc version, path, or executable name on `PATH` to build
-          with.
-
-          Valid values are in the format `x.y.z`, `solc:x.y.z`, `path/to/solc`,
-          or `solc`.
+          Specify the solc version, Solar version, path, or executable name on
+          `PATH` to build with.
+          
+          Valid values are in the format `x.y.z`, `solc:x.y.z`, `solar:x.y.z`,
+          `path/to/solc`, or `solc`.
 
       --offline
           Do not access the network.
-
-          Missing solc versions will not be installed.
+          
+          Missing solc versions and Solar releases will not be installed.
 
       --use-literal-content
           Changes compilation to only use literal content and not URLs
 
       --no-metadata
           Do not append any metadata to the bytecode.
-
+          
           This is equivalent to setting `bytecode_hash` to `none` and
           `cbor_metadata` to `false`.
 
@@ -110,7 +117,7 @@ Compiler options:
 
       --optimize [<OPTIMIZE>]
           Activate the Solidity optimizer
-
+          
           [possible values: true, false]
 
       --optimizer-runs <RUNS>
@@ -127,28 +134,28 @@ Compiler options:
 
       --via-ssa-cfg
           Turn on SSA CFG-based code generation via the IR (experimental).
-
+          
           This passes `--via-ssa-cfg` to solc. Implies `--via-ir`. Requires
           `--experimental` to be set (as of Solidity 0.8.35+). This is false by
           default.
 
       --experimental
           Enable Solidity's experimental mode.
-
+          
           This passes `--experimental` to solc, which is required by Solidity
           0.8.35+ for experimental features.
 
       --extra-output <SELECTOR>...
           Extra output to include in the contract's artifact.
-
+          
           Example keys: evm.assembly, ewasm, ir, irOptimized, metadata
-
+          
           For a full description, see
           [https://docs.soliditylang.org/en/v0.8.13/using-the-compiler.html#input-description](https://docs.soliditylang.org/en/v0.8.13/using-the-compiler.html#input-description)
 
       --extra-output-files <SELECTOR>...
           Extra output to write to separate files.
-
+          
           Valid values: metadata, ir, irOptimized, ewasm, evm.assembly
 
 Project options:
@@ -157,7 +164,7 @@ Project options:
 
       --revert-strings <REVERT>
           Revert string configuration.
-
+          
           Possible values are "default", "strip" (remove), "debug"
           (Solidity-generated revert strings) and "verboseDebug"
 
@@ -169,7 +176,7 @@ Project options:
 
       --root <PATH>
           The project's root path.
-
+          
           By default root of the Git repository, if in one, or the current
           working directory.
 
@@ -190,15 +197,15 @@ Project options:
 
       --hardhat
           Use the Hardhat-style project layout.
-
+          
           This is the same as using: `--contracts contracts --lib-paths
           node_modules`.
-
+          
           [alias: --hh]
 
       --config-path <FILE>
           Path to the config file.
-
+          
           The project root is the config file's parent directory.
 
 Display options:
@@ -221,11 +228,11 @@ Display options:
 
   -v, --verbosity...
           Verbosity level of the log messages.
-
+          
           Pass multiple times to increase the verbosity (e.g. -v, -vv, -vvv).
-
+          
           Depending on the context the verbosity levels have different meanings.
-
+          
           For example, the verbosity levels of the EVM are:
           - 2 (-vv): Print logs for all tests.
           - 3 (-vvv): Print execution traces for failing tests.
