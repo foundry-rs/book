@@ -4,28 +4,29 @@ description: Use Foundry with HTTP 402 payment-gated RPC endpoints through the M
 
 ## MPP-backed RPC endpoints
 
-Foundry v1.7.0 can handle HTTP `402 Payment Required` responses from RPC providers that use the Machine Payments Protocol (MPP).
+Foundry can pay RPC providers that charge per request through the [Machine Payments Protocol (MPP)](https://mpp.dev). When an endpoint answers `402 Payment Required`, Foundry pays the challenge from your Tempo wallet and retries the request. Other RPC URLs work as before: Foundry only opens your wallet when an endpoint asks for payment.
 
-When an RPC endpoint returns `402`, Foundry discovers your Tempo wallet, pays the challenge, and retries the request automatically. Normal RPC URLs keep working as usual; MPP only activates when the endpoint asks for payment.
+Foundry pays only over `https://` and `wss://`. It never answers a payment challenge from a plain `http://` or `ws://` endpoint.
 
-## Install and configure a wallet
+### Log in to a wallet
 
-The simplest setup is to install the Tempo CLI and log in once:
-
-```bash
-$ curl -fsSL https://tempo.xyz/install | bash
-$ tempo wallet login
-```
-
-This creates `~/.tempo/wallet/keys.toml`, which Foundry can discover automatically.
-
-If you prefer to provide a single key directly, set `TEMPO_PRIVATE_KEY` instead:
+Authorize Foundry to spend from your Tempo wallet:
 
 ```bash
-$ export TEMPO_PRIVATE_KEY=0xabc123...
+$ cast tempo login
 ```
 
-## Make requests against an MPP endpoint
+The command creates an access key on your machine, opens `wallet.tempo.xyz` in your browser, and waits for you to approve the key there. On a machine without a browser, print the URL and open it elsewhere:
+
+```bash
+$ cast tempo login --no-browser
+```
+
+Foundry saves the key in `$TEMPO_HOME/wallet/store.json`. `TEMPO_HOME` defaults to `~/.tempo`. The key is for Tempo mainnet unless you pass another `--chain-id`.
+
+You can also skip this step. When a `tempo.xyz` endpoint asks for payment and you have no key for its network, Foundry starts the same login. It does this only when stderr is a terminal and `CI` is not set.
+
+### Make requests
 
 Point any Foundry tool at an MPP-backed RPC URL:
 
@@ -33,56 +34,59 @@ Point any Foundry tool at an MPP-backed RPC URL:
 $ cast block-number --rpc-url https://rpc.mpp.tempo.xyz
 ```
 
-### Built-in `tempo` and `moderato` fallbacks
-
-Foundry ships with two built-in MPP aliases that work without any `foundry.toml` configuration:
+Foundry has two built-in aliases for Tempo's MPP endpoints:
 
 | Alias | Resolves to |
-|---|---|
+| --- | --- |
 | `tempo` | `https://rpc.mpp.tempo.xyz` |
 | `moderato` | `https://rpc.mpp.moderato.tempo.xyz` |
 
-So in a fresh shell you can just do:
-
 ```bash
 $ cast block-number --rpc-url tempo
-$ forge test --fork-url moderato
+$ forge test --fork-url tempo
 ```
 
-These fallbacks only apply when the alias is not already defined in `[rpc_endpoints]`.
+An alias of the same name in `[rpc_endpoints]` takes precedence. To use Tempo's public endpoints instead, which do not charge, define them in your project as shown in the [Tempo guide](/guides/tempo#configure-foundrytoml).
 
-## Configure deposits and local state
+### Use an API key instead
 
-Foundry opens and reuses payment channels automatically.
-
-To override the fallback deposit amount for new channels, set `MPP_DEPOSIT`:
+Some gated endpoints also accept an API key. Set `MPP_API_KEY`, and Foundry sends it as the `x-api-key` header:
 
 ```bash
-$ MPP_DEPOSIT=500000 cast block-number --rpc-url tempo
+$ MPP_API_KEY=$API_KEY cast block-number --rpc-url moderato
 ```
 
-Open channels are stored in `$TEMPO_HOME/channels.db`.
+A `401 Unauthorized` response that asks for a key means that the endpoint did not offer payment, so logging in does not help. The `moderato` endpoint currently answers this way. Foundry sends `MPP_API_KEY` to every RPC endpoint that the command uses, so set it only for commands that need it. An `x-api-key` header that you pass with `--rpc-headers` takes precedence.
 
-- If `TEMPO_HOME` is unset, Foundry uses `~/.tempo/channels.db`
-- If you are upgrading from older local state, `~/.tempo/foundry/channels.json` is no longer used and channels will be reopened automatically
+### What you pay
 
-## Key discovery order
+An endpoint can charge for a single request or open a payment channel. With a channel, Foundry locks a deposit once and pays later requests from it without another onchain transaction.
 
-Foundry discovers MPP signing keys in this order:
+- Foundry deposits the amount that the endpoint suggests, or 0.02 tokens when it suggests none. It never deposits more than 1 token in a channel.
+- When you hold too little of the token that the endpoint charges, Foundry swaps PathUSD for it.
+- Foundry keeps open channels in `$TEMPO_HOME/wallet/channels.db` and reuses them in later commands.
 
-1. `TEMPO_PRIVATE_KEY`
-2. `$TEMPO_HOME/wallet/keys.toml`
+### Fund the wallet
 
-When reading `keys.toml`, Foundry prefers:
+When the wallet cannot cover a payment, Foundry runs `tempo wallet fund` and retries. This needs the [Tempo CLI](https://tempo.com/docs/cli), an interactive terminal, and `CI` unset. Otherwise the command fails and prints the `tempo wallet fund` command to run.
 
-1. Passkey entries that include an inline signing key
-2. Other entries with an inline private key
-3. The first matching entry as a fallback
+Set `FOUNDRY_MPP_NO_AUTO_FUND=1` to always get the error instead of the prompt. Set `TEMPO_BIN` when the `tempo` binary is not on your `PATH`.
 
-When the server challenge specifies a chain ID or currency, Foundry filters keys to match that challenge before applying the priority rules above.
+### Environment variables
 
-## Related guides
+| Variable | Effect |
+| --- | --- |
+| `TEMPO_HOME` | Directory for the wallet and channels. Defaults to `~/.tempo`. |
+| `MPP_API_KEY` | API key to send as `x-api-key`. |
+| `FOUNDRY_MPP_NO_AUTO_FUND` | Do not run `tempo wallet fund` when the balance is too low. |
+| `TEMPO_BIN` | Path to the Tempo CLI. Defaults to `tempo`. |
+
+:::note
+Foundry v1.7 used `TEMPO_PRIVATE_KEY`, `MPP_DEPOSIT`, and `keys.toml`. Current versions do not read them. Run `cast tempo login` to create a key in the current store.
+:::
+
+### Related guides
 
 - [Tempo](/guides/tempo) for project setup and Tempo-specific config
 - [MESC](/config/mesc) if you want to manage RPC aliases in a shared config file
-- [cast block](/reference/cast/block) and [cast call](/reference/cast/call) for RPC-based workflows
+- [`cast tempo login`](/reference/cast/tempo/login) for the login options
