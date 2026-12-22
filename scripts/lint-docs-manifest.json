@@ -6,7 +6,7 @@
     "path": "crates/lint/docs"
   },
   "pages": {
-    "arbitrary-send-erc20": "f3a7174ba20750fe0a82bf78a25071556fa49c6ae8e80b42aa18f4e84d40670f",
+    "arbitrary-send-erc20": "ab27b67335720c31e8f51c6a9a22897f8a759cc941e40f772610992523c1f639",
     "arbitrary-send-erc20-permit": "5aabf87aa9d98e944055769617fc34185765984cd4fbc80c40079351479bd4b4",
     "arbitrary-send-eth": "1b0030b219a0639d41ec0e99e474d45e0487d5c697102db4d4e7eb8e45e8bac7",
     "asm-keccak256": "110e82c232bc0ec51ca7fcb4e901077c88bb5df5e73e73f889f744a24874793e",
