@@ -16,7 +16,7 @@ commands.
 Prints the signed raw transaction for `cast publish`.
 
 Examples:
-- read TX DIGEST <<< "$(cast mktx $TO 'f()' --from $ACCOUNT --raw-unsigned
+- read TX DIGEST \<\<\< "$(cast mktx $TO 'f()' --from $ACCOUNT --raw-unsigned
 --tempo.digest)"
 - cast wallet sign --no-hash $DIGEST --account owner1 (on each owner's machine)
 - cast wallet assemble $TX $SIG1 $SIG2 --from $ACCOUNT
