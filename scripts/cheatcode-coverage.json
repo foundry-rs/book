@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "repository": "foundry-rs/foundry",
-    "commit": "7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378",
+    "commit": "6435f852be773b72d8b1b9141c25e071eb9edaff",
     "path": "crates/cheatcodes/assets/cheatcodes.json"
   },
   "functions": [
@@ -131,6 +131,7 @@
     "getCode",
     "getDeployedCode",
     "getDeployment",
+    "getDeploymentByLabel",
     "getDeployments",
     "getEvmVersion",
     "getFoundryVersion",
@@ -172,6 +173,7 @@
     "mockCallRevert",
     "mockCalls",
     "mockFunction",
+    "nextCallGasPrice",
     "noAccessList",
     "parseAddress",
     "parseBool",
@@ -300,6 +302,7 @@
     "signKeychainAdmin",
     "signKeychainConfigurableAccount",
     "signP256",
+    "signTypedData",
     "signWithNonceUnsafe",
     "skip",
     "sleep",
@@ -337,6 +340,7 @@
     "tryFfi",
     "txGasPrice",
     "unixTime",
+    "verbosity",
     "verifyEd25519",
     "warmSlot",
     "warp",

@@ -37,6 +37,8 @@ Options:
           - bytecode
           - attribution: JSON report mapping each test to the source items it
             covers
+          - gaps:        JSON report listing uncovered source items with their
+            location and context
 
       --lcov-version <LCOV_VERSION_CLI>
           The version of the LCOV "tracefile" format to use.
@@ -55,6 +57,15 @@ Options:
           
           This can fix most of the "stack too deep" errors while resulting a
           relatively accurate source map.
+
+      --keep-optimizer
+          Keep the project's optimizer and viaIR settings instead of disabling
+          them.
+          
+          Optimized builds can miss or merge coverage items. Cannot be combined
+          with `--ir-minimum`, including when either is enabled in config, where
+          it can only be turned off. Falls back to the
+          `[profile.<name>.coverage] keep_optimizer` config value.
 
       --report-file <PATH>
           The path to output the report.
@@ -143,15 +154,6 @@ Test options:
           the first failure case. If the fuzz test does not fail, it will open
           the debugger on the last fuzz case.
 
-      --debug-layout <DEBUG_LAYOUT>
-          Debugger layout to use
-
-          Possible values:
-          - auto:       Select horizontal or vertical layout from the terminal
-            size
-          - horizontal: Force the two-column debugger layout
-          - vertical:   Force the single-column debugger layout
-
       --flamegraph
           Generate a flamegraph for a single test. Implies `--decode-internal`.
           
@@ -182,7 +184,10 @@ Test options:
           The profile is saved to disk without starting the local viewer server.
 
       --dump <PATH>
-          Dumps all debugger steps to file
+          Writes a SolDB trace and source bundle to a directory.
+          
+          Read the bundle with SolDB tools, for example: `soldb profile
+          --trace-file <PATH>/trace.json --contracts <PATH>/contracts.json`.
 
       --gas-report
           Print a gas report
@@ -374,13 +379,13 @@ Test options:
 
       --invariant-frontier-dir <PATH>
           Directory for invariant branch frontier artifacts
-
+          
           [env: FOUNDRY_INVARIANT_FRONTIER_DIR=]
 
       --invariant-frontier-limit <COUNT>
           Maximum number of invariant branch frontier records to write per
           campaign
-
+          
           [env: FOUNDRY_INVARIANT_FRONTIER_LIMIT=]
 
       --invariant-payable-value-weight <PERCENT>
@@ -474,11 +479,16 @@ Test options:
       --symbolic-check-invariant-frontiers
           Check invariants from imported stateful fuzz frontier prefixes before
           flipping comparisons. Also enables invariant frontier seeding
-
+          
           [env: FOUNDRY_SYMBOLIC_CHECK_INVARIANT_FRONTIERS=]
 
+      --symbolic-live
+          Assist invariant campaigns with one bounded live symbolic worker
+          
+          [env: FOUNDRY_SYMBOLIC_LIVE=]
+
       --symbolic-frontier-limit <COUNT>
-          Maximum number of fuzz branch frontiers to try for one symbolic test
+          Maximum number of imported or live branch frontiers to try per test
           
           [env: FOUNDRY_SYMBOLIC_FRONTIER_LIMIT=]
 
@@ -766,7 +776,7 @@ EVM options:
 
       --fork-state-by-number
           Fetch fork state by block number instead of hash.
-
+          
           Use for RPC endpoints that cannot serve state by block hash.
           Number-based reads cannot guarantee a consistent snapshot if the
           remote chain reorganizes and do not use the disk state cache.
@@ -775,12 +785,14 @@ EVM options:
       --fork-retries <RETRIES>
           Number of retries.
           
-          See --rpc-url.
+          Applies to the fork created by --rpc-url, and to forks created by
+          cheatcodes unless their `rpc_endpoints` entry sets `retries`.
 
       --fork-retry-backoff <BACKOFF>
           Initial retry backoff on encountering errors.
           
-          See --rpc-url.
+          Applies to the fork created by --rpc-url, and to forks created by
+          cheatcodes unless their `rpc_endpoints` entry sets `retry_backoff`.
 
       --no-storage-caching
           Explicitly disables the use of RPC caching.
@@ -794,8 +806,16 @@ EVM options:
       --no-fork-bal
           Disable parent-block BAL cache prewarming for transaction-hash fork
           cheatcodes.
-
+          
           Preceding transactions are still replayed when prewarming is enabled.
+
+      --fork-prefetch
+          Prefetch remote fork state before the EVM reads it.
+          
+          While reads miss the cache, each call into a fork contract is
+          simulated on the endpoint with `eth_createAccessList` and the state it
+          touches is fetched in batches. With storage caching, a new fork block
+          also fetches the keys cached for an older block on the same chain.
 
       --initial-balance <BALANCE>
           The initial balance of deployed test contracts
@@ -808,7 +828,11 @@ EVM options:
 
       --live-logs
           Whether to show `console.log` outputs in realtime during script/test
-          execution
+          execution.
+          
+          Ignored when `--json` or `--junit` writes a report to stdout.
+          Otherwise, logs print live instead of being captured, so `forge test
+          --json-file` does not include them.
 
       --always-use-create-2-factory
           Use the create 2 factory in all cases including tests and
@@ -872,6 +896,7 @@ Executor environment config:
 
       --enable-tx-gas-limit
           Whether to enable tx gas limit checks as imposed by Osaka (EIP-7825)
+          and Amsterdam (EIP-8037)
           
           [alias: --tx-gas-limit]
 
@@ -886,7 +911,7 @@ Executor environment config:
 
       --hardfork <HARDFORK>
           The runtime EVM hardfork to use.
-
+          
           Network-specific hardforks must be namespaced, for example `tempo:T5`.
 
 Networks:
@@ -915,6 +940,13 @@ Build options:
           `test` and `script` are aliases for `.t.sol` and `.s.sol`.
 
 Linker options:
+      --disallow-linked-libraries
+          Reject contracts that depend on externally linked Solidity libraries.
+          
+          Internal libraries and dynamic test linking remain available.
+          Overrides `allow_linked_libraries` in configuration and environment
+          variables.
+
       --libraries <LIBRARIES>
           Set pre-linked libraries
           
@@ -943,16 +975,16 @@ Compiler options:
           Do not auto-detect the `solc` version
 
       --use <SOLC_VERSION>
-          Specify the solc version, path, or executable name on `PATH` to build
-          with.
+          Specify the solc version, Solar version, path, or executable name on
+          `PATH` to build with.
           
-          Valid values are in the format `x.y.z`, `solc:x.y.z`, `path/to/solc`,
-          or `solc`.
+          Valid values are in the format `x.y.z`, `solc:x.y.z`, `solar:x.y.z`,
+          `path/to/solc`, or `solc`.
 
       --offline
           Do not access the network.
           
-          Missing solc versions will not be installed.
+          Missing solc versions and Solar releases will not be installed.
 
       --use-literal-content
           Changes compilation to only use literal content and not URLs
@@ -1059,7 +1091,7 @@ Project options:
 
       --config-path <FILE>
           Path to the config file.
-
+          
           The project root is the config file's parent directory.
 
 Watch options:
@@ -1098,6 +1130,18 @@ Watch options:
           
           When using --poll mode, you'll want a larger duration, or risk
           overloading disk I/O.
+
+      --watch-deps
+          With forge test --watch, rerun tests that import a changed Solidity
+          file, directly or indirectly. Changes to a test also select that test.
+          
+          The initial run, keyboard reruns and --run-all keep the original
+          selection. Explicit test filters and rerunning failures take
+          precedence. Forge keeps the original selection if it cannot resolve
+          the changes or detects dynamic inputs. Use --run-all for dependencies
+          hidden from static analysis, such as low-level calls. Watch paths stay
+          unchanged. Restart the watcher after changing configuration or
+          remappings to resume narrowing.
 
       --mutate [<PATH>...]
           Enable mutation testing. If passed with file paths, only those files
@@ -1166,8 +1210,10 @@ Compatibility:
   profiles,
   symbolic artifact replay, showmap replay, brutalization, or mutation testing.
   Use
-  `--report lcov` for interoperable coverage data or `--report attribution` for
-  Foundry's per-test JSON attribution report.
+  `--report lcov` for interoperable coverage data, `--report attribution` for
+  Foundry's per-test JSON attribution report, or `--report gaps` for a JSON list
+  of
+  uncovered source items.
 ```
 
 :::

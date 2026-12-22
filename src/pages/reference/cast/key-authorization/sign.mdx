@@ -1,5 +1,5 @@
 ---
-description: "Sign and RLP-encode a Tempo key authorization. With an admin access-key signer the bound account is the key's root and is derived automatically; with a direct signer, `--bind-account` binds to another root. A root-signed `--admin` authorization defaults the account to the signer."
+description: "Sign and RLP-encode a Tempo key authorization. With an admin access-key signer the bound account is the key's root and is derived automatically; with a direct signer, `--bind-account` binds to another root. A root-signed `--admin` authorization defaults the account to the signer. With `--tempo.configurable-account`, the configurable account's owners sign the authorization (T14, TIP-1111) and it is bound to the account. Its configuration is read from the RPC or supplied with `--tempo.config` for an unregistered configurable account."
 ---
 
 _Generated from `cast key-authorization sign --help`; see [CLI reference versions](/reference/versions). Regenerate this page instead of editing it directly._
@@ -11,6 +11,11 @@ Sign and RLP-encode a Tempo key authorization.
 With an admin access-key signer the bound account is the key's root and is
 derived automatically; with a direct signer, `--bind-account` binds to another
 root. A root-signed `--admin` authorization defaults the account to the signer.
+
+With `--tempo.configurable-account`, the configurable account's owners sign the
+authorization (T14, TIP-1111) and it is bound to the account. Its configuration
+is read from the RPC or supplied with `--tempo.config` for an unregistered
+configurable account.
 
 :::terminal
 
@@ -30,8 +35,9 @@ Options:
           Chain ID for replay protection
 
       --key-type <KEY_TYPE>
-          Type of access key being authorized: secp256k1, p256, or webauthn. The
-          root signature type is determined by the configured signer
+          Type of access key being authorized: secp256k1, p256, webauthn, or
+          configurable (a configurable account as the access key, T14). The root
+          signature type is determined by the configured signer
           
           [default: secp256k1]
 
@@ -65,13 +71,9 @@ Options:
           
           Admin keys may authorize/revoke other keys but cannot carry an expiry,
           spending limits, or call scopes, and require a bound account
-          (`--account` for `encode`, signer-derived for `sign`).
-
-      --bind-account <ADDRESS>
-          Bind this authorization to a target (root) account (T6).
-          
-          Named `--bind-account` to avoid clashing with the wallet keystore
-          `--account` selector.
+          (`--account` for `encode`, signer-derived for `sign`). Tempo nodes
+          reject admin key authorizations on T14 or later, where TIP-1137
+          retires admin keys.
 
   -h, --help
           Print help (see a summary with '-h')
@@ -84,6 +86,111 @@ Options:
 
       --profile <PROFILE>
           The configuration profile to use
+
+Configurable account (T14):
+      --tempo.configurable-account <ADDRESS>
+          Sign as this configurable account's owners.
+          
+          The authorization is bound to the account and stays valid only while
+          the configuration does not change. The wallet signer approves as one
+          owner; `--tempo.owner-signature` adds approvals made elsewhere. The
+          account's own `0x05` transaction or the authorized key's first
+          transaction can carry it.
+
+      --tempo.config <CONFIG>
+          Current owner configuration (JSON or file). Supply the initial config
+          for an unregistered configurable account. It must derive the account
+          before registration or match its onchain commitment
+
+      --tempo.owner-signature <SIGNATURE>
+          An owner approval made elsewhere: a hex Tempo primitive signature, a
+          JSON signature or a WebAuthn assertion, or a file holding one. Owners
+          sign the owner digest with `cast wallet sign --no-hash <DIGEST>`.
+          Repeat for several owners
+
+Rpc options:
+  -r, --rpc-url <URL>
+          The RPC endpoint
+          
+          [alias: --fork-url]
+
+  -k, --insecure
+          Allow insecure RPC connections (accept invalid HTTPS certificates).
+          
+          When the provider's inner runtime transport variant is HTTP, this
+          configures the reqwest client to accept invalid certificates.
+
+      --rpc-timeout <RPC_TIMEOUT>
+          Timeout for the RPC request in seconds.
+          
+          The specified timeout will be used to override the default timeout for
+          RPC requests.
+          
+          Default value: 45
+          
+          [env: ETH_RPC_TIMEOUT=]
+
+      --no-proxy
+          Disable automatic proxy detection.
+          
+          Use this in sandboxed environments (e.g., Cursor IDE sandbox, macOS
+          App Sandbox) where system proxy detection causes crashes. When
+          enabled, HTTP_PROXY/HTTPS_PROXY environment variables and system proxy
+          settings will be ignored.
+
+      --compute-units-per-second <CUPS>
+          Sets the number of assumed available compute units per second for this
+          provider.
+          
+          default value: 330
+          
+          See also
+          [https://docs.alchemy.com/reference/compute-units#what-are-cups-compute-units-per-second](https://docs.alchemy.com/reference/compute-units#what-are-cups-compute-units-per-second)
+
+      --no-rpc-rate-limit
+          Disables rate limiting for this node's provider.
+          
+          See also
+          [https://docs.alchemy.com/reference/compute-units#what-are-cups-compute-units-per-second](https://docs.alchemy.com/reference/compute-units#what-are-cups-compute-units-per-second)
+          
+          [alias: --no-rate-limit]
+
+      --flashbots
+          Use the Flashbots RPC URL with fast mode
+          ([https://rpc.flashbots.net/fast](https://rpc.flashbots.net/fast)).
+          
+          This shares the transaction privately with all registered builders.
+          
+          See:
+          [https://docs.flashbots.net/flashbots-protect/quick-start#faster-transactions](https://docs.flashbots.net/flashbots-protect/quick-start#faster-transactions)
+
+      --jwt-secret <JWT_SECRET>
+          JWT Secret for the RPC endpoint.
+          
+          The JWT secret will be used to create a JWT for an RPC. For example,
+          the following can be used to simulate a CL `engine_forkchoiceUpdated`
+          call:
+          
+          cast rpc --jwt-secret <JWT_SECRET> engine_forkchoiceUpdatedV2
+          '["0x6bb38c26db65749ab6e472080a3d20a2f35776494e72016d1e339593f21c59bc",
+          "0x6bb38c26db65749ab6e472080a3d20a2f35776494e72016d1e339593f21c59bc",
+          "0x6bb38c26db65749ab6e472080a3d20a2f35776494e72016d1e339593f21c59bc"]'
+          
+          [env: ETH_RPC_JWT_SECRET=]
+
+      --rpc-headers <RPC_HEADERS>
+          Specify custom headers for RPC requests
+          
+          [env: ETH_RPC_HEADERS=]
+
+      --curl
+          Print the equivalent curl command instead of making the RPC request
+
+      --bind-account <ADDRESS>
+          Bind this authorization to a target (root) account (T6).
+          
+          Named `--bind-account` to avoid clashing with the wallet keystore
+          `--account` selector.
 
 Wallet options - raw:
   -f, --from <ADDRESS>
@@ -135,9 +242,11 @@ Wallet options - keystore:
       --password-file <PASSWORD_FILE>
           The keystore password file path.
           
-          Used with --keystore.
+          Used with --keystore or --account, and ignored otherwise so that
+          exporting ETH_PASSWORD does not affect commands using another signer
+          or none.
           
-          [env: ETH_PASSWORD=]
+          [env: ETH_PASSWORD]
 
 Wallet options - hardware wallet:
   -l, --ledger
@@ -175,7 +284,7 @@ Wallet options - Tempo:
           When set, the transaction is signed with this access key on behalf of
           `--tempo.root-account`.
           
-          [env: TEMPO_ACCESS_KEY=]
+          [env: TEMPO_ACCESS_KEY]
 
       --tempo.root-account <ADDRESS>
           Tempo root account address (the `from` address for keychain
@@ -184,18 +293,6 @@ Wallet options - Tempo:
           Required when `--tempo.access-key` is set.
           
           [env: TEMPO_ROOT_ACCOUNT=]
-
-Wallet options - browser wallet:
-      --browser
-          Use a browser wallet
-
-      --browser-port <PORT>
-          Port for the browser wallet server
-          
-          [default: 9545]
-
-      --browser-disable-open
-          Whether to open the browser for wallet connection
 
 Display options:
       --color <COLOR>

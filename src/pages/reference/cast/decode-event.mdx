@@ -1,5 +1,5 @@
 ---
-description: "Decode event data Parameters marked `indexed` in the supplied signature are emitted as log topics rather than data, so they are ignored when decoding. With `--sig`, DATA must contain only the encoded non-indexed event data, without topics. Examples: - cast decode-event --sig \"Transfer(address indexed from, address indexed to, uint256 value)\" $DATA - cast decode-event $DATA (topic0-prefixed data; looks up the signature)"
+description: "Decode event data With `--sig`, DATA contains only the encoded non-indexed event data, without topics. Pass `--topics` to also decode indexed parameters and print all parameters in declaration order. Without topics, indexed parameters are skipped. Indexed arrays, tuples, strings, and bytes are returned as hashes; their original values cannot be recovered. Examples: - cast decode-event --sig \"Transfer(address indexed from, address indexed to, uint256 value)\" $DATA - cast decode-event --sig \"Transfer(address indexed from, address indexed to, uint256 value)\" --topics $TOPIC0,$TOPIC1,$TOPIC2 $DATA - cast decode-event $DATA (topic0-prefixed data; looks up the signature)"
 ---
 
 _Generated from `cast decode-event --help`; see [CLI reference versions](/reference/versions). Regenerate this page instead of editing it directly._
@@ -8,16 +8,21 @@ _Generated from `cast decode-event --help`; see [CLI reference versions](/refere
 
 Decode event data
 
-Parameters marked `indexed` in the supplied signature are emitted as log topics
-rather than
-data, so they are ignored when decoding. With `--sig`, DATA must contain only
-the encoded
-non-indexed event data, without topics.
+With `--sig`, DATA contains only the encoded non-indexed event data, without
+topics.
+Pass `--topics` to also decode indexed parameters and print all parameters in
+declaration
+order. Without topics, indexed parameters are skipped. Indexed arrays, tuples,
+strings,
+and bytes are returned as hashes; their original values cannot be recovered.
 
 Examples:
 - cast decode-event --sig "Transfer(address indexed from, address indexed to,
 uint256
   value)" $DATA
+- cast decode-event --sig "Transfer(address indexed from, address indexed to,
+uint256
+  value)" --topics $TOPIC0,$TOPIC1,$TOPIC2 $DATA
 - cast decode-event $DATA (topic0-prefixed data; looks up the signature)
 
 :::terminal
@@ -31,7 +36,8 @@ Usage: cast decode-event [OPTIONS] <DATA>
 
 Arguments:
   <DATA>
-          The event data to decode
+          The event data to decode. Use 0x for events with only indexed
+          parameters
 
 Options:
       --sig <SIG>
@@ -39,6 +45,14 @@ Options:
           cache or [https://4byte.sourcify.dev](https://4byte.sourcify.dev)
           
           [alias: --event-sig]
+
+  -t, --topics <TOPICS>
+          The log topics, including topic0 for non-anonymous events, in log
+          order.
+          
+          Repeat the flag or separate topics with commas. Requires --sig with
+          indexed parameters marked explicitly. Anonymous events do not have a
+          signature topic.
 
   -h, --help
           Print help (see a summary with '-h')

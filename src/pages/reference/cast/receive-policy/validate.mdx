@@ -1,12 +1,16 @@
 ---
-description: "Validate whether an inbound TIP-20 transfer or mint would be credited or held"
+description: "Validate whether an inbound TIP-20 transfer or mint would be credited or held. From T15, a transfer to a TIP-1094 zone deposit address is checked against its zone's portal. A mint to a zone deposit address reverts with `InvalidRecipient` instead, which this command does not report."
 ---
 
 _Generated from `cast receive-policy validate --help`; see [CLI reference versions](/reference/versions). Regenerate this page instead of editing it directly._
 
 ## cast receive-policy validate
 
-Validate whether an inbound TIP-20 transfer or mint would be credited or held
+Validate whether an inbound TIP-20 transfer or mint would be credited or held.
+
+From T15, a transfer to a TIP-1094 zone deposit address is checked against its
+zone's portal. A mint to a zone deposit address reverts with `InvalidRecipient`
+instead, which this command does not report.
 
 :::terminal
 

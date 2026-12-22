@@ -439,7 +439,7 @@ two workers uses a weight of 50. Keys of a section, such as `[fuzz]`, can also b
 # Relative weight of the coverage-guided mutation that mutates call arguments based on their ABI types.
 # mutation_weight_abi = 1
 
-# Relative weight of the coverage-guided mutation that replaces call arguments with operands of comparisons seen during execution.
+# Relative weight of the coverage-guided mutation that replaces call arguments with operands of comparisons seen during execution, or with argument values solved to flip them.
 # mutation_weight_cmp = 1
 
 [invariant]
@@ -517,6 +517,9 @@ two workers uses a weight of 50. Keys of a section, such as `[fuzz]`, can also b
 # Number of calls to execute between invariant assertions.
 # check_interval = 1
 
+# Percentage of generated handler calls that run with one of their calls short of gas.
+# gas_starvation_weight = 0
+
 # =============================================================================
 # ADVANCED TESTING - INVARIANT
 # =============================================================================
@@ -569,7 +572,7 @@ two workers uses a weight of 50. Keys of a section, such as `[fuzz]`, can also b
 # Relative weight of the coverage-guided mutation that mutates call arguments based on their ABI types.
 # mutation_weight_abi = 1
 
-# Relative weight of the coverage-guided mutation that replaces call arguments with operands of comparisons seen during execution.
+# Relative weight of the coverage-guided mutation that replaces call arguments with operands of comparisons seen during execution, or with argument values solved to flip them.
 # mutation_weight_cmp = 1
 
 [tracing]
@@ -640,6 +643,9 @@ two workers uses a weight of 50. Keys of a section, such as `[fuzz]`, can also b
 
 # Solver names or commands to race in parallel.
 # solver_portfolio = []
+
+# Whether to race an integer encoding of queries against the configured solver.
+# integer_encoding = "auto"
 
 # Solver timeout in seconds.
 # timeout = 30
