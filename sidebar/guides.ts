@@ -31,6 +31,7 @@ export const guidesSidebar: Sidebar = {
         { text: "Fuzz Corpus Workflow", link: "/guides/fuzz-corpus" },
         { text: "Mutation Testing", link: "/guides/mutation-testing" },
         { text: "Property Generation", link: "/guides/forge-properties" },
+        { text: "Exploit Search", link: "/guides/forge-exploit" },
         { text: "Invariant Testing", link: "/guides/invariant-testing" },
         { text: "Symbolic Testing", link: "/guides/symbolic-testing" },
         {
