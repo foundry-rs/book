@@ -184,6 +184,7 @@ export const cmdReference: SidebarItem[] = [
     items: [
       { text: "sign", link: "/reference/cheatcodes/sign" },
       { text: "signCompact", link: "/reference/cheatcodes/sign-compact" },
+      { text: "signTypedData", link: "/reference/cheatcodes/sign-typed-data" },
       { text: "signWithNonceUnsafe", link: "/reference/cheatcodes/sign-with-nonce-unsafe" },
       { text: "Ed25519", link: "/reference/cheatcodes/ed25519" },
       { text: "P256", link: "/reference/cheatcodes/p256" },
