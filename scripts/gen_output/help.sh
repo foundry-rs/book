@@ -29,6 +29,10 @@ gen_help() {
       --sidebar-file "$ROOT/sidebar/${bin}-cli-reference.ts"
       "$bin"
     )
+    # Local builds can omit the comparison. The weekly update supplies both releases.
+    if [[ -n "${FOUNDRY_STABLE_BIN_DIR:-}" ]]; then
+      cmd+=(--stable-bin-dir "$FOUNDRY_STABLE_BIN_DIR")
+    fi
     echo "Running: ${cmd[*]}"
     "${cmd[@]}"
   done
@@ -53,5 +57,12 @@ EOF
       "$bin" --version
       printf '```\n'
     done
+    if [[ -n "${FOUNDRY_STABLE_BIN_DIR:-}" ]]; then
+      printf '\n## Stable release used for comparison\n\n'
+      printf 'The nightly marker applies to commands. Individual options are not compared.\n\n'
+      printf '```text\n'
+      "$FOUNDRY_STABLE_BIN_DIR/forge" --version
+      printf '```\n'
+    fi
   } > "$versions_file"
 }
