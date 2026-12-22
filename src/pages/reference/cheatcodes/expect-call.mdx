@@ -21,7 +21,8 @@ function expectCall(CallKind kind, address callee, bytes calldata data) external
 enum CallKind {
     Call,
     DelegateCall,
-    StaticCall
+    StaticCall,
+    CallCode
 }
 ```
 
@@ -31,7 +32,7 @@ Expects a call to a specified address `callee`, where the call data either stric
 
 Use `expectDelegateCall` when only a delegate call should satisfy the expectation. It uses the same calldata matching behavior as `expectCall`, but an ordinary call does not match it.
 
-Use the `CallKind` overload when the expectation should only be satisfied by one opcode. `CallKind.Call` matches `CALL` only, `CallKind.DelegateCall` matches `DELEGATECALL` (the same as `expectDelegateCall`), and `CallKind.StaticCall` matches `STATICCALL` only. A plain `expectCall` without a kind still matches any of them, so both can be set for the same calldata.
+Use the `CallKind` overload when the expectation should only be satisfied by one opcode. `CallKind.Call` matches `CALL` only, `CallKind.DelegateCall` matches `DELEGATECALL` (the same as `expectDelegateCall`), `CallKind.StaticCall` matches `STATICCALL` only, and `CallKind.CallCode` matches `CALLCODE` only. A plain `expectCall` without a kind still matches any of them, so both can be set for the same calldata. This overload is available since v1.11.0 ([foundry#17503](https://github.com/foundry-rs/foundry/pull/17503)) and forge-std v1.18.0.
 
 Use `expectCallMinGas` to additionally require that the call is supplied with at least `minGas` gas. The minimum applies to the gas supplied to the call, not the gas consumed during execution.
 
@@ -56,7 +57,7 @@ If the test terminates without the expected call being made, the test fails.
 | `msgValue` | `uint256` | The expected `msg.value` for the call                |
 | `minGas`  | `uint64`  | The minimum gas that must be supplied to the call     |
 | `count`   | `uint64`  | Exact number of times the call should be made         |
-| `kind`    | `CallKind` | The opcode the call must use (`Call`, `DelegateCall` or `StaticCall`) |
+| `kind`    | `CallKind` | The opcode the call must use (`Call`, `DelegateCall`, `StaticCall` or `CallCode`) |
 
 ### Examples
 
