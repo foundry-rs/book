@@ -229,6 +229,31 @@ function test_CrossChainState() public {
 }
 ```
 
+#### Selecting dependency addresses by chain
+
+When a dependency has different addresses on the chains you test, look up its
+address after each `vm.selectFork(){:solidity}` call. Read the active chain ID with
+[`vm.getChainId()`](/reference/cheatcodes/get-chain-id). Solidity can cache a
+direct `block.chainid` read across fork switches in the same test.
+
+This example selects the WETH address for Ethereum mainnet and Optimism and
+reverts with `UnsupportedChain` if the active chain has no configured address.
+
+```solidity [test/ForkDependencies.t.sol]
+// [!include ~/snippets/projects/fork_testing/test/ForkDependencies.t.sol]
+```
+
+Save the example in a Foundry project with Forge Std installed. Set
+`MAINNET_RPC_URL` and `OPTIMISM_RPC_URL` to the corresponding RPC endpoints and
+run the test:
+
+```bash
+$ forge test --match-contract ForkDependenciesTest
+```
+
+As the list grows, you can group addresses in a per-chain struct or load them
+from a JSON deployment manifest. See the [Multi-Chain Deployments guide](/guides/multi-chain-deployments).
+
 ### Fork caching
 
 Foundry caches fork data at `~/.foundry/cache/rpc/<chain>/<block>/`. This speeds up subsequent test runs.
