@@ -34,9 +34,11 @@ function testSetNonce() public {
 ### Gotchas
 
 :::warning
-The new nonce must be higher than the current nonce of the account. Attempting to set a lower nonce will revert.
+The new nonce must be equal to or higher than the current nonce of the account. Attempting to set a lower nonce will revert. Use [`setNonceUnsafe`](/reference/cheatcodes/set-nonce-unsafe) or [`resetNonce`](/reference/cheatcodes/reset-nonce) to lower it.
 :::
 
 ### Related Cheatcodes
 
 - [`getNonce`](/reference/cheatcodes/get-nonce) - Gets the nonce of an account
+- [`setNonceUnsafe`](/reference/cheatcodes/set-nonce-unsafe) - Sets the nonce of an account to any value
+- [`resetNonce`](/reference/cheatcodes/reset-nonce) - Resets the nonce of an account to its starting value
