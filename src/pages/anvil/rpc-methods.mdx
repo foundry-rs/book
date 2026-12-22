@@ -1,10 +1,10 @@
 ---
-description: Complete reference for Anvil's custom anvil_* and evm_* RPC methods and nonstandard eth_ extensions.
+description: Complete reference for Anvil's custom anvil_*, evm_*, tempo_*, and consensus_* RPC methods and nonstandard eth_ extensions.
 ---
 
 ## RPC method reference
 
-Anvil serves the standard Ethereum JSON-RPC API together with a custom `anvil_*` and `evm_*` namespace for manipulating the node at runtime. This page is the complete reference for every custom method. For workflow-oriented examples, see [Custom methods](/anvil/custom-methods), [Mining and transaction pool](/anvil/mining), and [State management](/anvil/state-management).
+Anvil serves the standard Ethereum JSON-RPC API together with a custom `anvil_*` and `evm_*` namespace for manipulating the node at runtime. In Tempo mode it also serves the `tempo_*` and `consensus_*` methods of a Tempo node. This page is the complete reference for every custom method. For workflow-oriented examples, see [Custom methods](/anvil/custom-methods), [Mining and transaction pool](/anvil/mining), and [State management](/anvil/state-management).
 
 Call any method with [`cast rpc`](/reference/cast/rpc). The examples below assume a local node on the default endpoint; pass `--rpc-url` otherwise:
 
@@ -600,7 +600,7 @@ $ cast rpc anvil_tempoCreateToken '{"address":"'$TOKEN'","name":"Test USD","symb
 
 #### anvil_tempoConsensusIdentity
 
-Returns the public identity of the local development consensus committee: `identity` (compressed BLS12-381 G2 public key), `proposer` (ed25519 proposer key), `fromEpoch` (first epoch using this identity), `epochLength`, `participants`, and `quorum`. No parameters.
+Returns the public identity of the [local development consensus](#local-tempo-consensus) committee: `identity` (compressed BLS12-381 G2 public key), `proposer` (ed25519 proposer key), `fromEpoch` (first epoch using this identity), `epochLength`, `participants`, and `quorum`. No parameters.
 
 ```bash [Get the consensus identity]
 $ cast rpc anvil_tempoConsensusIdentity
@@ -614,9 +614,89 @@ Schedules a new development consensus identity two epochs after the epoch of the
 $ cast rpc anvil_tempoRotateConsensusIdentity
 ```
 
+#### tempo_forkSchedule
+
+Returns the node's Tempo hardfork schedule, as a Tempo node does: `schedule` — list of `{"name", "activationTime", "active"}` entries, and `active` — name of the active hardfork. No parameters.
+
+```bash [Get the active Tempo hardfork]
+$ cast rpc tempo_forkSchedule | jq -r .active
+```
+
+#### tempo_fundAddress
+
+Adds 1,000,000 each of PathUSD, AlphaUSD, BetaUSD, ThetaUSD, and OUSD to an address, like the faucet on Tempo's testnet. Anvil writes the balances directly, so it returns an empty list instead of transaction hashes. Use [`anvil_dealTIP20`](#anvil_dealtip20) to set an exact balance or to fund another token.
+
+Parameters: `address` — account to fund.
+
+```bash [Fund an account with fee tokens]
+$ cast rpc tempo_fundAddress $ADDRESS
+```
+
+#### tempo_simulateV1
+
+Simulates calls like `eth_simulateV1` and also returns the metadata of the TIP-20 tokens involved. The result has two fields: `blocks` holds the simulated blocks, and `tokenMetadata` maps each token address to its `name`, `symbol`, and `currency`.
+
+Parameters: `payload` — an `eth_simulateV1` payload, `block` (optional) — block to simulate on.
+
+```bash [Simulate a TIP-20 transfer]
+$ DATA=$(cast calldata "transfer(address,uint256)" $RECIPIENT 1000000)
+$ cast rpc tempo_simulateV1 '{"blockStateCalls":[{"calls":[{"from":"'$SENDER'","to":"'$TOKEN'","data":"'$DATA'"}]}]}' latest
+```
+
+#### consensus_getLatest
+
+Returns the latest [local consensus](#local-tempo-consensus) state: `finalized` — the latest finalized block with its certificate, in the format of `consensus_getFinalization`, or `null` until Anvil has mined a block, and `notarized`, which is always `null` on Anvil. No parameters.
+
+```bash [Get the latest consensus state]
+$ cast rpc consensus_getLatest
+```
+
+#### consensus_getFinalization
+
+Returns the finalization of a block: `epoch`, `view`, `digest` — the finalized block hash, `certificate` — the encoded finalization certificate, and `block` — the Tempo block. Asking for a block without a finalization, such as `"latest"` before the first block is mined, returns error `503`.
+
+Parameters: `query` — `"latest"` or `{"height": <number>}`.
+
+```bash [Get the latest finalization]
+$ cast rpc consensus_getFinalization '"latest"'
+```
+
+```bash [Get the finalization of block 1]
+$ cast rpc consensus_getFinalization '{"height":1}'
+```
+
+#### consensus_subscribe
+
+Subscribes to finalized blocks over WebSocket. Each `consensus_event` notification has `type` set to `finalized`, the fields of `consensus_getFinalization`, and `seen` — time in milliseconds when Anvil finalized the block. `consensus_unsubscribe` ends the subscription. No parameters.
+
+```json [Request]
+{ "jsonrpc": "2.0", "id": 1, "method": "consensus_subscribe" }
+```
+
+#### Local Tempo consensus
+
+In Tempo mode, Anvil finalizes each block it mines with a development committee of one participant. The certificates have the same format as a Tempo node's, so you can test a light client or bridge against them: verify the signature with the `identity` from `anvil_tempoConsensusIdentity`, and call `anvil_tempoRotateConsensusIdentity` to test how your verifier handles a new committee key.
+
+On a fork of a Tempo network, finalizations of the fork block and earlier come from the upstream node, signed by that network's validators. Only blocks that Anvil mines after the fork use the development committee.
+
+Two options control the committee:
+
+- `--tempo.epoch-length <BLOCKS>` sets the number of blocks in an epoch. It defaults to `21600`, or to the epoch length that the source of a fork reports. A rotation takes effect two epochs later, so use a short epoch to test one.
+- `--tempo.consensus-seed <SEED>` sets the 32-byte seed of the committee keys. By default Anvil derives it from the mnemonic of the dev accounts, so the same mnemonic always gives the same identity.
+
+```bash [Start a node with short epochs]
+$ anvil --network tempo --tempo.epoch-length 5
+```
+
+```bash [Rotate the committee key and mine until it is in use]
+$ cast rpc anvil_tempoRotateConsensusIdentity | jq .fromEpoch
+$ cast rpc anvil_mine 11
+$ cast rpc anvil_tempoConsensusIdentity | jq -r .identity
+```
+
 #### anvil_classifyTransaction
 
-Classifies a raw signed transaction with the Tempo T5 payment-lane classifier and returns `{"lane": ..., "payment": ..., "reason": ...}`. Works on any node: outside Tempo mode (or before the T5 hardfork) every transaction classifies into the general lane with a matching reason.
+Classifies a raw signed transaction with the payment-lane rules of the active Tempo hardfork and returns `{"lane": ..., "payment": ..., "reason": ...}`. Works on any node: outside Tempo mode (or before the T5 hardfork) every transaction classifies into the general lane with a matching reason.
 
 Parameters: `rawTransaction` — raw signed transaction as hex.
 

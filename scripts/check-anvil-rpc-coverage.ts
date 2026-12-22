@@ -48,7 +48,11 @@ if (args.has("--refresh")) {
   // hardhat_/evm_ compatibility aliases resolve to the same handlers.
   const source = readFileSync(sourcePath, "utf8");
   const methods = [
-    ...new Set([...source.matchAll(/rename = "((?:anvil|evm)_\w+)"/g)].map((match) => match[1])),
+    ...new Set(
+      [...source.matchAll(/rename = "((?:anvil|evm|tempo|consensus)_\w+)"/g)].map(
+        (match) => match[1],
+      ),
+    ),
   ].sort();
 
   manifest = {
