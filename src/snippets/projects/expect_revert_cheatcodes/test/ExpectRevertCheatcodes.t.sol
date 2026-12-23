@@ -6,6 +6,7 @@ interface Vm {
     function prank(address msgSender) external;
 }
 
+// [!region prank]
 contract OwnerOnly {
     error NotOwner(address caller);
 
@@ -28,3 +29,4 @@ contract ExpectRevertCheatcodesTest {
         target.restricted();
     }
 }
+// [!endregion prank]
