@@ -1,5 +1,5 @@
 ---
-description: Stores a private key in forge's local wallet for broadcasting
+description: Stores one or more private keys in forge's local wallet for broadcasting
 ---
 
 ## `rememberKey`
@@ -8,11 +8,19 @@ description: Stores a private key in forge's local wallet for broadcasting
 
 ```solidity
 function rememberKey(uint256 privateKey) external returns (address keyAddr);
+function rememberKeys(string calldata mnemonic, string calldata derivationPath, uint32 count)
+    external
+    returns (address[] memory keyAddrs);
+function rememberKeys(string calldata mnemonic, string calldata derivationPath, string calldata language, uint32 count)
+    external
+    returns (address[] memory keyAddrs);
 ```
 
 ### Description
 
 Stores a private key in forge's local wallet and returns the corresponding address. The address can then be used for [broadcasting](/reference/cheatcodes/broadcast).
+
+`rememberKeys` does the same for several keys of one mnemonic. It derives the keys at `{derivationPath}/0` to `{derivationPath}/{count - 1}`, stores them all, and returns their addresses in that order.
 
 ### Parameters
 
@@ -20,11 +28,24 @@ Stores a private key in forge's local wallet and returns the corresponding addre
 |--------------|-----------|------------------------------|
 | `privateKey` | `uint256` | The private key to store     |
 
+#### `rememberKeys`
+
+| Parameter        | Type     | Description                                                       |
+|------------------|----------|-------------------------------------------------------------------|
+| `mnemonic`       | `string` | The mnemonic phrase                                               |
+| `derivationPath` | `string` | The path without the last index, for example `m/44'/60'/0'/0/`    |
+| `language`       | `string` | The language of the mnemonic, `english` by default                |
+| `count`          | `uint32` | The number of keys to derive                                      |
+
+`language` is one of `chinese_simplified`, `chinese_traditional`, `czech`, `english`, `french`, `italian`, `japanese`, `korean`, `portuguese`, or `spanish`.
+
 ### Returns
 
 | Type      | Description                          |
 |-----------|--------------------------------------|
 | `address` | The address corresponding to the key |
+
+`rememberKeys` returns `address[]`, one address per key.
 
 ### Examples
 
@@ -48,6 +69,12 @@ address deployer = vm.rememberKey(vm.envUint("PRIVATE_KEY"));
 vm.startBroadcast(deployer);
 // ... deploy contracts
 vm.stopBroadcast();
+```
+
+Broadcast from several accounts of a mnemonic:
+
+```solidity [script/RememberKeys.s.sol]
+// [!include ~/snippets/projects/remember_keys/script/RememberKeys.s.sol:run]
 ```
 
 ### Related Cheatcodes

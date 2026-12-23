@@ -11,6 +11,14 @@ function ffi(string[] calldata commandInput) external returns (bytes memory resu
 function ffiBytes(string[] calldata commandInput) external returns (bytes memory result);
 function ffiString(string[] calldata commandInput) external returns (string memory result);
 function ffiUint(string[] calldata commandInput) external returns (uint256 result);
+
+struct FfiResult {
+    int32 exitCode;
+    bytes stdout;
+    bytes stderr;
+}
+
+function tryFfi(string[] calldata commandInput) external returns (FfiResult memory result);
 ```
 
 ### Description
@@ -22,6 +30,8 @@ Calls an arbitrary command if [`ffi`](/config/reference/testing#ffi) is enabled.
 - `ffiBytes` decodes the output as hex bytes and reverts if it is not hex.
 - `ffiString` returns the output as a string.
 - `ffiUint` parses the output as a `uint256`, decimal or `0x`-prefixed hex.
+
+These four revert if the command exits with a non-zero code. `tryFfi` does not: it returns the exit code, stdout, and stderr, so you can handle the failure yourself.
 
 It is generally advised to use this cheatcode as a last resort, and to not enable it by default, as anyone who can change the tests of a project will be able to execute arbitrary commands on devices that run the tests.
 
@@ -38,6 +48,14 @@ It is generally advised to use this cheatcode as a last resort, and to not enabl
 | `bytes` | The output of the command as bytes             |
 
 `ffiString` returns `string` and `ffiUint` returns `uint256`.
+
+`tryFfi` returns an `FfiResult`:
+
+| Field      | Type    | Description                                                    |
+|------------|---------|----------------------------------------------------------------|
+| `exitCode` | `int32` | The exit code of the command                                   |
+| `stdout`   | `bytes` | The standard output, read the same way as the output of `ffi`  |
+| `stderr`   | `bytes` | The standard error, unchanged                                  |
 
 ### Examples
 
@@ -80,6 +98,12 @@ assertEq(vm.ffiString(inputs), "42");
 assertEq(vm.ffiBytes(inputs), hex"42");
 ```
 
+Handle a failing command:
+
+```solidity [test/TryFfi.t.sol]
+// [!include ~/snippets/projects/try_ffi/test/TryFfi.t.sol:try-ffi]
+```
+
 ### Gotchas
 
 :::warning
@@ -102,6 +126,10 @@ Make sure that the inputs array does not have empty elements. They will be handl
 On Windows, some commands like `npm` or `npx` fail to execute with "program not found" error message. To avoid this, make sure the command contains the file extension as well, like `npm.cmd` or `npx.cmd`. These commands can be configured and read as environment variables so tests don't need to be changed when running on different operating systems.
 :::
 
+:::note[`tryFfi` can still revert]
+`tryFfi` only catches a command that ran and failed. It reverts if `ffi` is not enabled or if the program cannot be started, for example because it is not installed.
+:::
+
 ### Tips
 
 - Use the cheatcode `toString` to easily convert arbitrary data to strings, so that you can pass them as command-line arguments.
@@ -110,3 +138,7 @@ On Windows, some commands like `npm` or `npx` fail to execute with "program not 
 
 - [`projectRoot`](/reference/cheatcodes/project-root) - Returns the root directory of the project
 - [`envString`](/reference/cheatcodes/env-string) - Read environment variables for cross-platform command configuration
+
+### See Also
+
+- [Call HTTP APIs with `tryFfi`](/guides/http-from-scripts)

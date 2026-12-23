@@ -1,0 +1,56 @@
+---
+description: Gets the RLP-encoded header of a block from the active fork
+---
+
+## `getRawBlockHeader`
+
+### Signature
+
+```solidity
+function getRawBlockHeader(uint256 blockNumber) external view returns (bytes memory rlpHeader);
+```
+
+### Description
+
+Gets a block from the RPC endpoint of the active fork and returns its RLP-encoded header. This is the format that `cast block <block_number> --raw` prints, and its `keccak256` hash is the block hash.
+
+This is useful for testing contracts that verify block headers, such as light clients and storage proof verifiers.
+
+### Parameters
+
+| Parameter     | Type      | Description                        |
+|---------------|-----------|------------------------------------|
+| `blockNumber` | `uint256` | The block to get the header of     |
+
+### Returns
+
+| Parameter   | Type    | Description                  |
+|-------------|---------|------------------------------|
+| `rlpHeader` | `bytes` | The RLP-encoded block header |
+
+### Examples
+
+```solidity [test/GetRawBlockHeader.t.sol]
+// [!include ~/snippets/projects/fork_logs/test/GetRawBlockHeader.t.sol:get-raw-block-header]
+```
+
+Set `MAINNET_RPC_URL` to an archive endpoint, since the example forks from an old block:
+
+```bash
+$ forge test --root src/snippets/projects/fork_logs --match-contract GetRawBlockHeaderTest
+```
+
+### Gotchas
+
+:::warning
+The header comes from the fork's RPC endpoint, so it does not include changes made in the test, such as [`setBlockhash`](/reference/cheatcodes/set-blockhash). Without an active fork the cheatcode reverts with `no active fork URL found`.
+:::
+
+- `blockNumber` can be later than the fork block, as long as the endpoint has the block. Otherwise the cheatcode reverts with `block <blockNumber> not found`.
+
+### Related Cheatcodes
+
+- [`eth_getProof`](/reference/cheatcodes/eth-get-proof) - Gets account and storage proofs to check against the header's state root
+- [`setBlockhash`](/reference/cheatcodes/set-blockhash) - Sets the blockhash for a recent block
+- [`toRlp`](/reference/cheatcodes/to-rlp) - RLP-encodes and decodes data
+- [`createSelectFork`](/reference/cheatcodes/create-select-fork) - Creates and selects a fork

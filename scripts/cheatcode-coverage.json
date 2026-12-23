@@ -350,34 +350,5 @@
     "writeLine",
     "writeToml"
   ],
-  "knownMissing": [
-    "assertApproxEqAbs",
-    "assertApproxEqAbsDecimal",
-    "assertApproxEqRel",
-    "assertApproxEqRelDecimal",
-    "assertEqDecimal",
-    "assertFalse",
-    "assertGe",
-    "assertGeDecimal",
-    "assertGt",
-    "assertGtDecimal",
-    "assertLe",
-    "assertLeDecimal",
-    "assertLt",
-    "assertLtDecimal",
-    "assertNotEq",
-    "assertNotEqDecimal",
-    "assertTrue",
-    "attachBlob",
-    "deleteSnapshot",
-    "deleteSnapshots",
-    "eth_getLogs",
-    "getRawBlockHeader",
-    "interceptInitcode",
-    "rememberKeys",
-    "revertTo",
-    "revertToAndDelete",
-    "snapshot",
-    "tryFfi"
-  ]
+  "knownMissing": []
 }

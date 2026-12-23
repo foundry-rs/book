@@ -26,7 +26,17 @@ These cheatcodes allow you to snapshot and restore the entire EVM state.
 | `deleteStateSnapshot`    | Deletes a specific snapshot                                    |
 | `deleteStateSnapshots`   | Deletes all snapshots                                          |
 
-Deprecated aliases: `snapshot`, `revertTo`, `revertToAndDelete`, `deleteSnapshot`, and `deleteSnapshots` are replaced by these cheatcodes.
+#### Deprecated aliases
+
+These older names still work the same way, but Forge prints a deprecation warning when a test uses them, and they will be removed in a future version:
+
+```solidity
+function snapshot() external returns (uint256 snapshotId);                         // use snapshotState
+function revertTo(uint256 snapshotId) external returns (bool success);             // use revertToState
+function revertToAndDelete(uint256 snapshotId) external returns (bool success);    // use revertToStateAndDelete
+function deleteSnapshot(uint256 snapshotId) external returns (bool success);       // use deleteStateSnapshot
+function deleteSnapshots() external;                                               // use deleteStateSnapshots
+```
 
 ### Parameters
 

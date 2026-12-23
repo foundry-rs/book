@@ -1,0 +1,67 @@
+---
+description: Sends the next broadcast call as an EIP-4844 blob transaction
+---
+
+## `attachBlob`
+
+### Signature
+
+```solidity
+function attachBlob(bytes calldata blob) external;
+```
+
+### Description
+
+Attaches `blob` to the next broadcast call, which `forge script` then sends as a blob transaction ([EIP-4844](https://eips.ethereum.org/EIPS/eip-4844)). Foundry encodes the data into blobs and computes the commitments, proofs, and versioned hashes.
+
+Use it with [`broadcast`](/reference/cheatcodes/broadcast) or [`startBroadcast`](/reference/cheatcodes/start-broadcast). Only one call carries the blob. Later calls are sent as normal transactions unless you call `attachBlob` again.
+
+### Parameters
+
+| Parameter | Type    | Description                                                                 |
+|-----------|---------|-----------------------------------------------------------------------------|
+| `blob`    | `bytes` | The data to send. Data that does not fit in one blob is split into several  |
+
+### Examples
+
+:::code-group
+
+```solidity [script/AttachBlob.s.sol]
+// [!include ~/snippets/projects/attach_blob/script/AttachBlob.s.sol:attach-blob]
+```
+
+```solidity [src/BlobInbox.sol]
+// [!include ~/snippets/projects/attach_blob/src/BlobInbox.sol]
+```
+
+:::
+
+Start Anvil, then run the script with one of its accounts:
+
+```bash
+$ anvil --hardfork osaka
+```
+
+```bash
+$ forge script script/AttachBlob.s.sol --rpc-url http://127.0.0.1:8545 --private-key $PRIVATE_KEY --broadcast
+```
+
+The deployment is sent as a normal transaction and `submit()` as a blob transaction (type 3). `lastBlobHash` then holds the versioned hash of the blob.
+
+### Gotchas
+
+:::warning
+This cheatcode is only available on EVM versions Cancun and later. On earlier EVM versions it reverts with `` `attachBlob` is not supported before the Cancun hard fork ``.
+:::
+
+- Contract creations cannot carry blobs. If the next broadcast transaction is a creation, the blob stays attached and goes with the first call after it.
+- Calling `attachBlob` twice before a call replaces the first blob.
+- A blob and an EIP-7702 delegation cannot go in the same transaction. The call reverts with ``both delegation and blob are active; `attachBlob` and `attachDelegation` are not compatible``.
+- `blobhash(i)` returns `bytes32(0)` while the script itself runs, so don't branch on it in the script. The blob hashes are set when Foundry simulates the collected transactions and when they run on-chain. To set blob hashes in a test, use [`blobhashes`](/reference/cheatcodes/blobhashes).
+
+### Related Cheatcodes
+
+- [`blobhashes`](/reference/cheatcodes/blobhashes) - Sets the blob versioned hashes of the current transaction
+- [`blobBaseFee`](/reference/cheatcodes/blob-base-fee) - Sets `block.blobbasefee`
+- [`signDelegation`](/reference/cheatcodes/sign-delegation) - Signs and attaches an EIP-7702 delegation
+- [`startBroadcast`](/reference/cheatcodes/start-broadcast) - Sign and broadcast all subsequent calls

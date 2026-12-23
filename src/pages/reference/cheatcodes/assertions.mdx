@@ -1,0 +1,120 @@
+---
+description: Compares values and fails the test with a formatted message when the comparison does not hold
+---
+
+## `vm.assert*`
+
+### Signature
+
+```solidity
+function assertTrue(bool condition) external pure;
+function assertFalse(bool condition) external pure;
+
+// T: bool, uint256, int256, address, bytes32, string, bytes, or an array of one of them
+function assertEq(T left, T right) external pure;
+function assertNotEq(T left, T right) external pure;
+
+// N: uint256 or int256
+function assertGt(N left, N right) external pure;
+function assertGe(N left, N right) external pure;
+function assertLt(N left, N right) external pure;
+function assertLe(N left, N right) external pure;
+function assertApproxEqAbs(N left, N right, uint256 maxDelta) external pure;
+function assertApproxEqRel(N left, N right, uint256 maxPercentDelta) external pure;
+
+function assertEqDecimal(N left, N right, uint256 decimals) external pure;
+function assertNotEqDecimal(N left, N right, uint256 decimals) external pure;
+function assertGtDecimal(N left, N right, uint256 decimals) external pure;
+function assertGeDecimal(N left, N right, uint256 decimals) external pure;
+function assertLtDecimal(N left, N right, uint256 decimals) external pure;
+function assertLeDecimal(N left, N right, uint256 decimals) external pure;
+function assertApproxEqAbsDecimal(N left, N right, uint256 maxDelta, uint256 decimals) external pure;
+function assertApproxEqRelDecimal(N left, N right, uint256 maxPercentDelta, uint256 decimals) external pure;
+```
+
+`T` and `N` stand for the listed types: each one is a separate overload. Every function also has an overload with a final `string calldata err` parameter.
+
+### Description
+
+Each cheatcode checks one condition. If it does not hold, the call reverts and the test fails with a message that shows the compared values.
+
+| Function            | Passes when                                                       |
+|---------------------|-------------------------------------------------------------------|
+| `assertTrue`        | `condition` is `true`                                             |
+| `assertFalse`       | `condition` is `false`                                            |
+| `assertEq`          | `left == right`                                                   |
+| `assertNotEq`       | `left != right`                                                   |
+| `assertGt`          | `left > right`                                                    |
+| `assertGe`          | `left >= right`                                                   |
+| `assertLt`          | `left < right`                                                    |
+| `assertLe`          | `left <= right`                                                   |
+| `assertApproxEqAbs` | `left` and `right` differ by at most `maxDelta`                   |
+| `assertApproxEqRel` | `left` and `right` differ by at most `maxPercentDelta` of `right` |
+
+The `Decimal` variants make the same comparison. They only change the failure message, which shows the values with `decimals` decimal places.
+
+The `assert*` helpers in Forge Standard Library's [`Test`](/reference/forge-std/std-assertions) contract call these cheatcodes. Call them on `vm` when you don't inherit from `Test`, for example in a script.
+
+### Parameters
+
+| Parameter         | Type      | Description                                                              |
+|-------------------|-----------|--------------------------------------------------------------------------|
+| `condition`       | `bool`    | The condition to check                                                   |
+| `left`, `right`   | `T`, `N`  | The values to compare                                                    |
+| `maxDelta`        | `uint256` | The largest allowed absolute difference, in the same unit as the values  |
+| `maxPercentDelta` | `uint256` | The largest allowed relative difference, where `1e18` is 100%            |
+| `decimals`        | `uint256` | The number of decimal places to show in the failure message              |
+| `err`             | `string`  | Text that replaces `assertion failed` in the failure message             |
+
+### Examples
+
+#### Compare values
+
+```solidity [test/Assertions.t.sol]
+// [!include ~/snippets/projects/assertions/test/Assertions.t.sol:comparisons]
+```
+
+#### Allow a difference
+
+```solidity [test/Assertions.t.sol]
+// [!include ~/snippets/projects/assertions/test/Assertions.t.sol:approx]
+```
+
+#### Failure messages
+
+```solidity [test/Assertions.t.sol]
+// [!include ~/snippets/projects/assertions/test/Assertions.t.sol:messages]
+```
+
+```bash
+$ forge test --root src/snippets/projects/assertions
+```
+
+### Gotchas
+
+- The operator in a failure message is the relation that was found, not the one you asserted. `assertGt(1, 2)` fails with `assertion failed: 1 <= 2`.
+- `assertApproxEqRel` measures the difference relative to `right`, so the order of the arguments matters:
+
+```solidity [test/Assertions.t.sol]
+// [!include ~/snippets/projects/assertions/test/Assertions.t.sol:approx-rel-order]
+```
+
+- If `right` is zero, `assertApproxEqRel` passes only when `left` is zero too. Otherwise it fails with `real delta: undefined`, whatever `maxPercentDelta` is.
+- A failed assertion is a normal revert. If it happens inside a call that you wrap in `try`/`catch` or make with a low-level `call`, the test can still pass:
+
+```solidity [test/Assertions.t.sol]
+// [!include ~/snippets/projects/assertions/test/Assertions.t.sol:caught]
+```
+
+- With [`assertions_revert = false`](/config/reference/build-and-runtime#assertions_revert), a failed assertion does not revert. Forge logs the message, runs the rest of the test, and then marks the test as failed. The messages are in the test's logs, which need `-vv`.
+- [`legacy_assertions`](/config/reference/build-and-runtime#legacy_assertions) is not needed for these cheatcodes. It is for older assertion libraries that record failures in the test contract's `failed()`.
+
+### Related Cheatcodes
+
+- [`expectRevert`](/reference/cheatcodes/expect-revert) - Asserts that the next call reverts
+- [`expectEmit`](/reference/cheatcodes/expect-emit) - Asserts that an event is emitted
+- [`assume`](/reference/cheatcodes/assume) - Discards fuzz inputs that do not meet a condition
+
+### See Also
+
+- [Std Assertions](/reference/forge-std/std-assertions)

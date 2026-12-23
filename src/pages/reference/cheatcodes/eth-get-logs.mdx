@@ -1,0 +1,75 @@
+---
+description: Gets past event logs from the active fork's RPC endpoint
+---
+
+## `eth_getLogs`
+
+### Signature
+
+```solidity
+struct EthGetLogs {
+    address emitter;
+    bytes32[] topics;
+    bytes data;
+    bytes32 blockHash;
+    uint64 blockNumber;
+    bytes32 transactionHash;
+    uint64 transactionIndex;
+    uint256 logIndex;
+    bool removed;
+}
+
+function eth_getLogs(uint256 fromBlock, uint256 toBlock, address target, bytes32[] calldata topics)
+    external
+    view
+    returns (EthGetLogs[] memory logs);
+```
+
+### Description
+
+Calls `eth_getLogs` on the RPC endpoint of the active fork and returns the decoded logs that `target` emitted from `fromBlock` to `toBlock`, both included.
+
+`topics` filters by position: `topics[0]` is the event signature hash, and the next entries are the indexed parameters. An empty array matches every log of `target`.
+
+### Parameters
+
+| Parameter   | Type        | Description                                       |
+|-------------|-------------|---------------------------------------------------|
+| `fromBlock` | `uint256`   | The first block to search                         |
+| `toBlock`   | `uint256`   | The last block to search                          |
+| `target`    | `address`   | The contract that emitted the logs                |
+| `topics`    | `bytes32[]` | The topics to match, in order. At most 4 entries  |
+
+### Returns
+
+| Parameter | Type           | Description       |
+|-----------|----------------|-------------------|
+| `logs`    | `EthGetLogs[]` | The matching logs |
+
+### Examples
+
+```solidity [test/EthGetLogs.t.sol]
+// [!include ~/snippets/projects/fork_logs/test/EthGetLogs.t.sol:get-logs]
+```
+
+Set `MAINNET_RPC_URL` to an archive endpoint, since the example forks from an old block:
+
+```bash
+$ forge test --root src/snippets/projects/fork_logs --match-contract EthGetLogsTest
+```
+
+### Gotchas
+
+:::warning
+The logs come from the fork's RPC endpoint, so they do not include events emitted in the test. Use [`recordLogs`](/reference/cheatcodes/record-logs) for those. Without an active fork the cheatcode reverts with `no active fork URL found`.
+:::
+
+- `bytes32(0)` in `topics` is matched literally. It does not skip that position, so you cannot filter by a later topic only.
+- More than 4 topics revert with `topics array must contain at most 4 elements`.
+- Many endpoints limit the block range or the number of logs per request.
+
+### Related Cheatcodes
+
+- [`createSelectFork`](/reference/cheatcodes/create-select-fork) - Creates and selects a fork
+- [`getRecordedLogs`](/reference/cheatcodes/get-recorded-logs) - Gets the events emitted in the test
+- [`rpc`](/reference/cheatcodes/rpc) - Makes any JSON-RPC call to an endpoint
