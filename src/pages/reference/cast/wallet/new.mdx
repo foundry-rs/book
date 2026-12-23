@@ -1,5 +1,5 @@
 ---
-description: "Create a new random keypair, or a Tempo configurable account on Tempo With a Tempo signal, the new key becomes the only owner of a Tempo configurable account (TIP-1107) with threshold 1 and salt 0, and both the account address and the owner key address are printed. Send from the account address. A Tempo signal is `--chain` (or `CHAIN` with `--configurable-account`), `chain` or a Tempo network in `foundry.toml`, or an RPC (`--rpc-url`, `ETH_RPC_URL` or `foundry.toml`) that serves a Tempo chain. The account is only created where the T14 hardfork is active: the RPC is asked when one is given, otherwise the compiled Tempo hardfork schedule is read for the chain. Without a Tempo signal, or before T14, it creates a plain key (EOA). Pass `--eoa` to always create one. On T14 a configurable account cannot sign MPP payment-channel vouchers itself; from T15 it can (TIP-1166). The account needs no saved configuration: it is recomputed from the key. A keystore is linked to its account in a `<keystore>.tempo-account` file next to it, so that `--account <name>` sends from the account on T14; pass `--eoa` there to send from the key. Examples: - cast wallet new (print a new private key and address) - cast wallet new my-wallet (save to the default keystore directory) - cast wallet new ~/.foundry/keystores dev (save to an encrypted keystore) - cast wallet new --chain tempo (create a Tempo configurable account) - cast wallet new --chain tempo --eoa (create a plain key on Tempo)"
+description: "Create a new random keypair, or a Tempo configurable account on Tempo With a Tempo signal, the new key becomes the only owner of a Tempo configurable account (TIP-1107) with threshold 1 and salt 0, and both the account address and the owner key address are printed. Send from the account address. A Tempo signal is `--chain` (or `CHAIN` with `--configurable-account`), `chain` or a Tempo network in `foundry.toml`, or an RPC (`--rpc-url`, `ETH_RPC_URL` or `foundry.toml`) that serves a Tempo chain. The account is only created where the T14 hardfork is active: the RPC is asked when one is given, otherwise the compiled Tempo hardfork schedule is read for the chain. Without a Tempo signal, or before T14, it creates a plain key (EOA). Pass `--eoa` to always create one. On T14 a configurable account cannot sign MPP payment-channel vouchers itself; from T15 it can (TIP-1166). The account needs no saved configuration: it is recomputed from the key. A keystore is linked to its account in a `<keystore>.tempo-account` file next to it, so that `--account <name>` sends from the account on T14; pass `--eoa` there to send from the key. Examples: - cast wallet new (print a new private key and address) - cast wallet new my-wallet (save to the default keystore directory) - cast wallet new ~/.foundry/keystores dev (save to an encrypted keystore) - cast wallet new --chain tempo (create a Tempo configurable account) - cast wallet new --chain tempo --eoa (create a plain key on Tempo) - cast wallet new --key-type ml-dsa-65 (create a post-quantum Tempo key)"
 ---
 
 _Generated from `cast wallet new --help`; see [CLI reference versions](/reference/versions). Regenerate this page instead of editing it directly._
@@ -40,6 +40,7 @@ Examples:
 - cast wallet new ~/.foundry/keystores dev (save to an encrypted keystore)
 - cast wallet new --chain tempo (create a Tempo configurable account)
 - cast wallet new --chain tempo --eoa (create a plain key on Tempo)
+- cast wallet new --key-type ml-dsa-65 (create a post-quantum Tempo key)
 
 :::terminal
 
@@ -96,6 +97,19 @@ Options:
           The chain to create the wallet for. A Tempo chain creates a
           configurable account. Defaults to `CHAIN` with
           `--configurable-account`
+
+      --key-type <TYPE>
+          Create a post-quantum Tempo key (T15) of this type instead of a
+          secp256k1 key.
+          
+          Its address is derived from its public key. The key is printed and
+          cannot be saved to a keystore.
+
+          Possible values:
+          - ml-dsa-65:    ML-DSA-65 (FIPS 204), whose private key is its 32-byte
+            key generation seed
+          - slh-dsa-128s: SLH-DSA-SHAKE-128s (FIPS 205), whose private key is
+            the 64 bytes `SK.seed || SK.prf || PK.seed || PK.root`
 
   -h, --help
           Print help (see a summary with '-h')
