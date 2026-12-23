@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "repository": "foundry-rs/foundry",
-    "commit": "6435f852be773b72d8b1b9141c25e071eb9edaff",
+    "commit": "3ad05318a3349eb73733a05115c2397489285591",
     "path": "crates/cheatcodes/assets/cheatcodes.json"
   },
   "functions": [
@@ -229,7 +229,9 @@
     "promptSecretUint",
     "promptUint",
     "publicKeyEd25519",
+    "publicKeyMlDsa65",
     "publicKeyP256",
+    "publicKeySlhDsa128s",
     "randomAddress",
     "randomBool",
     "randomBytes",
@@ -301,7 +303,9 @@
     "signKeychain",
     "signKeychainAdmin",
     "signKeychainConfigurableAccount",
+    "signMlDsa65",
     "signP256",
+    "signSlhDsa128s",
     "signTypedData",
     "signWithNonceUnsafe",
     "skip",

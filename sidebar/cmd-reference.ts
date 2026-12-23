@@ -198,6 +198,7 @@ export const cmdReference: SidebarItem[] = [
       { text: "signWithNonceUnsafe", link: "/reference/cheatcodes/sign-with-nonce-unsafe" },
       { text: "Ed25519", link: "/reference/cheatcodes/ed25519" },
       { text: "P256", link: "/reference/cheatcodes/p256" },
+      { text: "Post-quantum signatures", link: "/reference/cheatcodes/post-quantum" },
       { text: "secp256k1 arithmetic", link: "/reference/cheatcodes/ec-arithmetic" },
       { text: "signDelegation", link: "/reference/cheatcodes/sign-delegation" },
       { text: "signKeychain", link: "/reference/cheatcodes/sign-keychain" },
