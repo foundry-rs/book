@@ -1,0 +1,49 @@
+---
+description: Makes the next contract creation revert and return its initcode
+---
+
+## `interceptInitcode`
+
+### Signature
+
+```solidity
+function interceptInitcode() external;
+```
+
+### Description
+
+Makes the next contract creation revert with its initcode as the revert data. The initcode is the creation bytecode followed by the ABI-encoded constructor arguments.
+
+With it you can write `new MyContract(arg1, arg2)` and let the compiler check the argument types, instead of joining `type(MyContract).creationCode` and `abi.encode(arg1, arg2)` by hand. The initcode is what you need to predict a `CREATE2` address or to call a factory that takes bytecode.
+
+It works for both `CREATE` and `CREATE2`.
+
+### Examples
+
+:::code-group
+
+```solidity [test/InterceptInitcode.t.sol]
+// [!include ~/snippets/projects/intercept_initcode/test/InterceptInitcode.t.sol:intercept]
+```
+
+```solidity [src/Token.sol]
+// [!include ~/snippets/projects/intercept_initcode/src/Token.sol]
+```
+
+:::
+
+```bash
+$ forge test --root src/snippets/projects/intercept_initcode
+```
+
+### Gotchas
+
+- Wrap the creation in `try`/`catch`. The intercepted creation reverts, so without it the test fails.
+- Only the next creation is intercepted, at any call depth. If a factory makes it, the initcode is the revert data of the factory's creation, and it reaches your test only if the factory passes it on, as a plain `new` does.
+- Calling `interceptInitcode` again before a creation happens reverts with `vm.interceptInitcode() has already been called`.
+
+### Related Cheatcodes
+
+- [`computeCreate2Address`](/reference/cheatcodes/compute-create2-address) - Computes the address of a `CREATE2` deployment
+- [`getCode`](/reference/cheatcodes/get-code) - Returns the creation bytecode of an artifact
+- [`expectCreate`](/reference/cheatcodes/expect-create) - Asserts that a contract is deployed

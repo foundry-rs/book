@@ -65,6 +65,7 @@ export const cmdReference: SidebarItem[] = [
       { text: "startBroadcast", link: "/reference/cheatcodes/start-broadcast" },
       { text: "stopBroadcast", link: "/reference/cheatcodes/stop-broadcast" },
       { text: "broadcastRawTransaction", link: "/reference/cheatcodes/broadcast-raw-transaction" },
+      { text: "attachBlob", link: "/reference/cheatcodes/attach-blob" },
       { text: "pauseGasMetering", link: "/reference/cheatcodes/pause-gas-metering" },
       { text: "resetGasMetering", link: "/reference/cheatcodes/reset-gas-metering" },
       { text: "resumeGasMetering", link: "/reference/cheatcodes/resume-gas-metering" },
@@ -92,6 +93,7 @@ export const cmdReference: SidebarItem[] = [
     text: "Assertions",
     collapsed: true,
     items: [
+      { text: "assert*", link: "/reference/cheatcodes/assertions" },
       { text: "expectRevert", link: "/reference/cheatcodes/expect-revert" },
       { text: "expectEmit", link: "/reference/cheatcodes/expect-emit" },
       { text: "expectEmitAnonymous", link: "/reference/cheatcodes/expect-emit-anonymous" },
@@ -134,6 +136,8 @@ export const cmdReference: SidebarItem[] = [
       { text: "allowCheatcodes", link: "/reference/cheatcodes/allow-cheatcodes" },
       { text: "transact", link: "/reference/cheatcodes/transact" },
       { text: "eth_getProof", link: "/reference/cheatcodes/eth-get-proof" },
+      { text: "eth_getLogs", link: "/reference/cheatcodes/eth-get-logs" },
+      { text: "getRawBlockHeader", link: "/reference/cheatcodes/get-raw-block-header" },
     ],
   },
   {
@@ -228,6 +232,7 @@ export const cmdReference: SidebarItem[] = [
       { text: "addr", link: "/reference/cheatcodes/addr" },
       { text: "computeCreateAddress", link: "/reference/cheatcodes/compute-create-address" },
       { text: "computeCreate2Address", link: "/reference/cheatcodes/compute-create2-address" },
+      { text: "interceptInitcode", link: "/reference/cheatcodes/intercept-initcode" },
       { text: "skip", link: "/reference/cheatcodes/skip" },
       { text: "label", link: "/reference/cheatcodes/label" },
       { text: "getLabel", link: "/reference/cheatcodes/get-label" },
