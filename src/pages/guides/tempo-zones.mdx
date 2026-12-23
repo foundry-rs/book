@@ -125,6 +125,92 @@ Even with the option, the contract reads `0` if your account is in no organizati
 
 Both commands also work for a [Tempo configurable account](/cast/sending-transactions#send-a-tempo-multisigs-first-transaction). Name the account with `--from` or `--tempo.configurable-account`, and add owners with `--tempo.owner`. An account that started as a plain key and was upgraded in place must use `--tempo.configurable-account` to withdraw.
 
+### Test with a local zone portal
+
+In Tempo mode, Anvil and Forge include the zone contracts, so you can create a zone and test deposits without a network. This covers only the Tempo side. No zone runs behind the portal, so deposits stay in its queue, and `cast tempo zone withdraw` still needs the RPC of a real zone.
+
+:::note[Nightly only]
+Creating a local zone needs a [nightly build](/introduction/installation) newer than December 22, 2026. In Foundry v1.11.0, `createZone` reverts with `NotOwner`.
+:::
+
+#### Create a zone on Anvil
+
+Start a local Tempo node:
+
+```bash
+$ anvil --network tempo
+```
+
+Only the owner of the `ZoneFactory` contract can create a zone. On a fresh Anvil node, that is the first dev account:
+
+```bash
+$ export ETH_RPC_URL=http://127.0.0.1:8545
+$ export PATH_USD=0x20C0000000000000000000000000000000000000
+$ export OWNER=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+$ export OWNER_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+$ cast send 0x5aF2000000000000000000000000000000000000 \
+    "createZone((address,bool,bool,address[],address[],address,address[],uint8,string))" \
+    "($PATH_USD,false,false,[],[],$OWNER,[$OWNER],1,\"\")" --private-key $OWNER_KEY
+```
+
+The zone accepts PathUSD from anyone, and `$OWNER` is its admin and only sequencer. The first zone has ID 1 and the portal `0x5AD0000000000000000000000000000000000001`.
+
+`cast tempo zone deposit` encrypts the recipient for the sequencer, so the portal needs an encryption key. Register the public key of `$OWNER_KEY`, with a signature that proves that you hold the private key:
+
+```bash
+export L1_PORTAL_ADDRESS=0x5AD0000000000000000000000000000000000001
+PUBKEY=$(cast wallet public-key --raw-private-key $OWNER_KEY)
+X=${PUBKEY:0:66}
+PARITY=$((2 + 0x${PUBKEY: -1} % 2))
+DIGEST=$(cast keccak $(cast abi-encode "f(address,bytes32,uint8)" $L1_PORTAL_ADDRESS $X $PARITY))
+SIG=$(cast wallet sign --no-hash $DIGEST --private-key $OWNER_KEY)
+cast send $L1_PORTAL_ADDRESS "setSequencerEncryptionKey(bytes32,uint8,uint8,bytes32,bytes32)" \
+  $X $PARITY $((0x${SIG: -2})) ${SIG:0:66} 0x${SIG:66:64} --private-key $OWNER_KEY
+```
+
+Now deposit as on a live network and check that the portal queued the deposit:
+
+```bash
+$ cast tempo zone deposit --amount 1000000 --approve --private-key $OWNER_KEY
+$ cast call $L1_PORTAL_ADDRESS "depositCount()(uint64)"
+```
+
+#### Create a zone in a Forge test
+
+In a local Forge test, the test contract owns the factory. This test deposits with a plain token transfer to a [zone deposit address](https://tips.sh/1094), which works from T15:
+
+```solidity [test/ZoneDeposit.t.sol]
+// [!include ~/snippets/projects/tempo_zones/test/ZoneDeposit.t.sol]
+```
+
+```bash
+$ forge test --hardfork tempo:T15
+```
+
+:::warning
+Before T15, the same transfer succeeds but does not reach the zone. The tokens go to the deposit address itself, and nobody has a key for it.
+:::
+
+#### Use a fork
+
+A fork has the zones of the live network. The factory keeps its onchain owner, so deposit into a live zone instead of creating one.
+
+To use the T15 rules before the network upgrades, fork with Anvil, which also installs the T15 portal code:
+
+```bash
+$ anvil --fork-url https://rpc.moderato.tempo.xyz --hardfork tempo:T15
+```
+
+Then transfer PathUSD to a deposit address of the testnet zone, which has ID 3. The portal's deposit count goes up by one:
+
+```bash
+$ cast send $PATH_USD "transfer(address,uint256)" \
+    0x00000003fcfcfcfcfcfcfcfcfc01000000000000 1000000 --private-key $OWNER_KEY
+$ cast call 0x5AD0000000000000000000000000000000000003 "depositCount()(uint64)"
+```
+
+Forge does not replace the portal code on its own forks, so before the upgrade such a transfer reverts there with `--hardfork tempo:T15`. Use the Anvil node as the `--fork-url` of your test instead. The test above does not work on a fork, because it creates its own zone.
+
 ### Learn more
 
 - [Foundry on Tempo](/guides/tempo) for project setup and other Tempo commands
