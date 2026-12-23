@@ -137,7 +137,13 @@ For a call like `stable.donate(sUSD.balanceOf(user))`, the next call expected to
 :::
 
 :::note
-After calling `expectRevert`, calls to other cheatcodes before the reverting call are ignored. You can safely call [`prank`](/reference/cheatcodes/prank) immediately before the reverting call.
+After calling `expectRevert`, calls to other cheatcodes execute normally, but do not count as the next call expected to revert. For example, [`prank`](/reference/cheatcodes/prank) still changes `msg.sender` for the next call:
+
+```solidity [test/ExpectRevertCheatcodes.t.sol]
+// [!include ~/snippets/projects/expect_revert_cheatcodes/test/ExpectRevertCheatcodes.t.sol:prank]
+```
+
+Here, `prank` makes `target.restricted()` revert with `NotOwner(alice)`. Without `prank`, the test contract is the owner, so the call succeeds and the revert expectation fails.
 :::
 
 :::warning[Constructor reverts]
