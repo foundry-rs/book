@@ -10,7 +10,7 @@ Configuration related to the behavior of `forge test`.
 
 ### General
 
-{/* config-reference:begin keys="verbosity ffi sender tx_origin initial_balance block_number chain_id" level=4 */}
+{/* config-reference:begin keys="verbosity ffi sender tx_origin initial_balance deny_tempo_native_value block_number chain_id" level=4 */}
 
 #### `verbosity`
 
@@ -82,11 +82,26 @@ changes it. Use `vm.prank(sender, origin)` or `vm.startPrank(sender, origin)` to
 The balance, in wei, given to each test contract and to the accounts that deploy and call
 it.
 
+Forge tests on Tempo default to zero because Tempo has no native token. An explicit
+balance overrides this default. Scripts keep the configured balance.
 Forge sets it on the test contract before deployment, so it is available in the
 constructor, and then resets the test `sender` and Forge's internal caller and library
 deployer accounts to it. Write it as a decimal or hexadecimal string, such as
 `"0xffffffffffffffffffffffff"`; TOML integers are rejected. The `--initial-balance` flag
 overrides it.
+
+#### `deny_tempo_native_value`
+
+- Type: boolean
+- Default: `false`
+- Environment: `FOUNDRY_DENY_TEMPO_NATIVE_VALUE`, `DAPP_DENY_TEMPO_NATIVE_VALUE`, or `DAPP_TEST_DENY_TEMPO_NATIVE_VALUE`
+
+Fail Tempo tests that successfully use nonzero native value.
+
+`forge test` and `forge fuzz run` check `CALL`, `CALLCODE`, `CREATE` and `CREATE2`,
+ignoring rolled-back operations. Funding an account with `vm.deal` alone is allowed.
+Symbolic tests do not support this check. Use `--tempo.deny-native-value=false` to
+disable it for a single run.
 
 #### `block_number`
 
