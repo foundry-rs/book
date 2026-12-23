@@ -127,7 +127,7 @@ On Windows, some commands like `npm` or `npx` fail to execute with "program not 
 :::
 
 :::note[`tryFfi` can still revert]
-`tryFfi` only catches a command that ran and failed. It reverts if `ffi` is not enabled or if the program cannot be started, for example because it is not installed.
+`tryFfi` only catches a command that ran and failed. It reverts if `ffi` is not enabled, if the program cannot be started, for example because it is not installed, or if the standard output is not valid UTF-8.
 :::
 
 ### Tips
