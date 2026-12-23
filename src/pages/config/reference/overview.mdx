@@ -68,7 +68,7 @@ By default, Foundry manages its toolchain, global configuration, cache, and keys
 | **`foundryup` Installation** | `~/.foundry/` | `FOUNDRY_DIR` (or `${XDG_CONFIG_HOME:-$HOME}/.foundry/` as fallback) |
 | **Global Configuration** | `~/.foundry/foundry.toml` | [`FOUNDRY_CONFIG`](#configuration-file-discovery) environment variable |
 | **Project Build Cache** | `<project_root>/cache/` | `cache_path` config option or `FOUNDRY_CACHE_PATH` |
-| **Global RPC Cache** | `~/.foundry/cache/rpc/` | Not configurable |
+| **Global RPC Cache** | `~/.foundry/cache/rpc/` | [`rpc_storage_caching.path`](/config/reference/testing) config option |
 | **Keystores** | `~/.foundry/keystores/` | Positional path argument (`cast wallet new`), `--keystore-dir` / `--dir` CLI flags, or `--keystore` CLI flag (for signing) |
 | **Solidity Compiler (`svm`)** | `~/.svm/` | Platform data directory (when `~/.svm` is absent and the data directory exists) |
 
@@ -84,12 +84,21 @@ By default, Foundry manages its toolchain, global configuration, cache, and keys
 The Foundry CLI tools currently store their global configuration, cache, and keystore data under the traditional `~/.foundry` directory. These locations are configurable through existing Foundry-specific options rather than the XDG Base Directory environment variables:
 - **Global Configuration:** Configured in `~/.foundry/foundry.toml`. This can be overridden by setting the `FOUNDRY_CONFIG` environment variable to a custom file path.
 - **Project Build Cache:** Compilation artifacts and build caches are stored in the project's local directory (defaulting to `cache/`). This can be overridden on a project-level using the `cache_path` config option in `foundry.toml` or the `FOUNDRY_CACHE_PATH` environment variable.
-- **Global RPC Cache:** Fork cache and other global RPC-related data are stored in `~/.foundry/cache/rpc/` and are not configurable.
+- **Global RPC Cache:** Fork state is cached in `~/.foundry/cache/rpc/` by default. Set [`rpc_storage_caching.path`](/config/reference/testing) to use another directory. Relative paths are resolved against the project root; `cache_path` and `FOUNDRY_CACHE_PATH` configure the project build cache instead.
 - **Keystores:** Encrypted private keys are stored in `~/.foundry/keystores/` by default. You can customize this directory by command family:
   - **Creation:** `cast wallet new` takes the target directory as a positional path argument.
   - **Importing/Management:** `cast wallet import`, `cast wallet decrypt-keystore`, and `cast wallet change-password` support the `--keystore-dir` flag to specify a custom directory.
   - **Listing/Removal:** `cast wallet list` and `cast wallet remove` use the `--dir` flag.
   - **Signing:** For CLI commands that require signing (like `cast send` or `forge script`), specify the path to a specific keystore file via the `--keystore` flag.
+
+For example, keep the fork cache in a project-local directory:
+
+```toml [foundry.toml]
+[profile.default.rpc_storage_caching]
+path = "fork-cache"
+```
+
+`forge cache` only manages the default RPC cache directory, not a custom `rpc_storage_caching.path`.
 
 #### Solidity Version Manager (`svm`)
 
