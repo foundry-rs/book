@@ -16,17 +16,19 @@ function signConfigurableAccount(OwnerKey[] calldata ownerKeys, address account,
 ```
 
 ```solidity
-enum OwnerKeyType { Secp256k1, P256, WebAuthn }
+enum OwnerKeyType { Secp256k1, P256, WebAuthn, MlDsa65 }
 
 struct OwnerKey {
     OwnerKeyType keyType;
-    uint256 privateKey; // on secp256k1 or P-256, depending on keyType
+    uint256 privateKey; // on secp256k1 or P-256, or an ML-DSA-65 seed, depending on keyType
 }
 ```
 
 ### Description
 
-Signs `digest` as the configurable account `account` with its current configuration `config`. The first form takes secp256k1 owner keys; the second takes secp256k1, P-256 or WebAuthn owner keys.
+Signs `digest` as the configurable account `account` with its current configuration `config`. The first form takes secp256k1 owner keys; the second takes secp256k1, P-256, WebAuthn or ML-DSA-65 owner keys.
+
+ML-DSA-65 keys need T15 and Foundry nightly. `OwnerKey` cannot hold the 64-byte private key of an SLH-DSA-SHAKE-128s owner. For such an owner, sign the [`configurableAccountDigest`](/reference/cheatcodes/configurable-account-digest) with [`signSlhDsa128s`](/reference/cheatcodes/post-quantum) and pass the result to [`encodeConfigurableAccountSignature`](/reference/cheatcodes/encode-configurable-account-signature).
 
 From the keys given, the cheatcode signs with the fewest that form a quorum the node accepts: at most 8 approvals, sorted by owner address, the last of which reaches the threshold. It returns the `0x05` signature that `SignatureVerifier.verifyConfigurableAccount` accepts.
 

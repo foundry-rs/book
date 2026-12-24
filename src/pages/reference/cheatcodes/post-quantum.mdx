@@ -1,0 +1,69 @@
+---
+description: Signs digests and derives public keys with Tempo's post-quantum key types
+---
+
+## Post-quantum signatures
+
+:::note
+These cheatcodes need Foundry nightly ([foundry#19496](https://github.com/foundry-rs/foundry/pull/19496)). v1.11.0 does not have them. forge-std does not declare them yet, so the examples use their own interface. They verify signatures with the Tempo T15 precompiles, so the project sets `network = "tempo"` and `hardfork = "tempo:T15"` in `foundry.toml`.
+:::
+
+### Signatures
+
+```solidity
+function signMlDsa65(uint256 privateKey, bytes32 digest) external pure returns (bytes memory signature);
+function publicKeyMlDsa65(uint256 privateKey) external pure returns (bytes memory publicKey, address keyAddr);
+function signSlhDsa128s(bytes calldata privateKey, bytes32 digest) external pure returns (bytes memory signature);
+function publicKeySlhDsa128s(bytes calldata privateKey) external pure returns (bytes32 publicKey, address keyAddr);
+```
+
+### Description
+
+Tempo accepts two post-quantum signature types from T15: ML-DSA-65 ([TIP-1193](https://tips.sh/1193)) and SLH-DSA-SHAKE-128s ([TIP-1190](https://tips.sh/1190)). These cheatcodes sign with such keys and derive their public keys and Tempo addresses.
+
+The signatures have Tempo's encoding: a type byte, the public key, and the raw signature. You can pass them to the `SignatureVerifier` precompile as they are.
+
+### Parameters
+
+| Parameter    | Type      | Description                                                                                      |
+|--------------|-----------|--------------------------------------------------------------------------------------------------|
+| `privateKey` | `uint256` | ML-DSA-65: the 32-byte seed that generates the key. Every value is valid.                        |
+| `privateKey` | `bytes`   | SLH-DSA-SHAKE-128s: the 64 bytes `SK.seed \|\| SK.prf \|\| PK.seed \|\| PK.root`                 |
+| `digest`     | `bytes32` | The digest to sign                                                                               |
+
+### Returns
+
+| Function              | Return value                                                                     |
+|-----------------------|----------------------------------------------------------------------------------|
+| `signMlDsa65`         | `0x0a`, the 1,952-byte public key and the 3,309-byte signature                   |
+| `publicKeyMlDsa65`    | The 1,952-byte public key and its Tempo address                                  |
+| `signSlhDsa128s`      | `0x06`, the 32-byte public key and the 7,856-byte signature                      |
+| `publicKeySlhDsa128s` | The 32-byte public key and its Tempo address                                     |
+
+### Examples
+
+#### ML-DSA-65
+
+```solidity [test/PostQuantum.t.sol]
+// [!include ~/snippets/projects/post_quantum/test/PostQuantum.t.sol:ml-dsa]
+```
+
+#### SLH-DSA-SHAKE-128s
+
+```solidity [test/PostQuantum.t.sol]
+// [!include ~/snippets/projects/post_quantum/test/PostQuantum.t.sol:slh-dsa]
+```
+
+```bash
+$ forge test --root src/snippets/projects/post_quantum
+```
+
+### Gotchas
+
+The SLH-DSA cheatcodes revert if `privateKey` is not 64 bytes long or if its `PK.root` does not match its seeds. Create a valid key with [`cast wallet new --key-type slh-dsa-128s`](/reference/cast/wallet/new).
+
+### Related Cheatcodes
+
+- [`signConfigurableAccount`](/reference/cheatcodes/sign-configurable-account) - Signs as an account that an ML-DSA-65 key can own
+- [`encodeConfigurableAccountSignature`](/reference/cheatcodes/encode-configurable-account-signature) - Combines owner signatures, including SLH-DSA ones
+- [`P256`](/reference/cheatcodes/p256) - P-256 key derivation and signing
