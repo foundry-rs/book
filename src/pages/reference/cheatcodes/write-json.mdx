@@ -29,8 +29,10 @@ If a `valueKey` is provided, the value at the JSONPath `valueKey` is replaced wi
 
 ### JSONPath Syntax
 
-:::warning[Path Format]
-JSON paths must start with `.` or `$`. Using bare key names like `"key.foo"` will fail silently. Use `".key.foo"` or `"$.key.foo"` instead.
+:::note[Path Format]
+The leading `.` or `$.` is optional in `valueKey`: `"key.foo"`, `".key.foo"` and `"$.key.foo"` all write the same key. Cheatcodes that read a value, such as [`parseJson`](/reference/cheatcodes/parse-json), need the leading `.` or `$`.
+
+`valueKey` must be the full path to one key. Unlike when reading, `..keyName` does not find a key elsewhere in the document.
 :::
 
 | Path | Description |
@@ -38,7 +40,6 @@ JSON paths must start with `.` or `$`. Using bare key names like `"key.foo"` wil
 | `.key` | Access root-level property |
 | `$.key` | Equivalent to above (explicit root) |
 | `.obj1.obj2` | Access nested property |
-| `..keyName` | Find key anywhere in document |
 
 ### Examples
 
@@ -73,11 +74,11 @@ Result:
 }
 ```
 
-#### Using descendant search
+#### Updating a deeply nested value
 
 ```solidity [test/WriteJson.t.sol]
-// Update a deeply nested value using descendant search
-vm.writeJson("13371337", "./output/example.json", "..veryDeep");
+// Update a deeply nested value using its full path
+vm.writeJson("13371337", "./output/example.json", ".myObject.nested.veryDeep");
 ```
 
 ### Output format

@@ -19,7 +19,7 @@ TOML integers are signed 64-bit. Since v1.11.0, `writeToml` writes a JSON intege
 
 If no `valueKey` is provided, the TOML object will be written to a new file (overwriting if it exists).
 
-If a `valueKey` is provided, the file must already exist and be valid TOML. The value at the JSONPath `valueKey` will be replaced with the new object after TOML conversion.
+If a `valueKey` is provided, the value at the JSONPath `valueKey` is replaced with the new object after TOML conversion. If the file does not exist, it is created. If it exists, it must be valid TOML.
 
 ### Parameters
 
@@ -31,8 +31,10 @@ If a `valueKey` is provided, the file must already exist and be valid TOML. The 
 
 ### JSONPath Syntax
 
-:::warning[Path Format]
-JSON paths must start with `.` or `$`. Using bare key names like `"key.foo"` will fail silently. Use `".key.foo"` or `"$.key.foo"` instead.
+:::note[Path Format]
+The leading `.` or `$.` is optional in `valueKey`: `"key.foo"`, `".key.foo"` and `"$.key.foo"` all write the same key. Cheatcodes that read a value, such as [`parseToml`](/reference/cheatcodes/parse-toml), need the leading `.` or `$`.
+
+`valueKey` must be the full path to one key. Unlike when reading, `..keyName` does not find a key elsewhere in the document.
 :::
 
 | Path | Description |
@@ -40,7 +42,6 @@ JSON paths must start with `.` or `$`. Using bare key names like `"key.foo"` wil
 | `.key` | Access root-level property |
 | `$.key` | Equivalent to above (explicit root) |
 | `.obj1.obj2` | Access nested property |
-| `..keyName` | Find key anywhere in document |
 
 ### Examples
 
@@ -83,11 +84,11 @@ aNumber = 123
 aString = "my new string"
 ```
 
-#### Using descendant search
+#### Updating a deeply nested value
 
 ```solidity [test/WriteToml.t.sol]
-// Update a deeply nested value using descendant search
-vm.writeToml("13371337", "./output/example.toml", "..veryDeep");
+// Update a deeply nested value using its full path
+vm.writeToml("13371337", "./output/example.toml", ".myObject.nested.veryDeep");
 ```
 
 ### Gotchas
