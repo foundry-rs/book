@@ -8,7 +8,7 @@ Foundry ships Tempo support in the main `foundry-rs/foundry` release. You no lon
 
 The Tempo guide is a Foundry workflow hub. It explains how Tempo capabilities show up in `forge`, `cast`, and `anvil`, and links to generated command references for exact CLI syntax. Protocol-level details live in the [Tempo developer docs](https://tempo.com/docs) and the numbered [Tempo Improvement Proposals](https://tips.sh).
 
-T14 is the active hardfork on Tempo mainnet and the Moderato testnet, and the default for local Tempo execution in Foundry v1.11.0. Sections that need a certain hardfork say so.
+T14 is the active hardfork on Tempo mainnet and the Moderato testnet, and the default for local Tempo execution in Foundry v1.11.0. Sections that need a certain hardfork say so. T15 is next; see [Prepare for a Tempo upgrade](#prepare-for-a-tempo-upgrade).
 
 For RPC endpoints that charge per request, see [MPP-backed RPC endpoints](/guides/mpp).
 
@@ -91,6 +91,25 @@ $ cast rpc tempo_fundAddress $ADDRESS --rpc-url http://127.0.0.1:8545
 ```
 
 The same call on the public Moderato RPC requests tokens from the testnet faucet. See [Tempo methods](/anvil/rpc-methods#tempo-methods) for the other methods that Anvil adds in Tempo mode.
+
+### Prepare for a Tempo upgrade
+
+[T15](https://tempo.com/docs/protocol/upgrades/network-upgrades#t15) is planned for January 7, 2027 on Moderato and January 12, 2027 on mainnet. To run your project with its rules before then, select the hardfork for one command. The `tempo:` prefix also selects the network:
+
+```bash
+$ forge test --hardfork tempo:T15
+$ anvil --hardfork tempo:T15
+```
+
+This also works on a fork, so you can test T15 against live state:
+
+```bash
+$ anvil --fork-url https://rpc.moderato.tempo.xyz --hardfork tempo:T15
+```
+
+:::warning
+Update Foundry before T15 activates. Foundry has the activation dates built in, and v1.11.0 does not know them for T15, so it keeps running the T14 rules for tests, script simulations, and forks after the upgrade. A [nightly build](/introduction/installation) newer than December 23, 2026 knows the planned dates and switches on its own.
+:::
 
 ### Set TIP-20 balances
 
