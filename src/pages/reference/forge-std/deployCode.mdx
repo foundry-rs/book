@@ -1,3 +1,7 @@
+---
+description: Deploy contracts from artifacts, including linked libraries and different compiler versions
+---
+
 ## `deployCode`
 
 ### Signature
@@ -31,6 +35,32 @@ Values can also be passed by using the `val` parameter. This is necessary if you
 ```solidity
 address deployment = deployCode("MyContract.sol", abi.encode(arg1, arg2));
 ```
+
+#### Linked libraries and different compiler versions
+
+During `forge test`, Forge deploys external library dependencies and makes linked artifacts available to [`vm.getCode`](/reference/cheatcodes/get-code), which `deployCode` uses. You do not need to deploy those libraries manually when you select the contract by its artifact identifier, such as `LinkedCounter.sol:LinkedCounter`.
+
+You can also deploy a contract compiled with a different Solidity version from your test. Keep the contract in a separate source file and interact with it through an interface: importing its implementation into the test would require both files to compile with the same compiler.
+
+In a Forge project with `forge-std` installed, enable compiler auto-detection instead of pinning a single compiler for the project:
+
+```toml [foundry.toml]
+// [!include ~/snippets/projects/deploy_code_libraries/foundry.toml]
+```
+
+The contract below uses Solidity 0.7.6 and calls a public library function, which requires linking:
+
+```solidity [src/LinkedCounter.sol]
+// [!include ~/snippets/projects/deploy_code_libraries/src/LinkedCounter.sol]
+```
+
+The test uses Solidity 0.8.30, passes the constructor argument with `abi.encode`, and checks the deployed contract's library call:
+
+```solidity [test/LinkedDeployment.t.sol]
+// [!include ~/snippets/projects/deploy_code_libraries/test/LinkedDeployment.t.sol]
+```
+
+Run `forge test --match-contract LinkedDeploymentTest`. The example was tested with Forge 1.11.0 and forge-std 1.18.0.
 
 ### SEE ALSO
 
