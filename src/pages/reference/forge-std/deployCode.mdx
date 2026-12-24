@@ -1,3 +1,7 @@
+---
+description: Deploy contracts from artifacts, including linked libraries and different compiler versions
+---
+
 ## `deployCode`
 
 ### Signature
@@ -31,6 +35,34 @@ Values can also be passed by using the `val` parameter. This is necessary if you
 ```solidity
 address deployment = deployCode("MyContract.sol", abi.encode(arg1, arg2));
 ```
+
+#### Linked libraries and different compiler versions
+
+During `forge test`, Forge deploys external library dependencies and makes linked artifacts available to [`vm.getCode`](/reference/cheatcodes/get-code), which `deployCode` uses. You do not need to deploy those libraries manually when you select the contract by its artifact identifier, such as `LinkedCounter.sol:LinkedCounter`. The path to an artifact, such as `out/LinkedCounter.sol/LinkedCounter.json`, does not work here, because the file contains the unlinked bytecode.
+
+`forge script` deploys only the libraries that the script contract itself needs. For other contracts, deploy the libraries first and pass their addresses with [`libraries`](/config/reference/solidity-compiler#libraries) or `--libraries`.
+
+You can also deploy a contract compiled with a different Solidity version from your test. Keep the contract in a separate source file and interact with it through an interface: importing its implementation into the test would require both files to compile with the same compiler.
+
+In a Forge project with `forge-std` installed, leave compiler auto-detection on, which is the default, and do not pin a single compiler with `solc`:
+
+```toml [foundry.toml]
+// [!include ~/snippets/projects/deploy_code_libraries/foundry.toml]
+```
+
+The contract below uses Solidity 0.7.6 and calls a public library function, which requires linking:
+
+```solidity [src/LinkedCounter.sol]
+// [!include ~/snippets/projects/deploy_code_libraries/src/LinkedCounter.sol]
+```
+
+The test uses Solidity 0.8.30, passes the constructor argument with `abi.encode`, and checks the deployed contract's library call:
+
+```solidity [test/LinkedDeployment.t.sol]
+// [!include ~/snippets/projects/deploy_code_libraries/test/LinkedDeployment.t.sol]
+```
+
+Run the test with `forge test --match-contract LinkedDeploymentTest`.
 
 ### SEE ALSO
 

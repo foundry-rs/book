@@ -1,0 +1,2 @@
+[profile.default]
+auto_detect_solc = true
