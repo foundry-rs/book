@@ -197,6 +197,66 @@ $ cast wallet upgrade --owner $ALICE --owner $BOB --threshold 2 --rpc-url tempo 
 You cannot undo an upgrade. Afterward, the old key can no longer sign for the account; only the owners can. Without `--owner`, the key itself becomes the only owner. Close the account's MPP payment channels first, because the old key can still spend their deposits.
 :::
 
+### Use a post-quantum key
+
+From [T15](https://tempo.com/docs/protocol/upgrades/network-upgrades#t15), a Tempo account can sign with a key that is meant to stay safe against quantum computers. Foundry supports both types that Tempo accepts:
+
+| Type | Signature with public key | Use it for |
+| --- | --- | --- |
+| `ml-dsa-65` ([TIP-1193](https://tips.sh/1193)) | 5,262 bytes | Everyday signing. It costs less gas. |
+| `slh-dsa-128s` ([TIP-1190](https://tips.sh/1190)) | 7,889 bytes | Keys that should rely only on hash functions. Tempo [recommends](https://tempo.com/docs/concepts/accounts/account-updates#post-quantum-keys) this type. |
+
+:::warning
+Check that T15 is active on your network before you fund or upgrade an account. Until T15, nobody can send from an account that only a post-quantum key owns.
+:::
+
+These keys need Foundry nightly. v1.11.0 does not support them.
+
+Create an account that is owned by a new post-quantum key:
+
+```bash
+$ cast wallet new --key-type ml-dsa-65 --chain tempo
+```
+
+Cast prints the address of the account, the address of its owner key, and the private key. It cannot save this key in a keystore, so store it in a secret manager. The commands below read it from the environment variable `PQ_KEY`, which keeps it out of the command line.
+
+Fund the account, then send from it and pass the key as its owner:
+
+```bash
+$ cast send $TOKEN "transfer(address,uint256)" $RECIPIENT 1000000 \
+    --rpc-url tempo --from $ACCOUNT --tempo.owner ml-dsa-65+env://PQ_KEY
+```
+
+`forge create` takes the same options. For `forge script`, name the account with `--sender` instead of `--from`.
+
+#### Move an existing account
+
+[Upgrade a plain key](#upgrade-a-plain-key) with the post-quantum key as its owner. The account keeps its address and tokens, and the old key can no longer sign for it:
+
+```bash
+$ cast wallet upgrade --owner $PQ_OWNER --rpc-url tempo --account old-key
+```
+
+If the account is already configurable, [add the new owner](#manage-owners) and then remove the old one with `cast wallet owners`.
+
+:::warning
+Set `PQ_OWNER` to the `Owner key` that `cast wallet new` prints, not to the `Address` above it. That is the address of the new account, and the key cannot sign for an upgraded account that has it as its owner.
+:::
+
+#### Send with the key itself
+
+A post-quantum key can also sign without owning a configurable account. Pass it with `--tempo.pq-key` instead of `--tempo.owner`.
+
+To use it as an access key, authorize its address, which is the `Owner key` that `cast wallet new` prints, with the account's current key. Then name that account, here the address of `dev`, with `--from`:
+
+```bash
+$ cast keychain authorize $PQ_OWNER ml-dsa-65 --rpc-url tempo --account dev
+$ cast send $TOKEN "transfer(address,uint256)" $RECIPIENT 1000000 \
+    --rpc-url tempo --from $DEV_ACCOUNT --tempo.pq-key ml-dsa-65+env://PQ_KEY
+```
+
+Without `--from`, the transaction comes from the key's own address, so fund that address first. `forge create` can deploy from it too. An access key cannot deploy contracts, and `forge script` does not accept `--tempo.pq-key`.
+
 ## Tempo transactions
 
 Tempo transaction options apply to [`cast send`](/reference/cast/send), [`cast mktx`](/reference/cast/mktx), [`forge create`](/reference/forge/create), and [`forge script`](/reference/forge/script). Native Tempo batching uses [`cast batch-mktx`](/reference/cast/batch-mktx) and [`cast batch-send`](/reference/cast/batch-send). This guide gives a capability map; use the generated references for exact syntax.

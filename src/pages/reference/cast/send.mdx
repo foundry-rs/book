@@ -253,6 +253,17 @@ Wallet options - remote:
           
           See: [https://docs.turnkey.com/getting-started/quickstart](https://docs.turnkey.com/getting-started/quickstart)
 
+      --azure
+          Use Azure Key Vault.
+          
+          Ensure the AZURE_KEY_VAULT_KEY_ID environment variable is set to the
+          key identifier, e.g.
+          `https://<vault>.vault.azure.net/keys/<name>/<version>`. Without a
+          version, the latest version is used, so the address changes when the
+          key is rotated.
+          
+          See: [https://learn.microsoft.com/azure/key-vault/keys/about-keys](https://learn.microsoft.com/azure/key-vault/keys/about-keys)
+
 Wallet options - Tempo:
       --tempo.access-key <PRIVATE_KEY>
           Tempo access key private key.
@@ -424,7 +435,7 @@ Tempo:
           
           Supported forms include `env://VAR`, `keystore://PATH`,
           `account://NAME`, `ledger://`, `trezor://`, `aws://`, `gcp://`,
-          `turnkey://`, and `private-key://KEY`.
+          `turnkey://`, `azure://`, and `private-key://KEY`.
 
       --tempo.sponsor-sig <SPONSOR_SIG>
           Sponsor (fee payer) signature for Tempo sponsored transactions.
@@ -527,7 +538,10 @@ Tempo:
           Repeat for several owners. Takes the forms of
           `--tempo.sponsor-signer`: `env://VAR`, `keystore://PATH`,
           `account://NAME`, `ledger://`, `trezor://`, `aws://`, `gcp://`,
-          `turnkey://`, or `private-key://KEY`.
+          `turnkey://`, `azure://`, or `private-key://KEY`. Post-quantum owners
+          (T15) are `ml-dsa-65://KEY` or `slh-dsa-128s://KEY`, or
+          `ml-dsa-65+env://VAR` or `slh-dsa-128s+env://VAR` for a key in an
+          environment variable.
 
       --tempo.eoa
           Sign with the key itself instead of the Tempo configurable account
@@ -545,6 +559,17 @@ Tempo:
           `configurable`. Its local owner keys, found as for
           `--tempo.configurable-account`, approve the transaction inside a
           keychain signature for the sender.
+
+      --tempo.pq-key <SIGNER>
+          Sign with this post-quantum key (T15).
+          
+          The key is `ml-dsa-65://KEY` or `slh-dsa-128s://KEY`, or
+          `ml-dsa-65+env://VAR` or `slh-dsa-128s+env://VAR` for a key in an
+          environment variable. `cast wallet new --key-type` creates one.
+          
+          The sender is the key's own address, or `--from`. When `--from` is
+          another account, the key signs as its access key, which the account
+          must have authorized with the same key type.
 
 Display options:
       --color <COLOR>
