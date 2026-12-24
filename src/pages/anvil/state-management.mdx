@@ -48,7 +48,7 @@ $ anvil --state state.json --state-interval 60
 
 ### Historical states
 
-By default, Anvil only keeps the latest state. Enable historical state preservation for debugging:
+While it runs, Anvil keeps the states of recent blocks, so you can query them. By default, a dump contains only the latest state. Include the historical states too:
 
 ```bash [Preserve historical states]
 $ anvil --preserve-historical-states --dump-state state.json
