@@ -47,7 +47,7 @@ TOML values are first converted to JSON, then encoded to Solidity types.
 | TOML Type | JSON Type | Notes |
 |-----------|-----------|-------|
 | `integer` | `number` | Limited to 64 bits; use strings for larger values |
-| `float` | `number` | Limited to 32 bits; use strings to prevent precision loss |
+| `float` | `number` | Limited to 64 bits; use strings to prevent precision loss |
 | `datetime` | `string` | Encoded as string |
 | `inline-table` | `object` | Tables become objects |
 | `null` | `"null"` | Encoded as string "null" |

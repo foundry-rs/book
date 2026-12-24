@@ -13,7 +13,7 @@ function deriveKey(string calldata mnemonic, string calldata derivationPath, uin
 
 ### Description
 
-Derives a private key from a given mnemonic phrase or mnemonic file path.
+Derives a private key from a given mnemonic phrase. A path to a mnemonic file is not accepted.
 
 The first signature derives at the derivation path `m/44'/60'/0'/0/{index}`.
 The second signature allows you to specify a custom derivation path.
@@ -22,7 +22,7 @@ The second signature allows you to specify a custom derivation path.
 
 | Parameter        | Type     | Description                              |
 |------------------|----------|------------------------------------------|
-| `mnemonic`       | `string` | The mnemonic phrase or path to mnemonic file |
+| `mnemonic`       | `string` | The mnemonic phrase                      |
 | `derivationPath` | `string` | Custom HD derivation path (optional)     |
 | `index`          | `uint32` | The index in the derivation path         |
 
