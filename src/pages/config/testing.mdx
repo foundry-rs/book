@@ -67,8 +67,7 @@ max_test_rejects = 65536
 For CI, increase fuzz runs for thorough testing:
 
 ```toml [foundry.toml]
-[profile.ci]
-[fuzz]
+[profile.ci.fuzz]
 runs = 10000
 seed = "0x1"  # Deterministic for reproducibility
 ```
@@ -106,8 +105,7 @@ fail_on_revert = false
 For thorough invariant testing:
 
 ```toml [foundry.toml]
-[profile.ci]
-[invariant]
+[profile.ci.invariant]
 runs = 1000
 depth = 1000
 shrink_run_limit = 5000
