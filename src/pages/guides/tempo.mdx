@@ -501,7 +501,7 @@ function test_pay() public {
 }
 ```
 
-Do not test payments with `vm.deal` or `{value: ...}`. Tempo has no native token, so a call that sends value reverts in these tests, as it does on Tempo, even after `vm.deal` sets a balance.
+Tempo has no native token, so do not test payments with `vm.deal` or `{value: ...}`. See [Native value in tests](#native-value-in-tests).
 
 When contracts call Tempo's `SignatureVerifier`, use the generated cheatcode references instead of hand-rolled test bindings where they apply:
 
@@ -518,6 +518,43 @@ Tempo also has testing helpers for TIP-20 logo behavior and implicit approvals:
 - [`assumeImplicitApproval`](/reference/cheatcodes/assume-implicit-approval) skips fuzz or invariant inputs unless a spender is implicitly approved.
 
 Run the tests with [`forge test`](/reference/forge/test). Use [`forge script`](/reference/forge/script) for scripted local simulation and broadcast flows.
+
+#### Native value in tests
+
+By default, a test cannot send native value itself. The call fails, as a transaction with value does on Tempo:
+
+```text
+[FAIL: EvmError: Revert (earlier operation with native value failed: value transfer not allowed)]
+```
+
+A contract that you fund with `vm.deal` can still spend that balance in a call of its own. This test passes, although the payment can never succeed on Tempo:
+
+```solidity [test/Till.t.sol]
+function test_payOut() public {
+    vm.deal(address(till), 1 ether);
+    till.payOut(alice, 1 ether); // Runs alice.call{value: 1 ether}("")
+}
+```
+
+Forge warns when `vm.deal` sets a balance in a Tempo test. To make such a test fail instead, for example in CI, set [`deny_tempo_native_value`](/config/reference/testing#deny_tempo_native_value):
+
+```toml [foundry.toml]
+[profile.default]
+network = "tempo"
+deny_tempo_native_value = true
+```
+
+```text
+[FAIL: nonzero native value is not allowed in this test] test_payOut()
+```
+
+`vm.deal` alone does not fail a test, and neither does a payment that is rolled back. For a single run, pass `--tempo.deny-native-value` to `forge test` or `forge fuzz run`. With `=false`, the same option turns off the setting in `foundry.toml`.
+
+An inline `forge-config:` comment cannot change the setting. Symbolic tests do not support it and fail while it is on.
+
+:::note[Nightly only]
+The setting and the reason in the first error are not in a stable Foundry release yet. They need a [nightly build](/introduction/installation) newer than December 23, 2026. The warning and a starting balance of zero for test contracts and callers are in nightly builds newer than December 22, 2026. Foundry v1.11.0 gives no warning and starts them with the same balance as on Ethereum.
+:::
 
 ### Trace and log debugging
 
