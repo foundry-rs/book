@@ -185,10 +185,10 @@ From [T15](https://tempo.com/docs/protocol/upgrades/network-upgrades#t15), a Tem
 | Type | Signature with public key | Use it for |
 | --- | --- | --- |
 | `ml-dsa-65` ([TIP-1193](https://tips.sh/1193)) | 5,262 bytes | Everyday signing. It costs less gas. |
-| `slh-dsa-128s` ([TIP-1190](https://tips.sh/1190)) | 7,889 bytes | Keys that should rely only on hash functions. |
+| `slh-dsa-128s` ([TIP-1190](https://tips.sh/1190)) | 7,889 bytes | Keys that should rely only on hash functions. Tempo [recommends](https://tempo.com/docs/concepts/accounts/account-updates#post-quantum-keys) this type. |
 
 :::warning
-Check that T15 is active on your network before you fund or upgrade an account. Cast does not check this for you. Until T15, nobody can send from an account that only a post-quantum key owns.
+Check that T15 is active on your network before you fund or upgrade an account. Until T15, nobody can send from an account that only a post-quantum key owns.
 :::
 
 These keys need Foundry nightly. v1.11.0 does not support them.
@@ -228,12 +228,12 @@ Set `PQ_OWNER` to the `Owner key` that `cast wallet new` prints, not to the `Add
 
 A post-quantum key can also sign without owning a configurable account. Pass it with `--tempo.pq-key` instead of `--tempo.owner`.
 
-To use it as an access key, authorize its address, which is the `Owner key` that `cast wallet new` prints, with the account's current key. Then name the account with `--from`:
+To use it as an access key, authorize its address, which is the `Owner key` that `cast wallet new` prints, with the account's current key. Then name that account, here the address of `dev`, with `--from`:
 
 ```bash
 $ cast keychain authorize $PQ_OWNER ml-dsa-65 --rpc-url tempo --account dev
 $ cast send $TOKEN "transfer(address,uint256)" $RECIPIENT 1000000 \
-    --rpc-url tempo --from $ACCOUNT --tempo.pq-key ml-dsa-65+env://PQ_KEY
+    --rpc-url tempo --from $DEV_ACCOUNT --tempo.pq-key ml-dsa-65+env://PQ_KEY
 ```
 
 Without `--from`, the transaction comes from the key's own address, so fund that address first. `forge create` can deploy from it too. An access key cannot deploy contracts, and `forge script` does not accept `--tempo.pq-key`.
