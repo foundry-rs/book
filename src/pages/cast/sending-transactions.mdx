@@ -23,7 +23,7 @@ $ cast send $CONTRACT $CALLDATA --private-key $PRIVATE_KEY
 ```
 
 ```bash [Deploy contract]
-$ cast send --create $BYTECODE --private-key $PRIVATE_KEY
+$ cast send --private-key $PRIVATE_KEY --create $BYTECODE
 ```
 
 :::
@@ -204,8 +204,8 @@ See the [transaction builder](/reference/cast/mktx) and [transaction publisher](
 
 ### Blob transactions (EIP-4844)
 
-Send transactions with blob data:
+Send transactions with blob data read from a file:
 
 ```bash [Send blob transaction]
-$ cast send $CONTRACT "submitBlob()" --blob "0x..." --private-key $KEY
+$ cast send $CONTRACT "submitBlob()" --blob --path ./blob.bin --private-key $KEY
 ```

@@ -24,20 +24,19 @@ $ cast run $TX_HASH --rpc-url https://ethereum.reth.rs/rpc --no-bal
 
 ### Trace verbosity levels
 
-Control trace output with `-v` flags:
+`cast run` prints the full call trace, with parameters, return values, and events. `-v` flags add detail:
 
 | Flag | Shows |
 |------|-------|
-| (none) | Basic result |
-| `-v` | Function calls |
-| `-vv` | Calls with parameters |
-| `-vvv` | Calls, parameters, and return values |
-| `-vvvv` | Full trace including internal calls |
-| `-vvvvv` | Full trace with storage changes |
+| (none) | Full call trace |
+| `-v` to `-vvvv` | Also the bytecode of created contracts |
+| `-vvvvv` | Also storage changes |
 
-```bash [Detailed trace]
-$ cast run $TX_HASH --rpc-url https://ethereum.reth.rs/rpc -vvvv
+```bash [Trace with storage changes]
+$ cast run $TX_HASH --rpc-url https://ethereum.reth.rs/rpc -vvvvv
 ```
+
+To show calls to internal functions, use `--decode-internal`. It needs the contract's source: verified source from Etherscan, or your project's source with `--with-local-artifacts`.
 
 ### Analyzing a failed transaction
 
@@ -80,15 +79,15 @@ $ cast run 0x1234... --rpc-url https://ethereum.reth.rs/rpc
 // @error: Revert: InsufficientBalance(1000000000000000000, 500000000000000000)
 ```
 
-For custom errors, ensure you have the contract ABI available:
+If a custom error is shown as raw data, run the command from the project that holds the contract and add `--with-local-artifacts` to decode it with the local ABI:
 
 ```bash
-$ cast run $TX_HASH --rpc-url https://ethereum.reth.rs/rpc --label 0xContractAddress:MyContract
+$ cast run $TX_HASH --rpc-url https://ethereum.reth.rs/rpc --with-local-artifacts
 ```
 
 ### Debugging with quick mode
 
-For faster debugging, use quick mode which skips some validation:
+For faster debugging, use quick mode, which skips the earlier transactions in the block and runs on the state of the previous block. The result can differ from the onchain one if those transactions changed state that this one uses:
 
 ```bash
 $ cast run $TX_HASH --rpc-url https://ethereum.reth.rs/rpc --quick
