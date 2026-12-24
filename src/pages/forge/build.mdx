@@ -27,11 +27,10 @@ To pin a specific version:
 solc_version = "0.8.28"
 ```
 
-Or use a version range:
+This setting does not accept a version range. To allow a range, set it in the pragma and keep auto-detection:
 
-```toml [foundry.toml]
-[profile.default]
-solc = ">=0.8.0 <0.9.0"
+```solidity
+pragma solidity >=0.8.0 <0.9.0;
 ```
 
 ### Optimization
@@ -90,7 +89,7 @@ $ forge inspect Counter abi
 View deployed bytecode:
 
 ```bash
-$ forge inspect Counter bytecode
+$ forge inspect Counter deployedBytecode
 ```
 
 View storage layout:

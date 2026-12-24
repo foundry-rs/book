@@ -286,7 +286,7 @@ contract GasTest is Test {
 
 ### CI integration
 
-Fail CI if gas regresses:
+Fail CI if gas differs from the snapshot by more than 5%:
 
 ```yaml [.github/workflows/gas.yml]
 - name: Check gas snapshots
@@ -294,7 +294,7 @@ Fail CI if gas regresses:
     forge snapshot --check --tolerance 5
 ```
 
-The `--tolerance` flag allows small regressions (5% in this case).
+The `--tolerance` flag allows small differences in either direction. Without it, any difference fails the check.
 
 ### Best practices
 

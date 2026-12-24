@@ -86,13 +86,13 @@ Compare against a previous snapshot:
 $ forge snapshot --diff
 ```
 
-Check that gas hasn't increased:
+Check that gas matches the snapshot:
 
 ```bash
 $ forge snapshot --check
 ```
 
-This exits with an error if any test uses more gas than recorded.
+This exits with an error if any test uses more or less gas than recorded, or has no entry in the snapshot. To allow small differences, pass a percentage with `--tolerance`, for example `--tolerance 5`.
 
 #### After upgrading Foundry
 
