@@ -99,7 +99,7 @@ Make traces more readable by labeling known addresses:
 
 ```bash
 $ cast run $TX_HASH --rpc-url https://ethereum.reth.rs/rpc \
-    --label 0x6B175474E89094C44Da98b954EeD3CDB5BE3830:DAI \
+    --label 0x6B175474E89094C44Da98b954EedeAC495271d0F:DAI \
     --label 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D:UniswapRouter
 ```
 
@@ -173,7 +173,7 @@ $ cast tx $TX_HASH --rpc-url https://ethereum.reth.rs/rpc | grep -E "gas|gasLimi
 Error: Revert
 ```
 
-**Diagnosis**: A `require()` or `revert()` with no message, or an assertion failed.
+**Diagnosis**: A `require()` or `revert()` with no message.
 
 **Solution**: Check the trace for the exact call that failed:
 
@@ -197,9 +197,9 @@ Error: Stack too deep
 Error: InvalidFEOpcode
 ```
 
-**Diagnosis**: Hit an `assert()` failure or uninitialized function pointer.
+**Diagnosis**: The contract ran the `INVALID` opcode (`0xFE`), for example through `invalid()` in inline assembly. In contracts compiled with Solidity older than 0.8.0, a failed `assert()` or a call to an uninitialized function pointer does this too. Since 0.8.0, those revert with a panic instead, such as `panic: assertion failed (0x01)`.
 
-**Solution**: Check for assertion violations in the trace.
+**Solution**: Check the trace for the call that failed, then look for `invalid()` or a failed assertion in that contract.
 
 ### Comparing successful vs failed transactions
 

@@ -50,10 +50,10 @@ Use an encrypted keystore:
 $ cast send $CONTRACT "mint()" --keystore ~/.foundry/keystores/my-key --password $PASSWORD
 ```
 
-Or prompt for password:
+Or leave out `--password` to be prompted for it:
 
 ```bash
-$ cast send $CONTRACT "mint()" --keystore ~/.foundry/keystores/my-key --interactive
+$ cast send $CONTRACT "mint()" --keystore ~/.foundry/keystores/my-key
 ```
 
 #### Hardware wallet
