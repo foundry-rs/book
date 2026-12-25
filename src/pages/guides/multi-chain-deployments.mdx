@@ -113,7 +113,9 @@ contract DeployCreate2 is Script {
         );
 
         // Compute expected address
-        address expected = CREATEX.computeCreate2Address(SALT, keccak256(initCode));
+        // CreateX hashes the salt before it deploys
+        bytes32 guardedSalt = keccak256(abi.encode(SALT));
+        address expected = CREATEX.computeCreate2Address(guardedSalt, keccak256(initCode));
         console.log("Expected address:", expected);
 
         vm.startBroadcast();
@@ -188,6 +190,19 @@ contract DeployScript is Script {
 }
 ```
 
+Allow the script to write to `deployments/` in `foundry.toml`:
+
+```toml [foundry.toml]
+[profile.default]
+fs_permissions = [{ access = "read-write", path = "./deployments" }]
+```
+
+Create the directory before you run the script:
+
+```bash
+$ mkdir -p deployments
+```
+
 ### Batch deployment script
 
 Automate multi-chain deployments with a shell script:
@@ -217,9 +232,9 @@ Configure Etherscan API keys for each chain:
 ```toml [foundry.toml]
 [etherscan]
 mainnet = { key = "${ETHERSCAN_API_KEY}" }
-optimism = { key = "${OPTIMISM_ETHERSCAN_API_KEY}", url = "https://api-optimistic.etherscan.io/api" }
-arbitrum = { key = "${ARBISCAN_API_KEY}", url = "https://api.arbiscan.io/api" }
-base = { key = "${BASESCAN_API_KEY}", url = "https://api.basescan.org/api" }
+optimism = { key = "${ETHERSCAN_API_KEY}" }
+arbitrum = { key = "${ETHERSCAN_API_KEY}" }
+base = { key = "${ETHERSCAN_API_KEY}" }
 ```
 
 Then verify during deployment:
