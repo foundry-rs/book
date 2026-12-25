@@ -65,7 +65,7 @@ Your contract requires a different Solidity version. Either:
 solc_version = "0.8.28"
 ```
 
-2. Or use auto-detection (default behavior):
+2. Or remove `solc_version` and use auto-detection (default behavior):
 
 ```toml
 [profile.default]
@@ -130,7 +130,7 @@ Or check for infinite loops in your code.
 When fuzzing finds a failure, it shows the failing input:
 
 ```txt
-[FAIL. Reason: Overflow; counterexample: x=115792...]
+[FAIL: panic: arithmetic underflow or overflow (0x11); counterexample: calldata=0x65380597..., args=[57896...]]
 ```
 
 Add the edge case as a unit test, then fix the bug.
@@ -208,9 +208,8 @@ $ forge verify-contract $ADDRESS src/Token.sol:Token \
 
 Wait and retry, or use a different Etherscan API key. Add delays:
 
-```toml
-[etherscan]
-mainnet = { key = "${ETHERSCAN_API_KEY}", chain = 1 }
+```bash
+$ forge verify-contract $ADDRESS src/Token.sol:Token --retries 10 --delay 15
 ```
 
 ### Scripts
