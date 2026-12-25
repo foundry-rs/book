@@ -14,7 +14,9 @@ Soldeer comes bundled with Foundry. Initialize it in your project:
 $ forge soldeer init
 ```
 
-This creates a `soldeer.toml` configuration file.
+This asks where to store the configuration: `foundry.toml` (recommended) or a separate `soldeer.toml`. It then installs the latest `forge-std`, records it in the configuration and in `soldeer.lock`, adds a remapping, and adds `dependencies/` to `libs` in `foundry.toml` and to `.gitignore`. To skip the prompt, pass `--config-location foundry` or `--config-location soldeer`.
+
+If you choose `soldeer.toml`, also pass `--config-location soldeer` to later `forge soldeer install` and `forge soldeer update` commands. Without it, they use `foundry.toml`.
 
 ### Installing packages
 
@@ -25,7 +27,7 @@ $ forge soldeer install @openzeppelin-contracts~5.0.0
 ```
 
 ```bash [Install from git]
-$ forge soldeer install my-lib~1.0.0 https://github.com/org/repo.git
+$ forge soldeer install my-lib~1.0.0 --git https://github.com/org/repo.git
 ```
 
 :::
@@ -34,19 +36,18 @@ Packages are stored in `dependencies/` by default.
 
 ### Configuration
 
-Configure Soldeer in `soldeer.toml`:
+Configure Soldeer in `foundry.toml`:
 
-```toml
+```toml [foundry.toml]
 [soldeer]
 remappings_generate = true
 remappings_regenerate = false
 remappings_version = true
-remappings_prefix = "@"
 remappings_location = "config"
 
 [dependencies]
 "@openzeppelin-contracts" = "5.0.0"
-"@solmate" = "6.7.0"
+solmate = "6.7.0"
 ```
 
 Key options:
@@ -54,32 +55,38 @@ Key options:
 | Option | Description |
 |--------|-------------|
 | `remappings_generate` | Auto-generate remappings |
-| `remappings_prefix` | Prefix for remappings (e.g., `@`) |
-| `remappings_location` | Where to store remappings (`config` or `txt`) |
+| `remappings_version` | Include the version in remapping names, as in `solmate-6.7.0/` (on by default) |
+| `remappings_prefix` | Text to put before every dependency name in remappings. With `@`, `solmate` becomes `@solmate`, but `@openzeppelin-contracts` becomes `@@openzeppelin-contracts` |
+| `remappings_location` | Where to store remappings: `txt` (default) for `remappings.txt`, or `config` for `foundry.toml`. Ignored when the configuration is in `soldeer.toml`, which always uses `remappings.txt` |
+| `recursive_deps` | Also install the dependencies of your dependencies (off by default) |
+
+After you add or change an entry in `[dependencies]` by hand, run `forge soldeer update` to install it and update `soldeer.lock`.
 
 ### Using packages
 
-Import installed packages:
+Import installed packages through the generated remapping, which includes the version by default:
 
 ```solidity
-import {ERC20} from "@openzeppelin-contracts/contracts/token/ERC20/ERC20.sol";
+import {ERC20} from "@openzeppelin-contracts-5.0.0/token/ERC20/ERC20.sol";
 ```
 
-When `remappings_location = "config"`, remappings are added to `foundry.toml`. Otherwise, they go to `remappings.txt`.
+The rest of the path follows the layout of the published package, which can differ from the Git repository. For example, `@openzeppelin-contracts` has no `contracts/` directory. Look in `dependencies/` to see the files.
 
 ### Updating packages
 
-:::code-group
+Update all packages to the latest versions that your configuration allows. An exact version such as `5.0.0` stays as it is, while a range such as `^5.0.0` moves:
 
-```bash [Update all packages]
+```bash
 $ forge soldeer update
 ```
 
-```bash [Update a specific package]
-$ forge soldeer update @openzeppelin-contracts
+The command does not take a package name. To move one package to another version, install that version:
+
+```bash
+$ forge soldeer install @openzeppelin-contracts~5.1.0
 ```
 
-:::
+Then update your imports, because the remapping name includes the version.
 
 ### Publishing packages
 
@@ -97,13 +104,12 @@ $ forge soldeer login
 
 ### Prepare your package
 
-Add metadata to `soldeer.toml`:
+Create a project named `my-library` on [soldeer.xyz](https://soldeer.xyz). The package name and version come from the `forge soldeer push` argument, not from a configuration file.
 
-```toml
-[package]
-name = "my-library"
-version = "1.0.0"
-description = "My awesome Solidity library"
+List files to leave out of the package in `.soldeerignore`, which uses the `.gitignore` syntax. Then create the zip file without publishing it, to check its contents:
+
+```bash
+$ forge soldeer push my-library~1.0.0 --dry-run
 ```
 
 ### Publish
@@ -121,8 +127,8 @@ $ forge soldeer push my-library~1.0.0
 |---------|---------------|---------|
 | Version pinning | Commit hash | Semantic versions |
 | Registry | GitHub | Soldeer registry + git |
-| Lock file | No | Yes (`soldeer.lock`) |
-| Transitive deps | Manual | Automatic |
+| Lock file | Yes (`foundry.lock`) | Yes (`soldeer.lock`) |
+| Transitive deps | Automatic (nested submodules) | Opt-in (`recursive_deps = true` or `--recursive-deps`) |
 | IDE support | Via remappings | Via remappings |
 
 Use git submodules when:
@@ -132,7 +138,6 @@ Use git submodules when:
 
 Use Soldeer when:
 - You want semantic versioning
-- You need reproducible builds (lock file)
 - You prefer npm-style dependency management
 
 ### Migrating from git submodules
@@ -147,7 +152,7 @@ $ forge remove openzeppelin-contracts
 $ forge soldeer install @openzeppelin-contracts~5.0.0
 ```
 
-Update your imports to use the new remapping prefix:
+Update your imports to use the new remapping and package layout:
 
 :::code-group
 
@@ -156,7 +161,7 @@ import {ERC20} from "openzeppelin-contracts/contracts/token/ERC20/ERC20.sol";
 ```
 
 ```solidity [After]
-import {ERC20} from "@openzeppelin-contracts/contracts/token/ERC20/ERC20.sol";
+import {ERC20} from "@openzeppelin-contracts-5.0.0/token/ERC20/ERC20.sol";
 ```
 
 :::
