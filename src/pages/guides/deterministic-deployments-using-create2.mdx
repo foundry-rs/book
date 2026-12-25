@@ -160,7 +160,9 @@ contract DeployCreate2 is Script {
         bytes memory initCode = type(Counter).creationCode;
         
         // Compute and verify expected address
-        address expected = CREATEX.computeCreate2Address(SALT, keccak256(initCode));
+        // CreateX hashes the salt before it deploys
+        bytes32 guardedSalt = keccak256(abi.encode(SALT));
+        address expected = CREATEX.computeCreate2Address(guardedSalt, keccak256(initCode));
         console.log("Expected address:", expected);
 
         vm.startBroadcast();
@@ -199,6 +201,7 @@ Change this when the expected deployer runtime bytecode is installed at another 
 Force deployments through the CREATE2 factory even in tests and non-broadcasting scripts:
 
 ```toml [foundry.toml]
+[profile.default]
 always_use_create_2_factory = true
 ```
 
@@ -209,6 +212,7 @@ This is useful when you want CREATE2 deployment addresses to match in tests.
 Salt for deterministic library deployment in scripts:
 
 ```toml [foundry.toml]
+[profile.default]
 create2_library_salt = "0x0000000000000000000000000000000000000000000000000000000000000001"
 ```
 
