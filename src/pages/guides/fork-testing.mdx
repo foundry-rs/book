@@ -53,8 +53,8 @@ Use `vm.prank(){:solidity}` to execute a single call as another address:
 
 ```solidity
 function test_ImpersonateWhale() public {
-    address whale = 0xF977814e90dA44bFA03b6295A0616a897441aceC; // Binance hot wallet
-    address dai = 0x6B175474E89094C44Da98b954EescdeCB5BE3830;
+    address whale = 0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168; // Uniswap V3 DAI/USDC pool
+    address dai = 0x6B175474E89094C44Da98b954EedeAC495271d0F;
 
     vm.prank(whale); // [!code hl]
     IERC20(dai).transfer(address(this), 1000 ether); // [!code hl]
@@ -67,7 +67,7 @@ Use `vm.startPrank(){:solidity}` for multiple calls:
 
 ```solidity
 function test_MultipleCallsAsWhale() public {
-    address whale = 0xF977814e90dA44bFA03b6295A0616a897441aceC;
+    address whale = 0x5777d92f208679DB4b9778590Fa3CAB3aC9e2168;
     
     vm.startPrank(whale);
     IERC20(dai).approve(address(vault), type(uint256).max);
@@ -320,9 +320,9 @@ $ forge test --fork-url http://localhost:4000/main/evm/1 --fork-block-number 180
 
 #### Stale cache
 
-If tests behave unexpectedly after protocol upgrades:
+If tests behave unexpectedly after protocol upgrades, clear the cache for the chain you fork:
 
 ```bash
-$ forge clean
+$ forge cache clean mainnet
 $ forge test --fork-url $RPC_URL
 ```
