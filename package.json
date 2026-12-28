@@ -24,16 +24,16 @@
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
     "vocs": "2.14.1",
-    "waku": "1.0.0-rc.5"
+    "waku": "1.0.0-rc.7"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
