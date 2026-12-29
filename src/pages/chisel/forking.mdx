@@ -20,7 +20,7 @@ Fork or switch chains during a session with `!fork`:
 
 ```solidity
 ➜ !fork https://ethereum.reth.rs/rpc
-Set fork URL to https://ethereum.reth.rs/rpc
+Set fork URL to https://ethereum.reth.rs/
 ```
 
 ### Interacting with contracts
@@ -31,16 +31,24 @@ Once forked, call any deployed contract:
 ➜ interface IERC20 {
     function balanceOf(address) external view returns (uint256);
     function symbol() external view returns (string memory);
+    function transfer(address, uint256) external returns (bool);
 }
 ➜ IERC20 dai = IERC20(0x6B175474E89094C44Da98b954EedeAC495271d0F);
 ➜ dai.symbol()
 Type: string
-└ "DAI"
+├ UTF-8: DAI
+├ Hex (Memory):
+├─ Length ([0x00:0x20]): 0x0000000000000000000000000000000000000000000000000000000000000003
+├─ Contents ([0x20:..]): 0x4441490000000000000000000000000000000000000000000000000000000000
+├ Hex (Tuple Encoded):
+├─ Pointer ([0x00:0x20]): 0x0000000000000000000000000000000000000000000000000000000000000020
+├─ Length ([0x20:0x40]): 0x0000000000000000000000000000000000000000000000000000000000000003
+└─ Contents ([0x40:..]): 0x4441490000000000000000000000000000000000000000000000000000000000
 ```
 
 ### Fetching interfaces
 
-Fetch a verified contract's interface from Etherscan:
+Fetch a verified contract's interface from Etherscan. This needs an Etherscan API key, for example in `ETHERSCAN_API_KEY`:
 
 ```solidity
 ➜ !fetch 0x6B175474E89094C44Da98b954EedeAC495271d0F DAI

@@ -11,11 +11,13 @@ Chisel caches sessions so you can save your work and resume later. Sessions stor
 Save your current session with `!save`:
 
 ```solidity
-➜ uint256 counter = 100
+➜ uint256 public counter = 100
 ➜ function increment() public { counter++; }
 ➜ !save my-session
 Saved session to cache with ID = my-session
 ```
+
+The `public` keyword makes `counter` a state variable. Without it, Chisel declares `counter` inside `run()`, where `increment()` cannot see it.
 
 Without an ID, Chisel generates one automatically.
 
@@ -25,7 +27,7 @@ Load a previously saved session with `!load`:
 
 ```solidity
 ➜ !load my-session
-Loaded session my-session
+Loaded Chisel session! (ID = my-session)
 ```
 
 :::warning
@@ -38,9 +40,9 @@ View all cached sessions:
 
 ```solidity
 ➜ !list
-chisel sessions:
-├ my-session
-└ debug-erc20
+⚒️ Chisel Sessions
+"2026-12-29 12:26:44" - chisel-debug-erc20.json
+"2026-12-29 12:27:29" - chisel-my-session.json
 ```
 
 Or from the command line:
@@ -59,11 +61,11 @@ $ chisel view my-session
 
 ### Exporting to a script
 
-Export your session as a Foundry script file:
+From the root of a Foundry project, export your session as a script file:
 
 ```solidity
 ➜ !export
-Exported session to script/REPL.s.sol
+Exported session source to script/REPL.s.sol!
 ```
 
 This creates a runnable script with all your definitions, useful for turning prototypes into deployable code.
