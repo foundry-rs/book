@@ -3,7 +3,7 @@
 ### Signature
 
 ```solidity
-function skip(uint256 time) public;
+function skip(uint256 time) internal;
 ```
 
 ### Description
@@ -13,7 +13,7 @@ Skips forward `block.timestamp` by the specified number of seconds.
 ### Examples
 
 ```solidity
-assertEq(block.timestamp, 0);
+assertEq(block.timestamp, 1);
 skip(3600);
-assertEq(block.timestamp, 3600);
+assertEq(block.timestamp, 3601);
 ```

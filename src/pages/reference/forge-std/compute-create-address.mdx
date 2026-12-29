@@ -10,16 +10,21 @@ function computeCreateAddress(address deployer, uint256 nonce) internal pure ret
 
 Compute the address a contract will be deployed at for a given deployer address and nonce. Useful to precalculate the address a contract **will** be deployed at.
 
+This function is deprecated in Forge Std. Use the [`vm.computeCreateAddress`](/reference/cheatcodes/compute-create-address) cheatcode instead, which takes the same arguments.
+
 ### Example
 
 ```solidity
-address governanceAddress = computeCreateAddress(0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266, 1);
+address deployer = 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266;
+address governanceAddress = computeCreateAddress(deployer, 1);
 
+vm.startPrank(deployer);
 // this contract requires a governance contract which hasn't been deployed yet
-Contract contract = new Contract(governanceAddress);
+Contract app = new Contract(governanceAddress);
 // now we deploy it
-Governance governance = new Governance(contract);
+Governance governance = new Governance(app);
+vm.stopPrank();
 
-// assuming `contract` has a `governance()` accessor
-assertEq(governanceAddress, address(governance)); // [PASS]
+// assuming `app` has a `governance()` accessor
+assertEq(app.governance(), address(governance)); // [PASS]
 ```
