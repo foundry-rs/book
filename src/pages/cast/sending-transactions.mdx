@@ -144,11 +144,11 @@ $ cast estimate $CONTRACT "transfer(address,uint256)" $TO $AMOUNT --from $SENDER
 Create an access list to reduce gas costs:
 
 ```bash [Generate access list]
-$ cast access-list $CONTRACT "transfer(address,uint256)" $TO $AMOUNT --from $SENDER
+$ ACCESS_LIST=$(cast access-list $CONTRACT "transfer(address,uint256)" $TO $AMOUNT --from $SENDER --json | jq -c .accessList)
 ```
 
 ```bash [Send with access list]
-$ cast send $CONTRACT "transfer(address,uint256)" $TO $AMOUNT --access-list $ACCESS_LIST --private-key $KEY
+$ cast send $CONTRACT "transfer(address,uint256)" $TO $AMOUNT --access-list "$ACCESS_LIST" --private-key $KEY
 ```
 
 ### Raw transactions
