@@ -1,10 +1,14 @@
 ---
-description: "Sign a message or typed data Examples: - cast wallet sign \"hello\" --account dev - cast wallet sign \"hello\" --private-key $PK - cast wallet sign --data --from-file typed_data.json --ledger - cast wallet sign --no-hash --p256 $DIGEST --private-key $P256_KEY - cast wallet sign \"hello\" --tempo.configurable-account $ADDRESS --account owner --rpc-url $RPC"
+description: "Sign a message or typed data Examples: - cast wallet sign \"hello\" --account dev - cast wallet sign \"hello\" --private-key $PK - cast wallet sign --data --from-file typed_data.json --ledger - cast wallet sign --no-hash --p256 $DIGEST --private-key $P256_KEY - cast wallet sign --no-hash --key-type ml-dsa-65 $DIGEST --private-key $ML_DSA_KEY - cast wallet sign \"hello\" --tempo.configurable-account $ADDRESS --account owner --rpc-url $RPC"
 ---
 
 _Generated from `cast wallet sign --help`; see [CLI reference versions](/reference/versions). Regenerate this page instead of editing it directly._
 
 ## cast wallet sign
+
+:::note[Nightly-only options]
+The [stable release used for comparison](/reference/versions) does not list `--azure`, `--key-type` for this command.
+:::
 
 Sign a message or typed data
 
@@ -13,6 +17,8 @@ Examples:
 - cast wallet sign "hello" --private-key $PK
 - cast wallet sign --data --from-file typed_data.json --ledger
 - cast wallet sign --no-hash --p256 $DIGEST --private-key $P256_KEY
+- cast wallet sign --no-hash --key-type ml-dsa-65 $DIGEST --private-key
+$ML_DSA_KEY
 - cast wallet sign "hello" --tempo.configurable-account $ADDRESS --account owner
 --rpc-url
   $RPC
@@ -61,12 +67,24 @@ Options:
           --raw-unsigned --tempo.digest` this way, for `cast wallet assemble`.
           Requires `--no-hash`
 
+      --key-type <TYPE>
+          Sign the hash with a post-quantum Tempo private key (T15) of this
+          type, from `--private-key` or `--interactive`, and print a Tempo
+          signature. A post-quantum owner of a configurable account approves a
+          digest this way, as with `--p256`. Requires `--no-hash`
+
+          Possible values:
+          - ml-dsa-65:    ML-DSA-65 (FIPS 204), whose private key is its 32-byte
+            key generation seed
+          - slh-dsa-128s: SLH-DSA-SHAKE-128s (FIPS 205), whose private key is
+            the 64 bytes `SK.seed || SK.prf || PK.seed || PK.root`
+
   -h, --help
           Print help (see a summary with '-h')
 
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 
@@ -158,6 +176,17 @@ Wallet options - remote:
           
           See: [https://docs.turnkey.com/getting-started/quickstart](https://docs.turnkey.com/getting-started/quickstart)
 
+      --azure
+          Use Azure Key Vault.
+          
+          Ensure the AZURE_KEY_VAULT_KEY_ID environment variable is set to the
+          key identifier, e.g.
+          `https://<vault>.vault.azure.net/keys/<name>/<version>`. Without a
+          version, the latest version is used, so the address changes when the
+          key is rotated.
+          
+          See: [https://learn.microsoft.com/azure/key-vault/keys/about-keys](https://learn.microsoft.com/azure/key-vault/keys/about-keys)
+
 Wallet options - Tempo:
       --tempo.access-key <PRIVATE_KEY>
           Tempo access key private key.
@@ -210,7 +239,10 @@ Tempo configurable account:
           Repeat for several owners. Takes the forms of
           `--tempo.sponsor-signer`: `env://VAR`, `keystore://PATH`,
           `account://NAME`, `ledger://`, `trezor://`, `aws://`, `gcp://`,
-          `turnkey://`, or `private-key://KEY`.
+          `turnkey://`, `azure://`, or `private-key://KEY`. Post-quantum owners
+          (T15) are `ml-dsa-65://KEY` or `slh-dsa-128s://KEY`, or
+          `ml-dsa-65+env://VAR` or `slh-dsa-128s+env://VAR` for a key in an
+          environment variable.
 
 Rpc options:
   -r, --rpc-url <URL>

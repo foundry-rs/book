@@ -6,6 +6,10 @@ _Generated from `cast wallet sign-auth --help`; see [CLI reference versions](/re
 
 ## cast wallet sign-auth
 
+:::note[Nightly-only options]
+The [stable release used for comparison](/reference/versions) does not list `--azure` for this command.
+:::
+
 EIP-7702 sign authorization
 
 :::terminal
@@ -26,8 +30,8 @@ Options:
           Print help (see a summary with '-h')
 
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 
@@ -211,6 +215,17 @@ Wallet options - remote:
           TURNKEY_API_PRIVATE_KEY, TURNKEY_ORGANIZATION_ID, TURNKEY_ADDRESS.
           
           See: [https://docs.turnkey.com/getting-started/quickstart](https://docs.turnkey.com/getting-started/quickstart)
+
+      --azure
+          Use Azure Key Vault.
+          
+          Ensure the AZURE_KEY_VAULT_KEY_ID environment variable is set to the
+          key identifier, e.g.
+          `https://<vault>.vault.azure.net/keys/<name>/<version>`. Without a
+          version, the latest version is used, so the address changes when the
+          key is rotated.
+          
+          See: [https://learn.microsoft.com/azure/key-vault/keys/about-keys](https://learn.microsoft.com/azure/key-vault/keys/about-keys)
 
 Wallet options - Tempo:
       --tempo.access-key <PRIVATE_KEY>

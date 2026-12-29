@@ -6,6 +6,10 @@ _Generated from `cast tempo zone withdraw --help`; see [CLI reference versions](
 
 ## cast tempo zone withdraw
 
+:::note[Nightly-only options]
+The [stable release used for comparison](/reference/versions) does not list `--azure`, `--reveal-org` for this command.
+:::
+
 Request a withdrawal using the authenticated zone RPC.
 
 --rpc-url selects the zone RPC. The receipt confirms the request, not L1
@@ -110,8 +114,8 @@ Options:
           Print help (see a summary with '-h')
 
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 
@@ -340,7 +344,10 @@ Configurable account (T14):
           Repeat for several owners. Takes the forms of
           `--tempo.sponsor-signer`: `env://VAR`, `keystore://PATH`,
           `account://NAME`, `ledger://`, `trezor://`, `aws://`, `gcp://`,
-          `turnkey://`, `azure://`, or `private-key://KEY`.
+          `turnkey://`, `azure://`, or `private-key://KEY`. Post-quantum owners
+          (T15) are `ml-dsa-65://KEY` or `slh-dsa-128s://KEY`, or
+          `ml-dsa-65+env://VAR` or `slh-dsa-128s+env://VAR` for a key in an
+          environment variable.
 
       --tempo.eoa
           Sign with the key itself instead of the Tempo configurable account

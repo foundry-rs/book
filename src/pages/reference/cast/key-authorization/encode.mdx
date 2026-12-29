@@ -26,9 +26,10 @@ Options:
           Chain ID for replay protection
 
       --key-type <KEY_TYPE>
-          Type of access key being authorized: secp256k1, p256, webauthn, or
-          configurable (a configurable account as the access key, T14). The root
-          signature type is determined by the configured signer
+          Type of access key being authorized: secp256k1, p256, webauthn,
+          configurable (a configurable account as the access key, T14), or a
+          post-quantum ml-dsa-65 or slh-dsa-128s key (T15). The root signature
+          type is determined by the configured signer
           
           [default: secp256k1]
 
@@ -77,8 +78,8 @@ Options:
           Print help (see a summary with '-h')
 
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 

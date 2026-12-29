@@ -6,6 +6,10 @@ _Generated from `cast tempo zone deposit --help`; see [CLI reference versions](/
 
 ## cast tempo zone deposit
 
+:::note[Nightly-only options]
+The [stable release used for comparison](/reference/versions) does not list `--azure`, `--symmetric` for this command.
+:::
+
 Encrypt a deposit and submit it to a portal on Tempo L1.
 
 --rpc-url selects the L1 RPC. The receipt confirms L1 submission, not zone
@@ -28,6 +32,14 @@ Options:
 
       --refund-recipient <REFUND_RECIPIENT>
           Tempo L1 refund recipient if the deposit fails. Defaults to the sender
+
+      --symmetric
+          Hide the recipient and memo with a TIP-1196 symmetric deposit code
+          (T15).
+          
+          Requests the code from the zone RPC the portal publishes and checks
+          that it commits to the recipient and memo before depositing. If the
+          sequencer does not open the deposit, it refunds to --refund-recipient.
 
       --token <TOKEN>
           TIP-20 token address on the source chain
@@ -54,8 +66,8 @@ Options:
           Print help (see a summary with '-h')
 
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 
@@ -225,6 +237,17 @@ Wallet options - remote:
           
           See: [https://docs.turnkey.com/getting-started/quickstart](https://docs.turnkey.com/getting-started/quickstart)
 
+      --azure
+          Use Azure Key Vault.
+          
+          Ensure the AZURE_KEY_VAULT_KEY_ID environment variable is set to the
+          key identifier, e.g.
+          `https://<vault>.vault.azure.net/keys/<name>/<version>`. Without a
+          version, the latest version is used, so the address changes when the
+          key is rotated.
+          
+          See: [https://learn.microsoft.com/azure/key-vault/keys/about-keys](https://learn.microsoft.com/azure/key-vault/keys/about-keys)
+
 Wallet options - Tempo:
       --tempo.access-key <PRIVATE_KEY>
           Tempo access key private key.
@@ -273,7 +296,10 @@ Configurable account (T14):
           Repeat for several owners. Takes the forms of
           `--tempo.sponsor-signer`: `env://VAR`, `keystore://PATH`,
           `account://NAME`, `ledger://`, `trezor://`, `aws://`, `gcp://`,
-          `turnkey://`, or `private-key://KEY`.
+          `turnkey://`, `azure://`, or `private-key://KEY`. Post-quantum owners
+          (T15) are `ml-dsa-65://KEY` or `slh-dsa-128s://KEY`, or
+          `ml-dsa-65+env://VAR` or `slh-dsa-128s+env://VAR` for a key in an
+          environment variable.
 
       --tempo.eoa
           Sign with the key itself instead of the Tempo configurable account

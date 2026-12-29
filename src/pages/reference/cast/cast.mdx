@@ -91,6 +91,7 @@ Commands:
                          [aliases: dt, decode-tx]
   disassemble            Disassembles a hex-encoded bytecode into a
                          human-readable representation [alias: da]
+  erc1155                ERC-1155 multi-token operations
   erc20-token            ERC20 token operations [alias: erc20]
   erc4626                ERC-4626 tokenized vault operations [alias: vault]
   erc721                 ERC-721 non-fungible token operations
@@ -140,6 +141,8 @@ Commands:
   min-int                Prints the minimum value of the given integer type
                          [aliases: --min-int, mini]
   mktx                   Build and sign a transaction [alias: m]
+  multicall              Perform many calls in one request through Multicall3,
+                         all at the same block
   namehash               Calculate the ENS namehash of a name [aliases: na, nh]
   nonce                  Get the nonce for an account [alias: n]
   pad                    Pads hex data to a specified length [alias: pd]
@@ -149,7 +152,9 @@ Commands:
                          --parse-bytes32-string]
   parse-units            Convert a number from decimal to smallest unit with
                          arbitrary decimals [aliases: --parse-units, pun]
+  permit2                Permit2 allowance operations
   pretty-calldata        Pretty print calldata [alias: pc]
+  price-feed             Read a Chainlink AggregatorV3 price feed.
   proof                  Generate a storage proof for a given storage slot
                          [alias: pr]
   publish                Publish a raw transaction to the network [alias: p]
@@ -224,8 +229,8 @@ Options:
           Print help (see a summary with '-h')
 
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 

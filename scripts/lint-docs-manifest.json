@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "repository": "foundry-rs/foundry",
-    "commit": "6435f852be773b72d8b1b9141c25e071eb9edaff",
+    "commit": "a12ab47d6f0d7bf8383d11b19ac2d4edabd4982d",
     "path": "crates/lint/docs"
   },
   "pages": {
@@ -31,7 +31,7 @@
     "empty-block": "f1d0ea1705e23329015d5672446afe8ce519ee307fd1033339aee6445728737f",
     "encode-packed-collision": "29234d48bac3d80378b3474bdacaa48bd3758c748e41883b75ab65dd13b056c2",
     "enumerable-loop-removal": "dd9b6459b4c2e88dfdbcaffb3ed209c8fa92b9d6321d09a430f123ae0072a860",
-    "environment-read-across-mutation": "137c11d1d884d7029f0c194f6c4a0be85acd259c72fbd9ecaca5aabddb88ddc5",
+    "environment-read-across-mutation": "a4a2f36b393aa0cc37074a3b87c2ed90c761d812fde015b361623de73a02616c",
     "erc20-unchecked-transfer": "243bec849506611671ad5f14525b5dd034cdd619cb937c3f58a0aaf6f61d2b0d",
     "event-fields": "cb6d3f801a9e2945d8a532c290f1408e72db13224f443b680e9bad530eea4dec",
     "external-function": "633859ba555bde701538302a163d53862a674242ec9bea759d7811a4c009f01e",
@@ -42,7 +42,7 @@
     "incorrect-erc721-interface": "1eeba414423ef01a74b7e4be4d0c96b0339aec7cb940ade5431e49d414ed3b66",
     "incorrect-exp": "09fb57712b8aa1809b2f00d091a3ce0f7ff66fa1e4cc62e879b9ab1c6bc6c94c",
     "incorrect-modifier": "5a2e1acb1f59b8e7921de837736c41567d72cceeaa7def930049038cfc082aff",
-    "incorrect-shift": "da23bf5a27a4d7f5c3e66a28242b5f5cf6e73a737cf9c00309ac4ee911f50f81",
+    "incorrect-shift": "61174a4eb71a5a13c0f6e63aa0106f9e099f08022cf8723b6fdb30d34d68211b",
     "incorrect-storage-namespace-slot": "11b67b8a808fc9454a78880f6ee622392cb12dbfd4a4a84fd951ced31846f046",
     "incorrect-strict-equality": "45ad3153d6eeddedf943763edd6b67565d757a1957425cec9ff9dc704728f2a4",
     "incorrect-using-for": "d9669e972d7fc69bd6bc7fd48b1346c449e39d862269280c247a6ee38fcec496",
@@ -97,13 +97,13 @@
     "unused-import": "78f9a053ebd03a51cb4b9daf0b3a581992e1413ccf2c086d1d34353258ff6e73",
     "unused-return": "a0f96623700cf1c7191967edb514d32df297b492e2a6fb7203c037447c272dbb",
     "unused-state-variables": "798fe8bc47e5e79ab9c3bd1eca979862dd9093eecd706c4268db5ec801c7b89c",
-    "unwrapped-modifier-logic": "60646b98343b827ab997b3c824720fcd2e1c487f68fbfeba3c5cd930c229f3b2",
+    "unwrapped-modifier-logic": "9779a5bbcbde0da901b023d392a812270e5ab6211cf23b54025d3a1c3b2a059c",
     "var-read-using-this": "3eea3d416e9cdfd99e3f5899f055b43688c70ffe8c98d2aee558112419029d95",
     "weak-prng": "e337257e3eb3ba735a86b1b6d23acba363e36aadd74598ff9e3e2d4f1c09ae02",
     "write-after-write": "b890963ed36fda43b3e1ff223cc37733f095be5977a5294cf795d7123342c728"
   },
   "navigation": {
     "sidebar/forge.ts": "b09c00277d2686f319afb5c77e426e827077ca6fee77559cd564792a3de531a1",
-    "src/pages/forge/linting.mdx": "0c80ec2da712d6d14d0c4994bb6d9632d9c024dd2115f1034034734ec19cb400"
+    "src/pages/forge/linting.mdx": "6b3ea80e1dcaba3d3ffb712bcd985032adc6ef63ce2d065d11775378038f9e1c"
   }
 }

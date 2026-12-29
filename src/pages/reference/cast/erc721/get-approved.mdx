@@ -6,6 +6,10 @@ _Generated from `cast erc721 get-approved --help`; see [CLI reference versions](
 
 ## cast erc721 get-approved
 
+:::note[Nightly only]
+This command is available in the nightly build. The [stable release used for comparison](/reference/versions) does not include it.
+:::
+
 Query the address approved for a token
 
 :::terminal
@@ -32,8 +36,8 @@ Options:
           Print help (see a summary with '-h')
 
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 

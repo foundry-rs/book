@@ -3,11 +3,11 @@
 $ forge test --allow-failure
 // [!endregion command]
 // [!region output]
-Solc 0.8.10 finished in 631.78ms
+Solc 0.8.10 finished in 363.77ms
 Compiler run [32msuccessful[0m!
 Ran 1 test for test/Safe.t.sol:SafeTest
-[31m[FAIL: EvmError: Revert; counterexample: calldata=0x29facca70000000000000000000000000000000000007e1a74a092f623649a1aa9638490 args=[2557679636668757716437254883476624 [2m[2.557e33][0m[31m]][0m testFuzz_Withdraw(uint256) (runs: 2, μ: 43193, ~: 43193)
-Suite result: [31mFAILED[0m. [32m0[0m passed; [31m1[0m failed; [33m0[0m skipped; finished in 1.22ms (961.53µs CPU time)
-Ran 1 test suite in 6.99ms (1.22ms CPU time): [32m0[0m tests passed, [31m1[0m failed, [33m0[0m skipped (1 total tests)
+[31m[FAIL: EvmError: Revert (earlier operation with native value failed: insufficient funds); counterexample: calldata=0x29facca70000000a2c6962f59c7092db03a8968f2722b12f91406b73fb22f3daa0324486 args=[274276561021206749654731164162200659726136107509689706200566408037510 [2m[2.742e68][0m[31m]][0m testFuzz_Withdraw(uint256) (runs: 0, μ: 0, ~: 0)
+Suite result: [31mFAILED[0m. [32m0[0m passed; [31m1[0m failed; [33m0[0m skipped; finished in 1.22ms (927.28µs CPU time)
+Ran 1 test suite in 6.11ms (1.22ms CPU time): [32m0[0m tests passed, [31m1[0m failed, [33m0[0m skipped (1 total tests)
 // [!endregion output]
 // [!endregion all]

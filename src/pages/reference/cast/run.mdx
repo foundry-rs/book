@@ -6,6 +6,10 @@ _Generated from `cast run --help`; see [CLI reference versions](/reference/versi
 
 ## cast run
 
+:::note[Nightly-only options]
+The [stable release used for comparison](/reference/versions) does not list `--hardfork` for this command.
+:::
+
 Runs a published transaction in a local environment and prints the trace
 
 If the node serves an EIP-7928 block access list (BAL) for the transaction's
@@ -83,7 +87,8 @@ Options:
           value, gas, emitted logs and revert data. It does not provide the
           opcode-level detail of a local run, so the local-execution-only flags
           (`--debug`, `--decode-internal`, `--trace-printer`, `--quick`,
-          `--no-bal`, `--prestate-tracer`, `--evm-version`) do not apply.
+          `--no-bal`, `--prestate-tracer`, `--evm-version`, `--hardfork`) do not
+          apply.
 
   -e, --etherscan-api-key <KEY>
           The Etherscan (or equivalent) API key
@@ -99,8 +104,8 @@ Options:
           Print help (see a summary with '-h')
 
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 
@@ -218,6 +223,12 @@ Rpc options:
           The EVM version to use.
           
           Overrides the version specified in the config.
+
+      --hardfork <HARDFORK>
+          The hardfork to replay the block with, instead of the one active at
+          the block.
+          
+          Network-specific hardforks must be namespaced, for example `tempo:T5`.
 
       --with-local-artifacts
           Use current project artifacts for trace decoding

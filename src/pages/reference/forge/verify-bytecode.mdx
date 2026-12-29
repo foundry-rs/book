@@ -6,6 +6,10 @@ _Generated from `forge verify-bytecode --help`; see [CLI reference versions](/re
 
 ## forge verify-bytecode
 
+:::note[Nightly-only options]
+The [stable release used for comparison](/reference/versions) does not list `--no-dynamic-test-linking` for this command.
+:::
+
 Verify the deployed bytecode against its source on Etherscan
 
 :::terminal
@@ -68,12 +72,18 @@ Options:
           
           [possible values: creation, runtime]
 
+      --no-dynamic-test-linking
+          Disable dynamic test linking.
+          
+          Use this when the project is built with `--no-dynamic-test-linking`,
+          so verification reuses that build cache.
+
   -h, --help
           Print help (see a summary with '-h')
 
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 

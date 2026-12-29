@@ -3,7 +3,7 @@
 $ forge build
 // [!endregion command]
 // [!region output]
-Solc 0.8.39 finished in 979.12ms
+Solc 0.8.39 finished in 618.23ms
 Compiler run [32msuccessful[0m!
 // [!endregion output]
 // [!endregion all]
