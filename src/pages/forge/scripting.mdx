@@ -156,7 +156,12 @@ $ forge script script/Deploy.s.sol --broadcast --rpc-url $OPTIMISM_RPC
 
 ### Reading deployment artifacts
 
-Scripts write transaction receipts to `broadcast/`. Access deployed addresses in subsequent scripts:
+Scripts write transaction receipts to `broadcast/`. To access deployed addresses in subsequent scripts, first allow scripts to read that directory:
+
+```toml [foundry.toml]
+[profile.default]
+fs_permissions = [{ access = "read", path = "./broadcast" }]
+```
 
 ```solidity
 function run() public {
@@ -185,6 +190,16 @@ address addr = vm.parseJsonAddress(json, ".address");
 
 // Console logging
 console.log("Deploying to:", block.chainid);
+```
+
+File cheatcodes can only access paths listed in [`fs_permissions`](/config/reference/build-and-runtime#fs_permissions). The example above needs:
+
+```toml [foundry.toml]
+[profile.default]
+fs_permissions = [
+    { access = "read", path = "./config.json" },
+    { access = "write", path = "./output.txt" },
+]
 ```
 
 ### Dry run

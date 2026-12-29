@@ -48,7 +48,7 @@ libs = ["lib", "node_modules"]
 | `broadcast/` | Transaction logs from script broadcasts | `broadcast` |
 
 :::tip
-Add `out/`, `cache/`, and `broadcast/` to `.gitignore`. The default template does this automatically.
+Add `out/` and `cache/` to `.gitignore`. The default template does this automatically. Under `broadcast/`, it ignores only dry runs and broadcasts to a local chain with ID 31337, so logs of other deployments can be committed.
 :::
 
 ### File naming conventions

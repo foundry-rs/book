@@ -274,8 +274,8 @@ Configure rules in `foundry.toml`:
 
 ```toml [foundry.toml]
 [lint]
-severity = "warning"
-exclude = ["script/**"]
+severity = ["high", "med"]
+ignore = ["script/**"]
 ```
 
 #### Test access control
@@ -285,7 +285,9 @@ Verify that protected functions reject unauthorized callers:
 ```solidity
 function test_RevertWhen_CallerNotOwner() public {
     vm.prank(attacker);
-    vm.expectRevert(Ownable.OwnableUnauthorizedAccount.selector);
+    vm.expectRevert(
+        abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, attacker)
+    );
     vault.withdrawAll();
 }
 ```
