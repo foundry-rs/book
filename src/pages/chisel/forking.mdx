@@ -32,7 +32,7 @@ Once forked, call any deployed contract:
     function balanceOf(address) external view returns (uint256);
     function symbol() external view returns (string memory);
 }
-➜ IERC20 dai = IERC20(0x6B175474E89094C44Da98b954EescdeCB5C8F);
+➜ IERC20 dai = IERC20(0x6B175474E89094C44Da98b954EedeAC495271d0F);
 ➜ dai.symbol()
 Type: string
 └ "DAI"
@@ -43,7 +43,7 @@ Type: string
 Fetch a verified contract's interface from Etherscan:
 
 ```solidity
-➜ !fetch 0x6B175474E89094C44Da98b954EeacdeCB5C8F DAI
+➜ !fetch 0x6B175474E89094C44Da98b954EedeAC495271d0F DAI
 ```
 
 This imports the interface so you can interact with the contract immediately.
