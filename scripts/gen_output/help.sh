@@ -37,6 +37,11 @@ gen_help() {
     "${cmd[@]}"
   done
 
+  # CI checks the sidebar formatting. Local builds can run without Vite+.
+  if command -v vp >/dev/null; then
+    (cd "$ROOT" && vp fmt sidebar/*-cli-reference.ts)
+  fi
+
   versions_file="$ROOT/src/pages/reference/versions.mdx"
   {
     cat <<'EOF'

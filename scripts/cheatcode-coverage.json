@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "repository": "foundry-rs/foundry",
-    "commit": "3ad05318a3349eb73733a05115c2397489285591",
+    "commit": "a12ab47d6f0d7bf8383d11b19ac2d4edabd4982d",
     "path": "crates/cheatcodes/assets/cheatcodes.json"
   },
   "functions": [

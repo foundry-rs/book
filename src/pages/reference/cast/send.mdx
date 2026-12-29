@@ -6,6 +6,10 @@ _Generated from `cast send --help`; see [CLI reference versions](/reference/vers
 
 ## cast send
 
+:::note[Nightly-only options]
+The [stable release used for comparison](/reference/versions) does not list `--azure`, `--tempo.pq-key` for this command.
+:::
+
 Sign and publish a transaction
 
 Examples:
@@ -72,8 +76,8 @@ Options:
           Print help (see a summary with '-h')
 
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 

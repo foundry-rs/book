@@ -6,6 +6,10 @@ _Generated from `forge verify-contract --help`; see [CLI reference versions](/re
 
 ## forge verify-contract
 
+:::note[Nightly-only options]
+The [stable release used for comparison](/reference/versions) does not list `--no-dynamic-test-linking` for this command.
+:::
+
 Verify smart contracts on Etherscan and Sourcify
 
 Examples:
@@ -102,8 +106,8 @@ Options:
           Print help (see a summary with '-h')
 
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 
@@ -150,6 +154,13 @@ Verifier options:
 Compiler options:
       --no-auto-detect
           Do not auto-detect the `solc` version
+
+      --no-dynamic-test-linking
+          Disable dynamic test linking when finding the contract by its deployed
+          code.
+          
+          Use this when the project is built with `--no-dynamic-test-linking`,
+          so the lookup reuses that build cache.
 
       --use <SOLC_VERSION>
           Specify the solc version, path, or executable name on `PATH` to build

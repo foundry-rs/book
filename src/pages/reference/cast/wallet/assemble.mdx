@@ -40,12 +40,13 @@ Arguments:
           Owner approvals of the digest that `cast mktx --tempo.digest` prints.
           
           Each one is a hex signature from `cast wallet sign --no-hash`
-          (`--p256` for a raw P-256 owner), a hex Tempo P-256 or WebAuthn
-          signature, a JSON signature, or a WebAuthn assertion made with a
-          passkey in a browser: a JSON object with `authenticatorData`,
-          `clientDataJSON` and `signature` (top-level or under `response`) and
-          the credential's `publicKey`, as base64url or hex. The assertion's
-          challenge is the digest. A value naming a file is read from it.
+          (`--p256` for a raw P-256 owner, `--key-type` for a post-quantum
+          owner), a hex Tempo P-256 or WebAuthn signature, a JSON signature, or
+          a WebAuthn assertion made with a passkey in a browser: a JSON object
+          with `authenticatorData`, `clientDataJSON` and `signature` (top-level
+          or under `response`) and the credential's `publicKey`, as base64url or
+          hex. The assertion's challenge is the digest. A value naming a file is
+          read from it.
 
 Options:
       --from <ACCOUNT>
@@ -59,8 +60,8 @@ Options:
           Print help (see a summary with '-h')
 
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 

@@ -6,6 +6,10 @@ _Generated from `forge fuzz run --help`; see [CLI reference versions](/reference
 
 ## forge fuzz run
 
+:::note[Nightly-only options]
+The [stable release used for comparison](/reference/versions) does not list `--tempo.deny-native-value` for this command.
+:::
+
 Run only fuzz and invariant tests
 
 :::terminal
@@ -23,8 +27,8 @@ Arguments:
 
 Options:
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 
@@ -187,6 +191,13 @@ Campaign options:
 
       --frontier-limit <COUNT>
           Maximum number of fuzz branch frontier records to write per test
+
+      --tempo.deny-native-value[=<DENY_NATIVE_VALUE>]
+          Fail Tempo tests when a CALL, CALLCODE, CREATE, CREATE2 or
+          SELFDESTRUCT with nonzero native value succeeds and is not rolled
+          back. Tests on other networks ignore it
+          
+          [possible values: true, false]
 
 EVM options:
   -r, --rpc-url <URL>

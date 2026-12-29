@@ -6,6 +6,10 @@ _Generated from `cast wallet new --help`; see [CLI reference versions](/referenc
 
 ## cast wallet new
 
+:::note[Nightly-only options]
+The [stable release used for comparison](/reference/versions) does not list `--key-type` for this command.
+:::
+
 Create a new random keypair, or a Tempo configurable account on Tempo
 
 With a Tempo signal, the new key becomes the only owner of a Tempo configurable
@@ -115,8 +119,8 @@ Options:
           Print help (see a summary with '-h')
 
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 

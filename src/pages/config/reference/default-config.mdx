@@ -647,6 +647,9 @@ two workers uses a weight of 50. Keys of a section, such as `[fuzz]`, can also b
 # Solver names or commands to race in parallel.
 # solver_portfolio = []
 
+# Whether a configured `solver_portfolio` accepts the first `unsat` result immediately.
+# solver_portfolio_first_unsat = false
+
 # Whether to race an integer encoding of queries against the configured solver.
 # integer_encoding = "auto"
 
@@ -654,7 +657,7 @@ two workers uses a weight of 50. Keys of a section, such as `[fuzz]`, can also b
 # timeout = 30
 
 # Maximum number of opcodes to execute along one symbolic path.
-# max_depth = 10000
+# max_depth = 100000
 
 # Maximum number of symbolic paths to explore per test.
 # max_paths = 1024
@@ -689,7 +692,7 @@ two workers uses a weight of 50. Keys of a section, such as `[fuzz]`, can also b
 # Maximum size of symbolic calldata, in bytes.
 # max_calldata_bytes = 4096
 
-# Whether a symbolic call target may be an address other than a known contract.
+# Whether a symbolic call target may always be an address other than a known contract.
 # symbolic_call_targets = false
 
 # Whether to print each SMT-LIB query to standard error before invoking the solver.

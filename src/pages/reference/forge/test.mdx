@@ -6,6 +6,10 @@ _Generated from `forge test --help`; see [CLI reference versions](/reference/ver
 
 ## forge test
 
+:::note[Nightly-only options]
+The [stable release used for comparison](/reference/versions) does not list `--tempo.deny-native-value` for this command.
+:::
+
 Run the project's tests
 
 Examples:
@@ -81,8 +85,8 @@ Display options:
 
 Test options:
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 
@@ -149,6 +153,13 @@ Test options:
           Enable/disable recording of gas snapshot results
           
           [env: FORGE_SNAPSHOT_EMIT=]
+          [possible values: true, false]
+
+      --tempo.deny-native-value[=<DENY_NATIVE_VALUE>]
+          Fail Tempo tests when a CALL, CALLCODE, CREATE, CREATE2 or
+          SELFDESTRUCT with nonzero native value succeeds and is not rolled
+          back. Tests on other networks ignore it
+          
           [possible values: true, false]
 
       --allow-failure
@@ -399,7 +410,7 @@ Test options:
           [env: FOUNDRY_SYMBOLIC_REGRESSION_OVERWRITE=]
 
       --symbolic-seed-corpus
-          Run fuzz tests symbolically and persist non-failing concrete inputs to
+          Run fuzz tests symbolically and persist the concrete inputs found to
           the fuzz corpus
           
           [env: FOUNDRY_SYMBOLIC_SEED_CORPUS=]
@@ -530,7 +541,8 @@ Test options:
           [env: FOUNDRY_SYMBOLIC_MAX_CALLDATA_BYTES=]
 
       --symbolic-call-targets
-          Expand symbolic external call targets over known deployed contracts
+          Always model a symbolic call to an unknown account as a call to an
+          empty account
           
           [env: FOUNDRY_SYMBOLIC_CALL_TARGETS=]
 

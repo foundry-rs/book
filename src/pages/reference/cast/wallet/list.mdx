@@ -6,6 +6,10 @@ _Generated from `cast wallet list --help`; see [CLI reference versions](/referen
 
 ## cast wallet list
 
+:::note[Nightly-only options]
+The [stable release used for comparison](/reference/versions) does not list `--azure` for this command.
+:::
+
 List all the accounts in the keystore default directory
 
 :::terminal
@@ -45,6 +49,12 @@ Options:
       --turnkey
           List accounts from Turnkey
 
+      --azure
+          List accounts from Azure Key Vault.
+          
+          Ensure either one of AZURE_KEY_VAULT_KEY_IDS (comma-separated) or
+          AZURE_KEY_VAULT_KEY_ID environment variables are set.
+
       --all
           List all configured accounts
 
@@ -57,8 +67,8 @@ Options:
           Print help (see a summary with '-h')
 
   -j, --threads <THREADS>
-          Number of threads to use. Specifying 0 defaults to the number of
-          logical cores
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
           
           [alias: --jobs]
 
