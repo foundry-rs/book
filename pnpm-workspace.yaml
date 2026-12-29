@@ -1,5 +1,5 @@
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
   vite-plus: 1.11.1
   vitest: 5.1.2
 packages:
