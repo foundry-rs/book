@@ -1,5 +1,5 @@
 ---
-description: Complete reference for Anvil's custom anvil_*, evm_*, tempo_*, and consensus_* RPC methods and nonstandard eth_ extensions.
+description: Complete reference for Anvil's custom anvil_*, evm_*, tempo_*, and consensus_* RPC methods, nonstandard eth_ extensions, and the debug_*, trace_*, and ots_* namespaces.
 ---
 
 ## RPC method reference
@@ -775,4 +775,119 @@ Anvil additionally serves these nonstandard `eth_` extensions, largely mirroring
 | `eth_sendTransactionSync`, `eth_sendRawTransactionSync` | Send a transaction and wait for its receipt in a single call; the raw variant accepts an optional timeout in milliseconds. |
 | `eth_sendRawTransactionConditional` | Accepts a raw transaction with conditional-inclusion options; Anvil accepts the options but does not enforce the conditions. |
 
-Anvil also implements the `txpool_*`, `debug_*`, `trace_*`, and `ots_*` (Otterscan) namespaces, plus `erigon_getHeaderByNumber` for Otterscan compatibility. See [Mining and transaction pool](/anvil/mining) for the `txpool_*` methods.
+Anvil additionally implements `erigon_getHeaderByNumber` for Otterscan compatibility and the `txpool_*` namespace. See [Mining and transaction pool](/anvil/mining) for the `txpool_*` methods.
+
+### Debug methods
+
+Anvil serves these geth- and reth-style `debug_*` methods. When forking, methods that read historical blocks or transactions forward requests for pre-fork data to the upstream node, which must support the same method.
+
+#### Tracing
+
+The tracing methods take geth's tracing options as an optional last parameter, for example `{"tracer": "callTracer"}`. Without a tracer they return opcode-level struct logs.
+
+| Method | Parameters | Description |
+| --- | --- | --- |
+| `debug_traceTransaction` | `hash`, `options` | Traces a mined transaction. |
+| `debug_traceCall` | `transaction`, `block`, `options` | Traces a call without creating a transaction. `block` defaults to `latest`. |
+| `debug_traceCallMany` | `bundles`, `stateContext`, `options` | Traces bundles of calls, each on top of the state left by the previous one, without creating transactions. `bundles` has the same format as for [`eth_callMany`](#eth_callmany). `stateContext` is an optional object with `blockNumber`, which defaults to `latest`, and `transactionIndex`, to run the calls before that transaction of the block. |
+| `debug_traceBlockByNumber` | `block`, `options` | Traces every transaction in a block, selected by number or tag. |
+| `debug_traceBlockByHash` | `hash`, `options` | Traces every transaction in a block, selected by hash. |
+| `debug_traceBlock` | `rlpBlock`, `options` | Traces every transaction in an RLP-encoded block. Anvil looks the block up by the hash of its header, so the block must already be part of the chain. |
+
+The genesis block has no parent state to replay from, so tracing it returns an error.
+
+:::note[Nightly only]
+`debug_traceCallMany` is not in a stable Foundry release yet. It needs a [nightly build](/introduction/installation) newer than December 29, 2026.
+:::
+
+```bash [Trace the calls of a transaction]
+$ cast rpc debug_traceTransaction $TX_HASH '{"tracer": "callTracer"}'
+```
+
+#### Raw data
+
+| Method | Parameters | Description |
+| --- | --- | --- |
+| `debug_getRawHeader` | `block` | Returns the RLP-encoded block header. |
+| `debug_getRawBlock` | `block` | Returns the RLP-encoded block. |
+| `debug_getRawTransaction` | `hash` | Returns the EIP-2718 encoded transaction, or `null` if it is unknown. |
+| `debug_getRawTransactions` | `block` | Returns the EIP-2718 encoded transactions of a block, or an empty array if the block is unknown. |
+| `debug_getRawReceipts` | `block` | Returns the EIP-2718 encoded receipts of a block. |
+
+```bash [Get a raw block and trace it]
+$ cast rpc debug_traceBlock $(cast rpc debug_getRawBlock latest | jq -r) '{"tracer": "callTracer"}'
+```
+
+#### State and node
+
+| Method | Parameters | Description |
+| --- | --- | --- |
+| `debug_accountInfoAt` | `block`, `txIndex`, `address` | Returns an account's balance, nonce, and code after replaying the block up to and including the transaction at `txIndex`. |
+| `debug_codeByHash` | `codeHash`, `block` | Returns the bytecode for a code hash, or `null` if it is unknown. `block` is optional and only used for requests forwarded to the upstream node. |
+| `debug_executionWitness` | `block` | Returns an execution witness for a block. It covers the entire parent state instead of only the state the block accessed, so its size grows with the total state. Not supported when forking or for the genesis block. |
+| `debug_clearTxpool` | none | Removes all transactions from the pool, like `anvil_dropAllTransactions`. |
+| `debug_getModifiedAccountsByNumber` | `startBlock`, `endBlock` | Accepted for reth compatibility. Does nothing and returns `null`. |
+| `debug_freeOSMemory` | none | Accepted for reth compatibility. Does nothing and returns `null`. |
+
+```bash [Read an account after the first transaction of a block]
+$ cast rpc debug_accountInfoAt latest 0x0 $ADDRESS
+```
+
+### Trace methods
+
+Anvil serves these Parity-style `trace_*` methods. As with the `debug_*` methods, requests for pre-fork data are forwarded to the upstream node when forking.
+
+Methods with a `traceTypes` parameter take an array that selects the results to return: `trace` for the call trace, `vmTrace` for the opcode-level trace, and `stateDiff` for the state changes. The optional `block` of the call methods defaults to `latest`.
+
+| Method | Parameters | Description |
+| --- | --- | --- |
+| `trace_transaction` | `hash` | Returns the traces of a mined transaction, or `null` if it is unknown. |
+| `trace_get` | `hash`, `traceAddress` | Returns the trace at one position of a transaction's call tree. `traceAddress` is an array of hex quantities, and `[]` selects the root call. |
+| `trace_block` | `block` | Returns the traces of every transaction in a block. |
+| `trace_filter` | `filter` | Returns the traces that match a filter object. |
+| `trace_call` | `transaction`, `traceTypes`, `block` | Traces a call without creating a transaction. |
+| `trace_callMany` | `calls`, `block` | Traces a sequence of calls, each on top of the state left by the previous one. `calls` is an array of `[transaction, traceTypes]` pairs. |
+| `trace_rawTransaction` | `rawTransaction`, `traceTypes`, `block` | Traces a raw signed transaction without adding it to the pool. |
+| `trace_replayTransaction` | `hash`, `traceTypes` | Replays a mined transaction, or returns `null` if it is unknown. |
+| `trace_replayBlockTransactions` | `block`, `traceTypes` | Replays every transaction in a block. |
+| `trace_transactionOpcodeGas` | `hash` | Returns how often a transaction executed each opcode and the gas each opcode used, or `null` if the transaction is unknown. |
+| `trace_blockOpcodeGas` | `block` | Returns the same opcode statistics for every transaction in a block. |
+
+`trace_filter` accepts `fromBlock`, `toBlock`, `fromAddress`, `toAddress`, `after` (the number of matches to skip), and `count` (the maximum number of matches to return). Both block bounds are block numbers, not tags such as `latest`. They default to the latest block, and `toBlock` can be at most 300 blocks after `fromBlock`.
+
+```bash [Trace a call with its state changes]
+$ cast rpc trace_call "{\"from\": \"$FROM\", \"to\": \"$TO\", \"value\": \"0x1\"}" '["trace", "stateDiff"]' latest
+```
+
+```bash [Find the traces sent to an address]
+$ cast rpc trace_filter "{\"fromBlock\": \"0x1\", \"toAddress\": [\"$ADDRESS\"]}"
+```
+
+### Otterscan methods
+
+Anvil serves the `ots_*` methods that the [Otterscan](https://docs.otterscan.io/api-docs/ots-api) block explorer needs, so you can point an Otterscan instance at a local node.
+
+| Method | Parameters | Description |
+| --- | --- | --- |
+| `ots_getApiLevel` | none | Returns the supported Otterscan API level. |
+| `ots_hasCode` | `address`, `block` | Returns whether an address has code at a block. `block` defaults to `latest`. |
+| `ots_getBlockDetails` | `block` | Returns a block with its transaction count and total fees, without the transactions. `issuance` is always zero. |
+| `ots_getBlockDetailsByHash` | `hash` | Same as `ots_getBlockDetails`, selected by block hash. |
+| `ots_getBlockTransactions` | `block`, `page`, `pageSize` | Returns one page of a block's transactions and receipts. Page `0` holds the last transactions of the block. |
+| `ots_getTransactionBySenderAndNonce` | `sender`, `nonce` | Returns the hash of the mined transaction with this sender and nonce, or `null` if not found. |
+| `ots_getTransactionError` | `hash` | Returns the raw revert data of a failed transaction, or `0x` if there is none. |
+| `ots_getInternalOperations` | `hash` | Returns a transaction's internal ETH transfers, contract creations, and self-destructs. |
+| `ots_traceTransaction` | `hash` | Returns a transaction's call tree in Otterscan's format. |
+| `ots_getContractCreator` | `address` | Returns the creator of a contract and the hash of the transaction that created it, or `null` if not found. |
+| `ots_searchTransactionsBefore` | `address`, `block`, `pageSize` | Returns transactions that involve an address in blocks before `block`. `0` starts at the latest block. |
+| `ots_searchTransactionsAfter` | `address`, `block`, `pageSize` | Returns transactions that involve an address in blocks after `block`. `0` starts at the first block. |
+
+When forking, `ots_getContractCreator`, `ots_getTransactionBySenderAndNonce`, and the two search methods only cover blocks held by the local node, not the history before the fork. `pageSize` is a soft limit for the search methods: they always include all matching transactions of the last block they read. Block numbers and page values for `ots_getBlockTransactions` and the search methods must be JSON numbers, not hex strings.
+
+```bash [Find the creator of a contract]
+$ cast rpc ots_getContractCreator $CONTRACT
+```
+
+```bash [List the latest transactions of an address]
+$ cast rpc ots_searchTransactionsBefore $ADDRESS 0 25
+```
