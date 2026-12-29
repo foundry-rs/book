@@ -577,7 +577,9 @@ Tempo also has testing helpers for TIP-20 logo behavior and implicit approvals:
 - [`isImplicitlyApproved`](/reference/cheatcodes/is-implicitly-approved) checks whether a spender is implicitly approved on the active Tempo hardfork.
 - [`assumeImplicitApproval`](/reference/cheatcodes/assume-implicit-approval) skips fuzz or invariant inputs unless a spender is implicitly approved.
 
-### Test with tempo-std
+Run the tests with [`forge test`](/reference/forge/test). Use [`forge script`](/reference/forge/script) for scripted local simulation and broadcast flows.
+
+#### Test with tempo-std
 
 [`tempo-std`](https://github.com/tempoxyz/tempo-std) provides Solidity interfaces and addresses for Tempo precompiles, predeployed contracts, and tokens, plus builders for Tempo transactions. `forge init -n tempo` installs it automatically; add it to an existing project with:
 
@@ -631,8 +633,6 @@ contract BatchTest is Test {
 ```
 
 `withCall` replaces the call list with a single call, so use `withCalls` for a batch.
-
-Run the tests with [`forge test`](/reference/forge/test). Use [`forge script`](/reference/forge/script) for scripted local simulation and broadcast flows.
 
 #### Native value in tests
 
