@@ -11,7 +11,7 @@ regex = "1"
 use clap::Parser;
 use regex::Regex;
 use std::borrow::Cow;
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
 use std::iter::once;
@@ -66,7 +66,7 @@ struct Args {
     #[arg(long)]
     sidebar_file: Option<PathBuf>,
 
-    /// Directory containing stable binaries to compare against the nightly commands.
+    /// Directory containing stable binaries to compare against nightly commands and options.
     #[arg(long)]
     stable_bin_dir: Option<PathBuf>,
 
@@ -136,9 +136,9 @@ fn main() -> io::Result<()> {
         let commands = collect_commands(&binaries, false)?;
         Some(
             commands
-                .iter()
-                .map(|(cmd, _)| cmd.to_string())
-                .collect::<HashSet<_>>(),
+                .into_iter()
+                .map(|(cmd, help)| (cmd.to_string(), help))
+                .collect::<BTreeMap<_, _>>(),
         )
     } else {
         None
@@ -146,10 +146,7 @@ fn main() -> io::Result<()> {
 
     // Generate markdown files.
     for (cmd, stdout) in &output {
-        let nightly_only = stable
-            .as_ref()
-            .is_some_and(|names| !names.contains(&cmd.to_string()));
-        cmd_markdown(&out_dir, cmd, stdout, nightly_only)?;
+        cmd_markdown(&out_dir, cmd, stdout, stable.as_ref())?;
     }
 
     // Skip generating SUMMARY.mdx as it's not needed for vocs
@@ -234,26 +231,74 @@ fn parse_sub_commands(s: &str) -> Vec<String> {
         .unwrap_or_default() // Return an empty Vec if "Commands:" was not found
 }
 
+/// Read clap's option rows, preferring the long name for a short/long pair.
+/// Descriptions are indented further and can themselves start with a flag.
+fn option_names(help: &str) -> BTreeSet<&str> {
+    let row = regex!(r"^  (?:    |-\w, )?(--[\w.-]+|-\w)(?:\s|=|\[|$)");
+    let mut names = BTreeSet::new();
+    let mut in_options = false;
+    for line in parse_description(help).1.lines() {
+        if !line.is_empty() && !line.starts_with(' ') {
+            // Foundry uses custom group titles. In particular, `cast call` lists
+            // `--create` under Commands, not Options.
+            in_options = line.ends_with(':')
+                && !matches!(
+                    line,
+                    "Commands:" | "Arguments:" | "Examples:" | "Example:" | "Usage:"
+                );
+        } else if in_options {
+            if let Some(name) = row.captures(line).and_then(|caps| caps.get(1)) {
+                names.insert(name.as_str().trim_end_matches("..."));
+            }
+        }
+    }
+    names
+}
+
+fn option_note(help: &str, stable_help: &str) -> String {
+    let added = option_names(help)
+        .difference(&option_names(stable_help))
+        .map(|name| format!("`{name}`"))
+        .collect::<Vec<_>>();
+    if added.is_empty() {
+        return String::new();
+    }
+    format!(
+        "\n\n:::note[Nightly-only options]\nThe [stable release used for comparison](/reference/versions) does not list {} for this command.\n:::",
+        added.join(", ")
+    )
+}
+
 /// Writes the markdown for a command to out_dir.
-fn cmd_markdown(out_dir: &Path, cmd: &Cmd, stdout: &str, nightly_only: bool) -> io::Result<()> {
+fn cmd_markdown(
+    out_dir: &Path,
+    cmd: &Cmd,
+    stdout: &str,
+    stable: Option<&BTreeMap<String, String>>,
+) -> io::Result<()> {
     let (description, _) = parse_description(stdout);
     let description = normalize_description(cmd, description);
     let provenance = format!(
         "_Generated from `{cmd} --help`; see [CLI reference versions](/reference/versions). Regenerate this page instead of editing it directly._"
     );
-    let generation_note = if nightly_only {
+    let stable_help = stable.and_then(|commands| commands.get(&cmd.to_string()));
+    let generation_note = if stable.is_some() && stable_help.is_none() {
         "\n\n:::note[Nightly only]\nThis command is available in the nightly build. The [stable release used for comparison](/reference/versions) does not include it.\n:::"
     } else if cmd.subcommands.is_empty() {
         "\n\n:::note[Generated CLI reference]\nThis reference is generated from the installed command's `--help` output. See [CLI reference versions](/reference/versions) for the exact binaries used.\n:::"
     } else {
         ""
     };
+    let options = stable_help
+        .map(|help| option_note(stdout, help))
+        .unwrap_or_default();
     let out = format!(
-        "---\ndescription: {}\n---\n\n{}\n\n## {}{}\n\n{}",
+        "---\ndescription: {}\n---\n\n{}\n\n## {}{}{}\n\n{}",
         yaml_double_quote(&description),
         provenance,
         cmd,
         generation_note,
+        options,
         help_markdown(cmd, stdout)
     );
 

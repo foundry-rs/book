@@ -59,7 +59,7 @@ EOF
     done
     if [[ -n "${FOUNDRY_STABLE_BIN_DIR:-}" ]]; then
       printf '\n## Stable release used for comparison\n\n'
-      printf 'The nightly marker applies to commands. Individual options are not compared.\n\n'
+      printf 'Nightly notes identify commands missing from stable and option names missing from the stable help for the same command. Changes to descriptions, defaults and accepted values are not compared.\n\n'
       printf '```text\n'
       "$FOUNDRY_STABLE_BIN_DIR/forge" --version
       printf '```\n'
