@@ -579,6 +579,61 @@ Tempo also has testing helpers for TIP-20 logo behavior and implicit approvals:
 
 Run the tests with [`forge test`](/reference/forge/test). Use [`forge script`](/reference/forge/script) for scripted local simulation and broadcast flows.
 
+#### Test with tempo-std
+
+[`tempo-std`](https://github.com/tempoxyz/tempo-std) provides Solidity interfaces and addresses for Tempo precompiles, predeployed contracts, and tokens, plus builders for Tempo transactions. `forge init -n tempo` installs it automatically; add it to an existing project with:
+
+```bash
+$ forge install tempoxyz/tempo-std
+```
+
+To test Tempo transaction features such as batched calls, build the transaction with `TempoTransactionLib`, sign it, and run it with [`vm.executeTransaction`](/reference/cheatcodes/execute-transaction). The cheatcode recovers the sender and executes the transaction in the running environment with nonce checks and no fee payment. It is not available in `forge script`.
+
+```solidity
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.20;
+
+import {Test} from "forge-std/Test.sol";
+import {VmRlp} from "tempo-std/StdVm.sol";
+import {TempoCall, TempoTransaction, TempoTransactionLib} from "tempo-std/tx/TempoTransactionLib.sol";
+
+contract Counter {
+    uint256 public number;
+
+    function increment() external {
+        number++;
+    }
+}
+
+contract BatchTest is Test {
+    using TempoTransactionLib for TempoTransaction;
+
+    function test_BatchTwoCalls() public {
+        (address alice, uint256 alicePk) = makeAddrAndKey("alice");
+        Counter counter = new Counter();
+
+        TempoCall[] memory calls = new TempoCall[](2);
+        calls[0] = TempoCall({to: address(counter), value: 0, data: abi.encodeCall(Counter.increment, ())});
+        calls[1] = TempoCall({to: address(counter), value: 0, data: abi.encodeCall(Counter.increment, ())});
+
+        TempoTransaction memory txn = TempoTransactionLib.create()
+            .withChainId(uint64(block.chainid))
+            .withMaxFeePerGas(uint256(block.basefee))
+            .withGasLimit(1_000_000)
+            .withCalls(calls)
+            .withNonce(uint64(vm.getNonce(alice)));
+
+        VmRlp rlp = VmRlp(address(vm));
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(alicePk, txn.signingHash(rlp));
+        vm.executeTransaction(txn.encodeWithSignature(rlp, v, r, s));
+
+        assertEq(counter.number(), 2);
+    }
+}
+```
+
+`withCall` replaces the call list with a single call, so use `withCalls` for a batch.
+
 #### Native value in tests
 
 By default, a test cannot send native value itself. The call fails, as a transaction with value does on Tempo:
