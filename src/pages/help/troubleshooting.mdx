@@ -130,7 +130,7 @@ Or check for infinite loops in your code.
 When fuzzing finds a failure, it shows the failing input:
 
 ```txt
-[FAIL: panic: arithmetic underflow or overflow (0x11); counterexample: calldata=0x65380597..., args=[57896...]]
+[FAIL: panic: arithmetic underflow or overflow (0x11); counterexample: calldata=0x65380597... args=[57896...]]
 ```
 
 Add the edge case as a unit test, then fix the bug.
