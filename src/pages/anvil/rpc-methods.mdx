@@ -789,11 +789,16 @@ The tracing methods take geth's tracing options as an optional last parameter, f
 | --- | --- | --- |
 | `debug_traceTransaction` | `hash`, `options` | Traces a mined transaction. |
 | `debug_traceCall` | `transaction`, `block`, `options` | Traces a call without creating a transaction. `block` defaults to `latest`. |
+| `debug_traceCallMany` | `bundles`, `stateContext`, `options` | Traces bundles of calls, each on top of the state left by the previous one, without creating transactions. `bundles` has the same format as for [`eth_callMany`](#eth_callmany). `stateContext` is an optional object with `blockNumber`, which defaults to `latest`, and `transactionIndex`, to run the calls before that transaction of the block. |
 | `debug_traceBlockByNumber` | `block`, `options` | Traces every transaction in a block, selected by number or tag. |
 | `debug_traceBlockByHash` | `hash`, `options` | Traces every transaction in a block, selected by hash. |
 | `debug_traceBlock` | `rlpBlock`, `options` | Traces every transaction in an RLP-encoded block. Anvil looks the block up by the hash of its header, so the block must already be part of the chain. |
 
 The genesis block has no parent state to replay from, so tracing it returns an error.
+
+:::note[Nightly only]
+`debug_traceCallMany` is not in a stable Foundry release yet. It needs a [nightly build](/introduction/installation) newer than December 29, 2026.
+:::
 
 ```bash [Trace the calls of a transaction]
 $ cast rpc debug_traceTransaction $TX_HASH '{"tracer": "callTracer"}'
