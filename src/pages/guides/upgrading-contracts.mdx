@@ -177,18 +177,21 @@ $ diff v1-layout.txt v2-layout.txt
 Storage gaps are fixed-size arrays that reserve empty storage slots in a base contract. When you add new state variables in an upgrade, you reduce the gap size by the same number of slots, keeping the total storage layout unchanged and preventing slot collisions with inherited contracts.
 
 ```solidity
-contract TokenV1 is UUPSUpgradeable, OwnableUpgradeable {
-    mapping(address => uint256) public balances;
+// Base contract in the first version
+contract TokenBaseV1 {
     uint256 public totalSupply;
-    
+
     // Reserve 50 slots for future variables
     uint256[50] private __gap; // [!code hl]
 }
 
-contract TokenV2 is TokenV1 {
+// The same base contract in the next version
+contract TokenBaseV2 {
+    uint256 public totalSupply;
+
     // Uses one slot from the gap
     mapping(address => bool) public frozen; // [!code hl]
-    
+
     // Update gap to maintain total slot count
     uint256[49] private __gap; // [!code hl]
 }
