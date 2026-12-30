@@ -141,7 +141,7 @@ $ cast estimate $CONTRACT "transfer(address,uint256)" $TO $AMOUNT --from $SENDER
 
 ### Access lists (EIP-2930)
 
-Create an access list to reduce gas costs:
+An access list can reduce gas costs. Save it to a variable, then pass it to `cast send`:
 
 ```bash [Generate access list]
 $ ACCESS_LIST=$(cast access-list $CONTRACT "transfer(address,uint256)" $TO $AMOUNT --from $SENDER --json | jq -c .accessList)
@@ -150,6 +150,14 @@ $ ACCESS_LIST=$(cast access-list $CONTRACT "transfer(address,uint256)" $TO $AMOU
 ```bash [Send with access list]
 $ cast send $CONTRACT "transfer(address,uint256)" $TO $AMOUNT --access-list "$ACCESS_LIST" --private-key $KEY
 ```
+
+To have Cast create the access list itself before sending, pass `--access-list` without a value:
+
+```bash [Create and send in one step]
+$ cast send $CONTRACT "transfer(address,uint256)" $TO $AMOUNT --private-key $KEY --access-list
+```
+
+An access list adds its own gas cost, so a simple transfer like this one can end up costing more. Compare the gas used with and without it.
 
 ### Raw transactions
 
