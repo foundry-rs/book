@@ -52,40 +52,36 @@ View the generated Solidity source:
 ➜ uint256 x = 42
 ➜ !source
 // SPDX-License-Identifier: UNLICENSED
-pragma solidity ^0.8.28;
+pragma solidity 0;
 
-import {Vm} from "forge-std/Vm.sol";
+import {Vm} from "lib/forge-std/src/Vm.sol";
 
 contract REPL {
     Vm internal constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
 
-    uint256 x = 42;
-
-    function run() public {}
+    /// @notice REPL contract entry point
+    function run() public {
+        uint256 x = 42;
+    }
 }
 ```
 
-Enable execution traces:
+Enable execution traces. Chisel prints a trace when it runs a statement, not when it only shows the value of an expression:
 
 ```solidity
 ➜ !traces
-Traces enabled
-➜ keccak256("hello")
+Enabled traces!
+➜ bytes32 h = keccak256("hello")
 Traces:
-  [191] REPL::run()
-    └─ ← [Return]
-
-Type: bytes32
-└ 0x1c8aff950685c2ed4bc3174f3472287b56d9517b9c948127319a09a7a36deac8
+  [133] 0xBd770416a3345F91E4B34576cb804a576fa48EB1::run()
+    └─ ← [Stop]
 ```
 
-Inspect raw stack values:
+Inspect the raw stack word of a variable, shown as `bytes32`:
 
 ```solidity
 ➜ uint256 num = 0xdeadbeef
 ➜ !rawstack num
-Type: uint256
-├ Hex: 0xdeadbeef
-├ Hex (full word): 0xdeadbeef
-└ Decimal: 3735928559
+Type: bytes32
+└ Data: 0x00000000000000000000000000000000000000000000000000000000deadbeef
 ```

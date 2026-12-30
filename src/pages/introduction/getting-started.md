@@ -119,11 +119,14 @@ Write and execute Solidity interactively:
 ➜ x * 2
 Type: uint256
 ├ Hex: 0x54
+├ Hex (full word): 0x0000000000000000000000000000000000000000000000000000000000000054
 └ Decimal: 84
 
 ➜ function double(uint256 n) public pure returns (uint256) { return n * 2; }
 ➜ double(21)
 Type: uint256
+├ Hex: 0x2a
+├ Hex (full word): 0x000000000000000000000000000000000000000000000000000000000000002a
 └ Decimal: 42
 ```
 
