@@ -97,10 +97,8 @@ WORKDIR /app
 
 # Copy dependency manifests first for caching
 COPY foundry.toml .
-COPY remappings.txt .
-
-# Install git for dependency management
-RUN apk add --no-cache git
+# If your project has a remappings.txt file, copy it too
+# COPY remappings.txt .
 
 # Copy source files
 COPY src ./src
@@ -279,20 +277,29 @@ Optimize image size with multi-stage builds:
 FROM ghcr.io/foundry-rs/foundry:latest AS builder
 
 WORKDIR /app
-COPY . .
-RUN forge build --optimize
+COPY --chown=foundry:foundry . .
+RUN forge build --skip test
 
 # Runtime stage
 FROM ghcr.io/foundry-rs/foundry:latest AS runtime
 
 WORKDIR /app
-COPY --from=builder /app/out ./out
-COPY --from=builder /app/broadcast ./broadcast
 
 # Only include what's needed for deployment
+COPY --from=builder --chown=foundry:foundry /app/foundry.toml ./
+# If your project has a remappings.txt file, copy it too
+# COPY --from=builder --chown=foundry:foundry /app/remappings.txt ./
+COPY --from=builder --chown=foundry:foundry /app/lib ./lib
+COPY --from=builder --chown=foundry:foundry /app/src ./src
+COPY --from=builder --chown=foundry:foundry /app/script ./script
+COPY --from=builder --chown=foundry:foundry /app/out ./out
+COPY --from=builder --chown=foundry:foundry /app/cache ./cache
+
 ENTRYPOINT ["forge"]
 CMD ["script", "script/Deploy.s.sol", "--broadcast"]
 ```
+
+`forge script` needs the script's source files, not only the compiled output in `out`. Set compiler settings such as `optimizer` in `foundry.toml` instead of passing `--optimize` to `forge build`. Otherwise `forge script` compiles the contracts again without them. Current images run as the `foundry` user, and `--chown` lets Forge write to `cache` and `out`.
 
 ### Environment variables
 

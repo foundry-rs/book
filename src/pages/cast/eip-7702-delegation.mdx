@@ -44,6 +44,8 @@ $ cast send $AUTHORITY "initialize(address)" $OWNER \
 
 The authorization is processed before the call, so the call to `$AUTHORITY` executes `initialize(address)` from `$IMPLEMENTATION` in the authority's context. Replace that function with calldata supported by your implementation.
 
+To estimate gas, Cast sends the signed authorization to the RPC endpoint before the transaction is broadcast. Anyone who gets the authorization can submit it on-chain once its nonce is valid, so Cast asks you to confirm first. If you decline, or if there is no input to read, as in a script or CI, Cast prints `Aborted.` and exits with code `0` without sending the transaction. If you trust the RPC endpoint, pass `--force` to skip the prompt. With an explicit `--gas-limit`, Cast does not estimate gas and does not ask. This applies to every `cast send --auth` command on this page.
+
 ### Use a separate broadcaster
 
 An authority can sign an authorization without broadcasting the transaction. `cast wallet sign-auth` prints the RLP-encoded signed authorization:

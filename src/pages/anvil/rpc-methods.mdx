@@ -132,7 +132,7 @@ $ cast rpc anvil_mine 10 12
 
 Mines a single block (or several, with options), regardless of the configured mining mode. Always returns `"0x0"`.
 
-Parameters (optional): either a timestamp for the mined block, or an options object `{"timestamp": ..., "blocks": ...}` to mine a fixed number of blocks. The options object requires the `timestamp` key (`null` keeps the current clock), and a timestamp must not be lower than the previous block's timestamp.
+Parameters (optional): either a timestamp for the mined block, or an options object `{"timestamp": ..., "blocks": ...}` to mine a fixed number of blocks. Both keys of the options object are optional: without `timestamp`, or with `null`, the current clock is kept. A timestamp must not be lower than the previous block's timestamp.
 
 ```bash [Mine one block]
 $ cast rpc evm_mine

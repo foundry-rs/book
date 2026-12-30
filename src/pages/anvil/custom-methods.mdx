@@ -66,8 +66,11 @@ Control the blockchain's perception of time:
 $ cast rpc evm_increaseTime 3600
 ```
 
+The next block's timestamp cannot be lower than the timestamp of the latest block:
+
 ```bash [Set next block timestamp]
-$ cast rpc evm_setNextBlockTimestamp 1700000000
+$ TIMESTAMP=$(($(cast block latest --field timestamp) + 3600))
+$ cast rpc evm_setNextBlockTimestamp $TIMESTAMP
 ```
 
 ```bash [Mine block with new timestamp]
