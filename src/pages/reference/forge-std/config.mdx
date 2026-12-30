@@ -21,6 +21,13 @@ contract MyTest is Test, Config {
 }
 ```
 
+Allow Forge to read the configuration file in `foundry.toml`. Use `read-write` if your script writes updates back to it:
+
+```toml [foundry.toml]
+[profile.default]
+fs_permissions = [{ access = "read", path = "./config.toml" }]
+```
+
 ### Storage Variables
 
 The `Config` contract provides these storage variables:
@@ -41,7 +48,7 @@ function _loadConfig(string memory filePath, bool writeToFile) internal
 
 **Parameters:**
 - `filePath`: Path to the TOML configuration file
-- `writeToFile`: Whether updates should be written back to the TOML file
+- `writeToFile`: Whether updates should be written back to the TOML file (only possible when scripting)
 
 #### `_loadConfigAndForks`
 
@@ -129,6 +136,20 @@ contract MultiChainTest is Test, Config {
 
 ### Example: Configuration Updates
 
+The file must already have an entry for the chain that you deploy to, for example for a local Anvil node:
+
+```toml [deployments.toml]
+[31337]
+endpoint_url = "http://127.0.0.1:8545"
+```
+
+Forge also needs write access to the file:
+
+```toml [foundry.toml]
+[profile.default]
+fs_permissions = [{ access = "read-write", path = "./deployments.toml" }]
+```
+
 ```solidity
 contract DeploymentScript is Script, Config {
     function run() public {
@@ -140,11 +161,12 @@ contract DeploymentScript is Script, Config {
         // Deploy contract
         MyContract deployed = new MyContract();
 
-        // Save deployment address to config
+        vm.stopBroadcast();
+
+        // Save deployment address to config. Do this after `vm.stopBroadcast()`,
+        // otherwise Forge also broadcasts the calls to `config`
         config.set("my_contract", address(deployed));
         config.set("deployed_at", block.timestamp);
-
-        vm.stopBroadcast();
 
         // Changes are automatically persisted to deployments.toml
     }

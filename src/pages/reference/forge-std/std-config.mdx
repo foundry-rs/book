@@ -7,9 +7,6 @@
 ```solidity
 import {StdConfig} from "forge-std/StdConfig.sol";
 import {Variable, LibVariable} from "forge-std/LibVariable.sol";
-
-// Enable global usage of LibVariable
-using LibVariable for Variable global;
 ```
 
 ### Direct Usage
@@ -29,6 +26,13 @@ contract MyTest is Test {
 }
 ```
 
+As with `Config`, allow Forge to read the configuration file in `foundry.toml`. Use `read-write` if your script writes updates back to it:
+
+```toml [foundry.toml]
+[profile.default]
+fs_permissions = [{ access = "read", path = "./config.toml" }]
+```
+
 ### Configuration File Structure
 
 StdConfig expects a specific TOML structure where top-level keys represent chain identifiers, and variables are organized by type in sub-tables:
@@ -41,7 +45,7 @@ StdConfig expects a specific TOML structure where top-level keys represent chain
 # See https://github.com/alloy-rs/chains for valid aliases. For new/custom chains, use numeric IDs or consider opening a PR.
 
 [<chain>]
-endpoint_url = "https://..."  # Required RPC URL
+endpoint_url = "https://..."  # RPC URL. If omitted, StdConfig uses the [rpc_endpoints] entry with the same name as <chain>
 
 [<chain>.<type>]
 variable_name = value
@@ -91,7 +95,7 @@ function getChainIds() public view returns (uint256[] memory)
 
 ### Setter Functions
 
-All setter methods update the in-memory state and optionally write changes back to the TOML file.
+All setter methods update the in-memory state and optionally write changes back to the TOML file. Writing to the file is only possible in scripts.
 
 #### `set`
 
@@ -117,7 +121,7 @@ There are also variants without `chainId` that use the current fork's chain ID.
 
 #### `writeUpdatesBackToFile`
 
-Enables or disables automatic writing to the TOML file.
+Enables or disables automatic writing to the TOML file. Enabling it outside a script reverts with `WriteToFileInForbiddenCtxt()`.
 
 ```solidity
 function writeUpdatesBackToFile(bool enabled) public
@@ -178,6 +182,8 @@ admin = "${ADMIN_ADDRESS}"
 
 ### Complete Example
 
+This test reads the `config.toml` file from the [Config page](/reference/forge-std/config#configuration-file-format). Replace the `0x1234...` placeholder in it with a full address first.
+
 ```solidity
 contract ConfigExample is Test {
     using LibVariable for Variable;
@@ -186,11 +192,12 @@ contract ConfigExample is Test {
 
     function setUp() public {
         // Set environment variables
-        vm.setEnv("MAINNET_RPC", "https://eth.llamarpc.com");
+        vm.setEnv("MAINNET_RPC", "https://ethereum.reth.rs/rpc");
+        vm.setEnv("OPTIMISM_RPC", "https://mainnet.optimism.io");
         vm.setEnv("ADMIN_ADDRESS", "0x1234567890123456789012345678901234567890");
 
-        // Load config with write capability
-        config = new StdConfig("./config.toml", true);
+        // Load config. Only scripts can pass `true` to write updates back to the file
+        config = new StdConfig("./config.toml", false);
         vm.makePersistent(address(config));
     }
 
@@ -202,14 +209,12 @@ contract ConfigExample is Test {
 
         // Read arrays
         address[] memory admins = config.get(1, "admins").toAddressArray();
-        uint256[] memory values = config.get(1, "values").toUint256Array();
+        uint256[] memory numbers = config.get(1, "numbers").toUint256Array();
 
-        // Update configuration
+        // Update configuration in memory
         config.set(1, "new_contract", address(0xdead));
         config.set(1, "deployment_block", block.number);
         config.set(1, "is_deployed", true);
-
-        // Changes are written to config.toml automatically
     }
 
     function test_multiChain() public {
@@ -240,6 +245,8 @@ StdConfig and LibVariable provide comprehensive error messages:
 - `UnsafeCast(message)`: Value doesn't fit in target type (overflow/underflow)
 - `InvalidChainKey(aliasOrId)`: Invalid chain identifier. This occurs when using a custom chain name that doesn't match an [Alloy chain alias](https://github.com/alloy-rs/chains/blob/main/src/named.rs). Use the numeric chain ID instead.
 - `ChainNotInitialized(chainId)`: Chain not found in configuration
+- `MissingRpcEndpoint(chainId)`: The chain has no `endpoint_url` and no matching `[rpc_endpoints]` entry
+- `WriteToFileInForbiddenCtxt()`: Writing to the file was enabled outside a script
 
 ### See Also
 

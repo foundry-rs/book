@@ -7,19 +7,19 @@ description: Deploy contracts from artifacts, including linked libraries and dif
 ### Signature
 
 ```solidity
-function deployCode(string memory what) public returns (address);
+function deployCode(string memory what) internal returns (address);
 ```
 
 ```solidity
-function deployCode(string memory what, bytes memory args) public returns (address);
+function deployCode(string memory what, bytes memory args) internal returns (address);
 ```
 
 ```solidity
-function deployCode(string memory what, uint256 val) public returns (address);
+function deployCode(string memory what, uint256 val) internal returns (address);
 ```
 
 ```solidity
-function deployCode(string memory what, bytes memory args, uint256 val) public returns (address);
+function deployCode(string memory what, bytes memory args, uint256 val) internal returns (address);
 ```
 
 ### Description

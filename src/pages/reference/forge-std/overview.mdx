@@ -36,7 +36,7 @@ What's included:
   import {Test} from "forge-std/Test.sol";
   ```
 
-- `Config.sol`: Configuration management for multi-chain environments
+- [`Config.sol`](/reference/forge-std/config.mdx): Configuration management for multi-chain environments, built on [`StdConfig`](/reference/forge-std/std-config.mdx). `Test.sol` and `Script.sol` do not include it.
 
   ```solidity
   import {Config} from "forge-std/Config.sol";
@@ -68,8 +68,6 @@ What's included:
   - [Std Math](/reference/forge-std/std-math.mdx): Useful mathematical functions.
   - [Script Utils](/reference/forge-std/script-utils.mdx): Utility functions which can be accessed in tests and scripts.
   - [Console Logging](/reference/forge-std/console-log.mdx): Console logging functions.
-  - [Config](/reference/forge-std/config.mdx): Configuration management for multi-chain environments.
-  - [StdConfig](/reference/forge-std/std-config.mdx): Low-level configuration contract with read/write capabilities.
 
 - A cheatcodes instance `vm`, from which you invoke Forge cheatcodes (see [Cheatcodes Reference](/reference/cheatcodes/overview))
 
@@ -89,9 +87,9 @@ What's included:
   assertEq(dai.balanceOf(alice), 10000e18);
   ```
 
-- Utility functions also included in `Script.sol` (see [Script Utils](/reference/forge-std/script-utils.mdx))
+- Cheatcodes and utility functions that also work in `Script.sol` (see [Script Utils](/reference/forge-std/script-utils.mdx))
 
   ```solidity
   // Compute the address a contract will be deployed at for a given deployer address and nonce
-  address futureContract = computeCreateAddress(alice, 1);
+  address futureContract = vm.computeCreateAddress(alice, 1);
   ```
