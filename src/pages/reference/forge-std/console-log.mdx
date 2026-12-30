@@ -32,12 +32,12 @@ Run `forge test -vv` to display `console.log` output from tests.
 ### `console.log(format[,...args])`
 The `console.log()` method prints a formatted string using the first argument as a printf-like format string which can contain zero or more format specifiers. Each specifier is replaced with the converted value from the corresponding argument. Supported specifiers are:
 
-- `%s`: String will be used to convert all values to a human-readable string. `uint256`, `int256` and `bytes` values are converted to their `0x` hex encoded values.
-- `%d`: Number will be used to convert all values to a human-readable string. This is identical to `%s`.
-- `%i`: Works the same way as `%d`.
+- `%s`: String will be used to convert all values to a human-readable string. `uint256` and `int256` values are printed in decimal, and `address` values in checksummed hex. `console.log` does not accept `bytes`, use `console.logBytes` for those.
+- `%d`: Number will be used to convert all values to a human-readable string. For `uint256` and `int256` this is identical to `%s`. A `bool` is printed as `1` or `0`, an `address` or `string` as `NaN`.
+- `%i`: Works the same way as `%d`, but a `bool` is also printed as `NaN`.
 - `%e`: The exponential representation of a number. For `uint256` and `int256` types.
 - `%x`: The hexadecimal representation of a number. For `uint256` and `int256` types.
-- `%o`: Object. A string representation of an object with generic JavaScript-styled object formatting. For solidity types, this basically surround the string representation of the value in single-quotes.
+- `%o`: Object. A string representation of an object with generic JavaScript-styled object formatting. For `string`, `address` and `bool` values, this surrounds the string representation of the value in single quotes. Numbers are printed without quotes.
 - `%%`: single percent sign ('%'). This does not consume an argument.
 - Returns: `<string>` The formatted string
 
@@ -55,10 +55,10 @@ console.log("%s:%s", "foo", "bar", "baz");
 // Returns: "foo:bar baz"
 ```
 
-If only one argument is passed to console.log(), it is returned as it is without any formatting:
+If only one argument is passed to console.log(), `%%` is still replaced with `%`, but other specifiers are kept as they are:
 ```solidity
 console.log("%% %s");
-// Returns: "%% %s"
+// Returns: "% %s"
 ```
 
 The String format specifier (`%s`) should be used in most cases unless specific functionality is needed from other format specifiers.
