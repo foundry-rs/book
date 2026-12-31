@@ -1,5 +1,6 @@
 ---
 description: Read and write TOML files with the forge-std stdToml library.
+outline: 3
 ---
 
 ## Std Toml
@@ -53,6 +54,405 @@ From `src/snippets/projects/std_toml`, install the pinned library and run the te
 $ forge install --no-git foundry-rs/forge-std@b013eff2ac4fce26f34d789e6f5c49021c5ee817
 $ forge test -vv
 ```
+
+### Function reference
+
+{/* forge-std:begin stdToml */}
+
+#### `keyExists`
+
+```solidity
+function keyExists(string memory toml, string memory key) internal view returns (bool);
+```
+
+Returns whether `key` exists in `toml`.
+
+#### `parseRaw`
+
+```solidity
+function parseRaw(string memory toml, string memory key) internal pure returns (bytes memory);
+```
+
+ABI-encodes the TOML value selected by `key`.
+
+#### `readUint`
+
+```solidity
+function readUint(string memory toml, string memory key) internal pure returns (uint256);
+```
+
+Reads a uint256 value at `key` from `toml`.
+
+#### `readUintArray`
+
+```solidity
+function readUintArray(string memory toml, string memory key) internal pure returns (uint256[] memory);
+```
+
+Reads a uint256 array at `key` from `toml`.
+
+#### `readInt`
+
+```solidity
+function readInt(string memory toml, string memory key) internal pure returns (int256);
+```
+
+Reads an int256 value at `key` from `toml`.
+
+#### `readIntArray`
+
+```solidity
+function readIntArray(string memory toml, string memory key) internal pure returns (int256[] memory);
+```
+
+Reads an int256 array at `key` from `toml`.
+
+#### `readBytes32`
+
+```solidity
+function readBytes32(string memory toml, string memory key) internal pure returns (bytes32);
+```
+
+Reads a bytes32 value at `key` from `toml`.
+
+#### `readBytes32Array`
+
+```solidity
+function readBytes32Array(string memory toml, string memory key) internal pure returns (bytes32[] memory);
+```
+
+Reads a bytes32 array at `key` from `toml`.
+
+#### `readString`
+
+```solidity
+function readString(string memory toml, string memory key) internal pure returns (string memory);
+```
+
+Reads a string value at `key` from `toml`.
+
+#### `readStringArray`
+
+```solidity
+function readStringArray(string memory toml, string memory key) internal pure returns (string[] memory);
+```
+
+Reads a string array at `key` from `toml`.
+
+#### `readAddress`
+
+```solidity
+function readAddress(string memory toml, string memory key) internal pure returns (address);
+```
+
+Reads an address value at `key` from `toml`.
+
+#### `readAddressArray`
+
+```solidity
+function readAddressArray(string memory toml, string memory key) internal pure returns (address[] memory);
+```
+
+Reads an address array at `key` from `toml`.
+
+#### `readBool`
+
+```solidity
+function readBool(string memory toml, string memory key) internal pure returns (bool);
+```
+
+Reads a bool value at `key` from `toml`.
+
+#### `readBoolArray`
+
+```solidity
+function readBoolArray(string memory toml, string memory key) internal pure returns (bool[] memory);
+```
+
+Reads a bool array at `key` from `toml`.
+
+#### `readBytes`
+
+```solidity
+function readBytes(string memory toml, string memory key) internal pure returns (bytes memory);
+```
+
+Reads a bytes value at `key` from `toml`.
+
+#### `readBytesArray`
+
+```solidity
+function readBytesArray(string memory toml, string memory key) internal pure returns (bytes[] memory);
+```
+
+Reads a bytes array at `key` from `toml`.
+
+#### `readUintOr`
+
+```solidity
+function readUintOr(string memory toml, string memory key, uint256 defaultValue) internal view returns (uint256);
+```
+
+Reads a uint256 value at `key` from `toml`, returning `defaultValue` if the key does not exist.
+
+#### `readUintArrayOr`
+
+```solidity
+function readUintArrayOr(string memory toml, string memory key, uint256[] memory defaultValue)
+    internal
+    view
+    returns (uint256[] memory);
+```
+
+Reads a uint256 array at `key` from `toml`, returning `defaultValue` if the key does not exist.
+
+#### `readIntOr`
+
+```solidity
+function readIntOr(string memory toml, string memory key, int256 defaultValue) internal view returns (int256);
+```
+
+Reads an int256 value at `key` from `toml`, returning `defaultValue` if the key does not exist.
+
+#### `readIntArrayOr`
+
+```solidity
+function readIntArrayOr(string memory toml, string memory key, int256[] memory defaultValue)
+    internal
+    view
+    returns (int256[] memory);
+```
+
+Reads an int256 array at `key` from `toml`, returning `defaultValue` if the key does not exist.
+
+#### `readBytes32Or`
+
+```solidity
+function readBytes32Or(string memory toml, string memory key, bytes32 defaultValue)
+    internal
+    view
+    returns (bytes32);
+```
+
+Reads a bytes32 value at `key` from `toml`, returning `defaultValue` if the key does not exist.
+
+#### `readBytes32ArrayOr`
+
+```solidity
+function readBytes32ArrayOr(string memory toml, string memory key, bytes32[] memory defaultValue)
+    internal
+    view
+    returns (bytes32[] memory);
+```
+
+Reads a bytes32 array at `key` from `toml`, returning `defaultValue` if the key does not exist.
+
+#### `readStringOr`
+
+```solidity
+function readStringOr(string memory toml, string memory key, string memory defaultValue)
+    internal
+    view
+    returns (string memory);
+```
+
+Reads a string value at `key` from `toml`, returning `defaultValue` if the key does not exist.
+
+#### `readStringArrayOr`
+
+```solidity
+function readStringArrayOr(string memory toml, string memory key, string[] memory defaultValue)
+    internal
+    view
+    returns (string[] memory);
+```
+
+Reads a string array at `key` from `toml`, returning `defaultValue` if the key does not exist.
+
+#### `readAddressOr`
+
+```solidity
+function readAddressOr(string memory toml, string memory key, address defaultValue)
+    internal
+    view
+    returns (address);
+```
+
+Reads an address value at `key` from `toml`, returning `defaultValue` if the key does not exist.
+
+#### `readAddressArrayOr`
+
+```solidity
+function readAddressArrayOr(string memory toml, string memory key, address[] memory defaultValue)
+    internal
+    view
+    returns (address[] memory);
+```
+
+Reads an address array at `key` from `toml`, returning `defaultValue` if the key does not exist.
+
+#### `readBoolOr`
+
+```solidity
+function readBoolOr(string memory toml, string memory key, bool defaultValue) internal view returns (bool);
+```
+
+Reads a bool value at `key` from `toml`, returning `defaultValue` if the key does not exist.
+
+#### `readBoolArrayOr`
+
+```solidity
+function readBoolArrayOr(string memory toml, string memory key, bool[] memory defaultValue)
+    internal
+    view
+    returns (bool[] memory);
+```
+
+Reads a bool array at `key` from `toml`, returning `defaultValue` if the key does not exist.
+
+#### `readBytesOr`
+
+```solidity
+function readBytesOr(string memory toml, string memory key, bytes memory defaultValue)
+    internal
+    view
+    returns (bytes memory);
+```
+
+Reads a bytes value at `key` from `toml`, returning `defaultValue` if the key does not exist.
+
+#### `readBytesArrayOr`
+
+```solidity
+function readBytesArrayOr(string memory toml, string memory key, bytes[] memory defaultValue)
+    internal
+    view
+    returns (bytes[] memory);
+```
+
+Reads a bytes array at `key` from `toml`, returning `defaultValue` if the key does not exist.
+
+#### `serialize`
+
+```solidity
+function serialize(string memory jsonKey, string memory rootObject) internal returns (string memory);
+```
+
+Serializes a JSON object `rootObject` under `jsonKey` and returns the serialized string.
+
+Values are accumulated as JSON in memory; conversion to TOML happens on `write`.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, bool value) internal returns (string memory);
+```
+
+Serializes a bool `value` under `key` within `jsonKey` and returns the serialized string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, bool[] memory value) internal returns (string memory);
+```
+
+Serializes a bool array `value` under `key` within `jsonKey` and returns the serialized string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, uint256 value) internal returns (string memory);
+```
+
+Serializes a uint256 `value` under `key` within `jsonKey` and returns the serialized string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, uint256[] memory value)
+    internal
+    returns (string memory);
+```
+
+Serializes a uint256 array `value` under `key` within `jsonKey` and returns the serialized string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, int256 value) internal returns (string memory);
+```
+
+Serializes an int256 `value` under `key` within `jsonKey` and returns the serialized string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, int256[] memory value)
+    internal
+    returns (string memory);
+```
+
+Serializes an int256 array `value` under `key` within `jsonKey` and returns the serialized string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, address value) internal returns (string memory);
+```
+
+Serializes an address `value` under `key` within `jsonKey` and returns the serialized string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, address[] memory value)
+    internal
+    returns (string memory);
+```
+
+Serializes an address array `value` under `key` within `jsonKey` and returns the serialized string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, bytes32 value) internal returns (string memory);
+```
+
+Serializes a bytes32 `value` under `key` within `jsonKey` and returns the serialized string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, bytes32[] memory value)
+    internal
+    returns (string memory);
+```
+
+Serializes a bytes32 array `value` under `key` within `jsonKey` and returns the serialized string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, bytes memory value) internal returns (string memory);
+```
+
+Serializes a bytes `value` under `key` within `jsonKey` and returns the serialized string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, bytes[] memory value)
+    internal
+    returns (string memory);
+```
+
+Serializes a bytes array `value` under `key` within `jsonKey` and returns the serialized string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, string memory value) internal returns (string memory);
+```
+
+Serializes a string `value` under `key` within `jsonKey` and returns the serialized string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, string[] memory value)
+    internal
+    returns (string memory);
+```
+
+Serializes a string array `value` under `key` within `jsonKey` and returns the serialized string.
+
+#### `write`
+
+```solidity
+function write(string memory jsonKey, string memory path) internal;
+```
+
+Writes the serialized object `jsonKey` to `path` as a TOML file.
+
+```solidity
+function write(string memory jsonKey, string memory path, string memory valueKey) internal;
+```
+
+Writes the value at `valueKey` from the serialized object `jsonKey` to `path` as a TOML file.
+
+{/* forge-std:end */}
 
 ### See Also
 

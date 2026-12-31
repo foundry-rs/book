@@ -1,0 +1,180 @@
+---
+description: Check secp256k1 points and scalars with forge-std StdSecp256k1.
+outline: 3
+---
+
+## Std Secp256k1
+
+`StdSecp256k1` holds the constants of the secp256k1 curve and helpers for points, scalars and parity. `Test.sol` does not include it, so import it from `forge-std/StdSecp256k1.sol`. For point arithmetic, use the [elliptic curve cheatcodes](/reference/cheatcodes/ec-arithmetic).
+
+### Example
+
+```solidity [test/StdSecp256k1.t.sol]
+// [!include ~/snippets/projects/forge_std/test/StdSecp256k1.t.sol:example]
+```
+
+### Function reference
+
+{/* forge-std:begin StdSecp256k1 */}
+
+#### `A`
+
+```solidity
+uint256 internal constant A = 0x0000000000000000000000000000000000000000000000000000000000000000;
+```
+
+Curve parameter `a = 0`.
+
+#### `B`
+
+```solidity
+uint256 internal constant B = 0x0000000000000000000000000000000000000000000000000000000000000007;
+```
+
+Curve parameter `b = 7`.
+
+#### `P`
+
+```solidity
+uint256 internal constant P = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F;
+```
+
+Field prime `P = 2^256 - 2^32 - 977`. Affine coordinates `(x, y)` are canonically in `[0, P)`.
+
+#### `N`
+
+```solidity
+uint256 internal constant N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141;
+```
+
+Group order `N`. Scalars are canonically in `[0, N)`; private keys in `[1, N)`.
+`Vm.ecMul*` reduces scalars modulo `N`, so any `uint256` scalar is accepted.
+
+#### `GX`
+
+```solidity
+uint256 internal constant GX = 0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798;
+```
+
+X coordinate of generator point (`G`).
+
+#### `GY`
+
+```solidity
+uint256 internal constant GY = 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8;
+```
+
+Y coordinate of generator point (`G`).
+
+#### `isIdentityAffine`
+
+```solidity
+function isIdentityAffine(uint256 x, uint256 y) internal pure returns (bool);
+```
+
+Returns whether the affine point `(x, y)` is the point at infinity `(0, 0)`.
+
+#### `identityAffine`
+
+```solidity
+function identityAffine() internal pure returns (uint256 x, uint256 y);
+```
+
+Returns the secp256k1 point at infinity in affine coordinates as `(0, 0)`.
+
+#### `generatorAffine`
+
+```solidity
+function generatorAffine() internal pure returns (uint256 x, uint256 y);
+```
+
+Returns the secp256k1 generator point `G` in affine coordinates as `(GX, GY)`.
+
+#### `isIdentityProjective`
+
+```solidity
+function isIdentityProjective(uint256 x, uint256 y, uint256 z) internal pure returns (bool);
+```
+
+Returns whether the projective point `(x, y, z)` is the point at infinity.
+
+Homogeneous `(X / Z, Y / Z)`, not Jacobian `(X / Z², Y / Z³)`.
+`Vm` infinity is `(0, y, 0)` with `y != 0 && y < P` (normalized `(0, 1, 0)`).
+
+#### `identityProjective`
+
+```solidity
+function identityProjective() internal pure returns (uint256 x, uint256 y, uint256 z);
+```
+
+Returns the secp256k1 point at infinity in projective coordinates as `(0, 1, 0)`.
+
+#### `generatorProjective`
+
+```solidity
+function generatorProjective() internal pure returns (uint256 x, uint256 y, uint256 z);
+```
+
+Returns the secp256k1 generator point `G` in projective coordinates as `(GX, GY, 1)`.
+
+#### `isOnCurve`
+
+```solidity
+function isOnCurve(uint256 x, uint256 y) internal pure returns (bool);
+```
+
+Returns whether the affine point `(x, y)` is on the curve `y² ≡ x³ + 7 (mod P)`
+with `x` and `y` in `[0, P)`.
+
+Uses `mulmod`/`addmod` for field arithmetic.
+
+#### `isValidScalar`
+
+```solidity
+function isValidScalar(uint256 scalar) internal pure returns (bool);
+```
+
+Returns whether `scalar` is canonically valid (`scalar` in `[0, N)`).
+
+#### `isValidNonZeroScalar`
+
+```solidity
+function isValidNonZeroScalar(uint256 scalar) internal pure returns (bool);
+```
+
+Returns whether `scalar` is a valid non-zero scalar (`scalar` in `[1, N)`).
+
+#### `yParity`
+
+```solidity
+function yParity(uint256 y) internal pure returns (uint256);
+```
+
+Returns `y` parity: `0` if even, `1` if odd.
+
+#### `yParityEthereum`
+
+```solidity
+function yParityEthereum(uint256 y) internal pure returns (uint256);
+```
+
+Returns Ethereum `yParity`: `27` if even, `28` if odd (as used in `ecrecover` / `v`).
+
+#### `yCompressed`
+
+```solidity
+function yCompressed(uint256 y) internal pure returns (uint256);
+```
+
+Returns compressed `y` prefix: `2` if even, `3` if odd (SEC 1 compressed point).
+
+#### `toAddress`
+
+```solidity
+function toAddress(uint256 x, uint256 y) internal pure returns (address addr);
+```
+
+Computes Ethereum address from full public key `(x, y)`
+as `address(uint160(uint256(keccak256(abi.encode(x, y)))))`.
+
+{/* forge-std:end */}

@@ -4,6 +4,12 @@ Forge Standard Library (Forge Std for short) is a collection of helpful contract
 
 Using Forge Std is the preferred way of writing tests with Foundry.
 
+{/* forge-std:begin version */}
+
+The generated function reference describes [forge-std v1.18.0](https://github.com/foundry-rs/forge-std/releases/tag/v1.18.0).
+
+{/* forge-std:end */}
+
 What's included:
 
 - `Vm.sol`: Up-to-date [cheatcodes interface](/reference/cheatcodes/overview#cheatcodes-interface)
@@ -42,6 +48,14 @@ What's included:
   import {Config} from "forge-std/Config.sol";
   ```
 
+  [`LibVariable`](/reference/forge-std/lib-variable.mdx) casts the values it reads to Solidity types.
+
+- [`StdSecp256k1.sol`](/reference/forge-std/std-secp256k1.mdx): Constants and helpers for the secp256k1 curve. `Test.sol` and `Script.sol` do not include it.
+
+  ```solidity
+  import {StdSecp256k1} from "forge-std/StdSecp256k1.sol";
+  ```
+
 ### The `Test` Contract
 
 The `Test` contract in `Test.sol` provides all the essential functionality you need to get started writing tests.
@@ -66,7 +80,10 @@ What's included:
   - [Std Toml](/reference/forge-std/std-toml.mdx): Helpers for parsing and writing TOML.
   - [Std Storage](/reference/forge-std/std-storage.mdx): Utilities for storage manipulation.
   - [Std Math](/reference/forge-std/std-math.mdx): Useful mathematical functions.
-  - [Script Utils](/reference/forge-std/script-utils.mdx): Utility functions which can be accessed in tests and scripts.
+  - [Std Utils](/reference/forge-std/std-utils.mdx): Utility functions which can be accessed in tests and scripts.
+  - [Std Invariant](/reference/forge-std/std-invariant.mdx): Target selection for invariant tests.
+  - [Std Style](/reference/forge-std/std-style.mdx): Colors and styles for console output.
+  - [Std Constants](/reference/forge-std/std-constants.mdx): Well-known addresses and numbers.
   - [Console Logging](/reference/forge-std/console-log.mdx): Console logging functions.
 
 - A cheatcodes instance `vm`, from which you invoke Forge cheatcodes (see [Cheatcodes Reference](/reference/cheatcodes/overview))
@@ -87,7 +104,7 @@ What's included:
   assertEq(dai.balanceOf(alice), 10000e18);
   ```
 
-- Cheatcodes and utility functions that also work in `Script.sol` (see [Script Utils](/reference/forge-std/script-utils.mdx))
+- Cheatcodes and utility functions that also work in `Script.sol` (see [Std Utils](/reference/forge-std/std-utils.mdx) and [Std Cheats](/reference/forge-std/std-cheats.mdx))
 
   ```solidity
   // Compute the address a contract will be deployed at for a given deployer address and nonce
