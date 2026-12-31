@@ -219,11 +219,25 @@ $ forge script script/Deploy.s.sol --debug
 
 ### Debugging transactions with Cast
 
-`cast run --debug` and `cast call --trace --debug` open the same debugger. Without sources, the debugger steps by instruction. Run the command from your project and add `--with-local-artifacts` to map the executed code to your sources:
+`cast run --debug` and `cast call --trace --debug` open the same debugger. Without sources, the debugger steps by instruction.
+
+For contracts verified on Etherscan, set an API key. Cast downloads their sources and compiles them with the verified settings:
+
+```bash
+$ cast run 0x<txhash> --rpc-url $RPC_URL --debug --etherscan-api-key $ETHERSCAN_API_KEY
+```
+
+For contracts of your own project, run the command from the project and add `--with-local-artifacts`:
 
 ```bash
 $ cast run 0x<txhash> --rpc-url $RPC_URL --debug --with-local-artifacts
 ```
+
+The sources of Vyper contracts and of contracts that are only verified on Sourcify aren't loaded. `forge test --debug` and `forge script --debug` only use the sources of your project, also on a fork.
+
+:::note
+Foundry v1.5.0 to v1.11.0 download the sources from Etherscan but don't use them. Use a later version to debug verified contracts.
+:::
 
 ### Exporting a debug session
 
