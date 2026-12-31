@@ -7,8 +7,10 @@ description: Derives a private key from a mnemonic phrase
 ### Signature
 
 ```solidity
-function deriveKey(string calldata mnemonic, uint32 index) external returns (uint256 privateKey);
-function deriveKey(string calldata mnemonic, string calldata derivationPath, uint32 index) external returns (uint256 privateKey);
+function deriveKey(string calldata mnemonic, uint32 index) external pure returns (uint256 privateKey);
+function deriveKey(string calldata mnemonic, string calldata derivationPath, uint32 index) external pure returns (uint256 privateKey);
+function deriveKey(string calldata mnemonic, uint32 index, string calldata language) external pure returns (uint256 privateKey);
+function deriveKey(string calldata mnemonic, string calldata derivationPath, uint32 index, string calldata language) external pure returns (uint256 privateKey);
 ```
 
 ### Description
@@ -18,6 +20,8 @@ Derives a private key from a given mnemonic phrase. A path to a mnemonic file is
 The first signature derives at the derivation path `m/44'/60'/0'/0/{index}`.
 The second signature allows you to specify a custom derivation path.
 
+The mnemonic must be in English unless you pass its `language`.
+
 ### Parameters
 
 | Parameter        | Type     | Description                              |
@@ -25,6 +29,9 @@ The second signature allows you to specify a custom derivation path.
 | `mnemonic`       | `string` | The mnemonic phrase                      |
 | `derivationPath` | `string` | Custom HD derivation path (optional)     |
 | `index`          | `uint32` | The index in the derivation path         |
+| `language`       | `string` | The language of the mnemonic (optional, `english` by default) |
+
+`language` is one of `chinese_simplified`, `chinese_traditional`, `czech`, `english`, `french`, `italian`, `japanese`, `korean`, `portuguese`, or `spanish`.
 
 ### Returns
 

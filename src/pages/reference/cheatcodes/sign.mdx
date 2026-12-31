@@ -7,8 +7,10 @@ description: Signs a digest with a private key, returning (v, r, s)
 ### Signature
 
 ```solidity
-function sign(uint256 privateKey, bytes32 digest) external returns (uint8 v, bytes32 r, bytes32 s);
-function sign(Wallet memory wallet, bytes32 digest) external returns (uint8 v, bytes32 r, bytes32 s);
+function sign(uint256 privateKey, bytes32 digest) external pure returns (uint8 v, bytes32 r, bytes32 s);
+function sign(Wallet memory wallet, bytes32 digest) external pure returns (uint8 v, bytes32 r, bytes32 s);
+function sign(bytes32 digest) external pure returns (uint8 v, bytes32 r, bytes32 s);
+function sign(address signer, bytes32 digest) external pure returns (uint8 v, bytes32 r, bytes32 s);
 ```
 
 ### Description
@@ -17,12 +19,18 @@ Signs a digest `digest` with a private key `privateKey` or [`Wallet`](/reference
 
 This is useful for testing functions that take signed data and perform an `ecrecover` to verify the signer.
 
+In a script, you can also sign with a wallet passed on the command line, for example with `--private-key`:
+
+- With only `digest`, the signer provided to the script is used. If `--sender` is set, the matching unlocked signer is used; otherwise exactly one signer must be available. Reverts if this is ambiguous.
+- With `signer`, the unlocked script wallet with that address is used. Reverts if no unlocked signer matches.
+
 ### Parameters
 
 | Parameter    | Type      | Description                          |
 |--------------|-----------|--------------------------------------|
 | `privateKey` | `uint256` | The private key to sign with         |
 | `wallet`     | `Wallet`  | A Wallet struct containing the private key |
+| `signer`     | `address` | Address of an unlocked script wallet |
 | `digest`     | `bytes32` | The message digest to sign           |
 
 ### Returns

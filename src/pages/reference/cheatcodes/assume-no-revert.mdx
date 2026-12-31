@@ -7,7 +7,17 @@ description: Discards fuzz inputs if the next call reverts
 ### Signature
 
 ```solidity
-function assumeNoRevert() external;
+function assumeNoRevert() external pure;
+function assumeNoRevert(PotentialRevert calldata potentialRevert) external pure;
+function assumeNoRevert(PotentialRevert[] calldata potentialReverts) external pure;
+```
+
+```solidity
+struct PotentialRevert {
+    address reverter;  // Contract that reverts, or address(0) for any contract
+    bool partialMatch; // Whether to compare only the first 4 bytes, usually the error selector
+    bytes revertData;  // The expected revert data
+}
 ```
 
 ### Description
@@ -15,6 +25,8 @@ function assumeNoRevert() external;
 The fuzzer will discard the current fuzz inputs and start a new fuzz run if the **next call** reverts.
 
 This is useful when testing functions that have input validation, allowing the fuzzer to automatically find valid inputs.
+
+Pass a `PotentialRevert` to discard the inputs only if the call reverts for that reason, or an array to accept any of several reasons. Any other revert is passed on, so it fails the test unless the test catches it.
 
 ### Examples
 
@@ -36,6 +48,38 @@ function doSomething(uint256 amount) public {
 ```
 
 :::
+
+#### Discard only specific reverts
+
+```solidity [test/AssumeNoRevertReason.t.sol]
+import {Test} from "forge-std/Test.sol";
+import {VmSafe} from "forge-std/Vm.sol";
+
+contract Vault {
+    error AmountTooLow(uint256 amount);
+
+    function deposit(uint256 amount) external pure returns (uint256) {
+        if (amount < 100) revert AmountTooLow(amount);
+        return amount;
+    }
+}
+
+contract AssumeNoRevertReasonTest is Test {
+    Vault vault = new Vault();
+
+    function testDeposit(uint256 amount) public view {
+        // Discard inputs that revert with `AmountTooLow`, whatever its argument is.
+        vm.assumeNoRevert(
+            VmSafe.PotentialRevert({
+                reverter: address(vault),
+                partialMatch: true,
+                revertData: abi.encodeWithSelector(Vault.AmountTooLow.selector)
+            })
+        );
+        assertGe(vault.deposit(amount), 100);
+    }
+}
+```
 
 ### Gotchas
 

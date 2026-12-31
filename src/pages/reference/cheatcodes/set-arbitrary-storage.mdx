@@ -8,6 +8,7 @@ description: Makes the storage of an address fully symbolic
 
 ```solidity
 function setArbitraryStorage(address target) external;
+function setArbitraryStorage(address target, bool overwrite) external;
 ```
 
 ### Description
@@ -16,11 +17,14 @@ Makes the storage of the given address fully symbolic. Any subsequent `SLOAD` to
 
 If the storage slot is explicitly written (before or after first load), then the written value is returned instead.
 
+Slots that already hold a nonzero value keep it. Set `overwrite` to `true` to also replace these values with arbitrary ones when the contract first reads them.
+
 ### Parameters
 
 | Parameter | Type      | Description                           |
 |-----------|-----------|---------------------------------------|
 | `target`  | `address` | The address to set arbitrary storage on |
+| `overwrite` | `bool` | Whether to replace existing nonzero values (optional, `false` by default) |
 
 ### Examples
 
@@ -65,6 +69,12 @@ contract Counter {
 
 :::warning
 Contracts with arbitrary storage cannot be targets of [`copyStorage`](/reference/cheatcodes/copy-storage).
+:::
+
+:::note
+With `overwrite` set to `true`:
+- A value that the contract writes to a slot before it first reads that slot is replaced too. A value written with [`store`](/reference/cheatcodes/store) after `setArbitraryStorage` is kept.
+- [`load`](/reference/cheatcodes/load) does not replace a value. It returns the existing nonzero value until the contract reads the slot.
 :::
 
 ### Related Cheatcodes
