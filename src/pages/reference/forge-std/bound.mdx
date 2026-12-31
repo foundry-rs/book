@@ -3,7 +3,11 @@
 ### Signature
 
 ```solidity
-function bound(uint256 x, uint256 min, uint256 max) public returns (uint256 result);
+function bound(uint256 x, uint256 min, uint256 max) internal pure returns (uint256 result);
+```
+
+```solidity
+function bound(int256 x, int256 min, int256 max) internal pure returns (int256 result);
 ```
 
 ### Description
