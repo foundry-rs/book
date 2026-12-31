@@ -16,7 +16,9 @@ function verbosity() external view returns (uint8 level);
 
 ### Description
 
-Returns the verbosity level of the running `forge` command, so a test or script can print extra detail only when the user asked for it. The level is the number of `-v` flags on the command line. Without `-v` flags, it is the [`verbosity`](/config/reference/testing#verbosity) setting from `foundry.toml`, which defaults to `0`. `FOUNDRY_VERBOSITY` sets a minimum: with `FOUNDRY_VERBOSITY=3`, `forge test -v` returns `3` and `forge test -vvvv` returns `4`.
+Returns the verbosity level of the running `forge` command, so a test or script can print extra detail only when the user asked for it. The level is the number of `-v` flags on the command line. Without `-v` flags, it is the [`verbosity`](/config/reference/testing#verbosity) setting from `foundry.toml` or `FOUNDRY_VERBOSITY`, which defaults to `0`.
+
+In v1.11.0, `FOUNDRY_VERBOSITY` sets a minimum instead: with `FOUNDRY_VERBOSITY=3`, `forge test -v` returns `3` and `forge test -vvvv` returns `4`. In a [nightly build](/introduction/installation) newer than December 24, 2026, `forge test -v` returns `1`.
 
 With no `verbosity` setting:
 
