@@ -38,37 +38,21 @@ jobs:
         run: forge test -vvv
 ```
 
-#### With caching
+#### Caching
 
-Speed up CI by caching dependencies:
+`foundry-toolchain` caches `~/.foundry/cache` between runs by default. The folder holds the [RPC responses of fork tests](#caching-rpc-responses) and the data fetched from block explorers. It doesn't hold your dependencies or build output.
+
+The action saves the cache when the job succeeds and restores the latest one saved by the same job. To share it between jobs, give them the same key prefix:
 
 ```yaml [.github/workflows/test.yml]
-name: Tests
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Install Foundry
-        uses: foundry-rs/foundry-toolchain@v1
-        with:
-          cache: true
-
-      - name: Build
-        run: forge build
-
-      - name: Run tests
-        run: forge test -vvv
+- name: Install Foundry
+  uses: foundry-rs/foundry-toolchain@v1
+  with:
+    cache-key: foundry-${{ github.job }}-${{ github.sha }}
+    cache-restore-keys: foundry-
 ```
+
+Set `cache: false` to turn caching off.
 
 #### Using a CI profile
 
@@ -159,6 +143,29 @@ mainnet = "${ETH_RPC_URL}"
 ```
 
 `ETH_RPC_URL` must be set whenever you run tests with the `ci` profile.
+
+#### Caching RPC responses
+
+Forge stores the state that fork tests read by chain and block. Pin the fork block so that later runs reuse it and send fewer requests to your RPC provider:
+
+```toml [foundry.toml]
+[profile.ci]
+eth_rpc_url = "mainnet"
+fork_block_number = 22000000
+```
+
+If a test selects the fork itself, pass the block there: `vm.createSelectFork("mainnet", 22_000_000)`. A fork of the latest block finds nothing in the cache once the chain has moved on.
+
+Fuzz tests read different state for each input. To reuse the cache for fuzz tests on a fork, set a fixed seed, which makes every run test the same inputs:
+
+```yaml [.github/workflows/test.yml]
+- name: Run fork tests
+  run: forge test -vvv
+  env:
+    FOUNDRY_PROFILE: ci
+    FOUNDRY_FUZZ_SEED: "0x1"
+    ETH_RPC_URL: ${{ secrets.ETH_RPC_URL }}
+```
 
 ### Coverage reports
 
