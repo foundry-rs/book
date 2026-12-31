@@ -73,6 +73,35 @@ Create `.vscode/settings.json` in your project:
 }
 ```
 
+#### Run tests
+
+To run tests without leaving the editor, add two tasks to your project:
+
+```json [.vscode/tasks.json]
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "forge test: open file",
+      "type": "shell",
+      "command": "forge",
+      "args": ["test", "--match-path", "${relativeFile}"],
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "forge test: selected name",
+      "type": "shell",
+      "command": "forge",
+      "args": ["test", "--match-test", "${selectedText}"],
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}
+```
+
+Open a test file and run **Tasks: Run Test Task** from the Command Palette. To run a single test, select its name, then choose the second task with **Tasks: Run Task**. The tasks need the folder that contains `foundry.toml` to be the workspace folder.
 
 ### Zed
 
