@@ -35,8 +35,12 @@ An absolute path is used directly. A relative path is resolved from the current 
 When resolving configuration values, Foundry considers the following sources in ascending priority order (later sources override earlier ones):
 
 1. Default values
-2. `foundry.toml` (or the file specified by `FOUNDRY_CONFIG`)
-3. Environment variables prefixed with `FOUNDRY_` or `DAPP_`
+2. The global `~/.foundry/foundry.toml`
+3. The project's `foundry.toml` (or the file specified by `FOUNDRY_CONFIG`)
+4. Environment variables prefixed with `FOUNDRY_` or `DAPP_`
+5. Command-line flags, such as `--optimizer-runs`
+
+In v1.11.0, the environment variables override most flags instead. Flags override them in a [nightly build](/introduction/installation) newer than December 24, 2026.
 
 To view the fully resolved configuration, run:
 
@@ -54,7 +58,7 @@ These variables are ignored:
 - `FOUNDRY_FS_PERMISSIONS`, `DAPP_FS_PERMISSIONS`, `DAPP_TEST_FS_PERMISSIONS`
 - `DAPP_TEST_CACHE` (use `FOUNDRY_CACHE` or `DAPP_CACHE`)
 
-Keys inside a section, such as `fuzz.runs`, only have a `FOUNDRY_` form: `FOUNDRY_FUZZ_RUNS`.
+Keys inside a section, such as `fmt.line_length`, only have a `FOUNDRY_` form: `FOUNDRY_FMT_LINE_LENGTH`. The exceptions are `DAPP_TEST_FUZZ_RUNS` and `DAPP_TEST_DEPTH`, described below.
 
 Some variables have their own names or rules. The `Environment` line of each key lists the names it accepts. For example:
 
