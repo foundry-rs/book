@@ -134,6 +134,7 @@ Type `!help` to see available commands.
 
 ## Next steps
 
+- [Look up common commands and cheatcodes](/introduction/cheatsheet)
 - [Write your first tests](/forge/testing)
 - [Test against mainnet state](/guides/fork-testing)
 - [Deploy and verify a contract](/guides/deploying-contracts)
