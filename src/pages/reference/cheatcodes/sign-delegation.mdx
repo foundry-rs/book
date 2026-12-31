@@ -183,6 +183,7 @@ contract SignDelegationScript is Script {
     function run() external {
         vm.broadcast(DEPLOYER_PK);
         implementation = new SimpleDelegateContract();
+        vm.broadcast(DEPLOYER_PK);
         token = new ERC20(ALICE_ADDRESS);
 
         SimpleDelegateContract.Call[] memory calls = new SimpleDelegateContract.Call[](1);

@@ -39,7 +39,7 @@ function testGetNonce() public {
 
 ```solidity [test/GetNonceWallet.t.sol]
 function testGetNonceWallet() public {
-    Wallet memory alice = vm.createWallet("alice");
+    Vm.Wallet memory alice = vm.createWallet("alice");
     uint64 nonce = vm.getNonce(alice);
     assertEq(nonce, 0);
 }

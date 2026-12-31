@@ -57,7 +57,7 @@ Get keys from array of tables:
 
 ```solidity [test/ParseTomlKeys.t.sol]
 string memory toml = '[[root_key]]\n a = 1\n b = 2';
-string[] memory keys = vm.parseTomlKeys(toml, ".root_key.0"); // ["a", "b"]
+string[] memory keys = vm.parseTomlKeys(toml, ".root_key[0]"); // ["a", "b"]
 ```
 
 ### Related Cheatcodes

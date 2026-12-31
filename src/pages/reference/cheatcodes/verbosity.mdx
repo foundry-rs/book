@@ -5,7 +5,7 @@ description: Returns the verbosity level forge was started with
 ## `verbosity`
 
 :::note
-Not in v1.10.1. Available in nightly builds from 2026-11-29 ([foundry#18691](https://github.com/foundry-rs/foundry/pull/18691)). Builds without [foundry#18939](https://github.com/foundry-rs/foundry/pull/18939) ignore the `verbosity` setting and count only `-v` flags. forge-std 1.17.0 does not declare it yet, so the example uses its own interface.
+Available since v1.11.0 ([foundry#18691](https://github.com/foundry-rs/foundry/pull/18691)). forge-std declares it since v1.18.0. The example uses its own interface, so it needs no dependencies.
 :::
 
 ### Signature
@@ -17,6 +17,8 @@ function verbosity() external view returns (uint8 level);
 ### Description
 
 Returns the verbosity level of the running `forge` command, so a test or script can print extra detail only when the user asked for it. The level is the number of `-v` flags on the command line. Without `-v` flags, it is the [`verbosity`](/config/reference/testing#verbosity) setting from `foundry.toml` or `FOUNDRY_VERBOSITY`, which defaults to `0`.
+
+In v1.11.0, `FOUNDRY_VERBOSITY` sets a minimum instead: with `FOUNDRY_VERBOSITY=3`, `forge test -v` returns `3` and `forge test -vvvv` returns `4`. In a [nightly build](/introduction/installation) newer than December 24, 2026, `forge test -v` returns `1`.
 
 With no `verbosity` setting:
 
@@ -37,7 +39,7 @@ With `verbosity = 2` in `foundry.toml`, `forge test` returns `2` and `forge test
 
 | Name    | Type    | Description                                                     |
 |---------|---------|-----------------------------------------------------------------|
-| `level` | `uint8` | Number of `-v` flags, or the `verbosity` setting without them   |
+| `level` | `uint8` | The verbosity level                                             |
 
 ### Examples
 

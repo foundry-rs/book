@@ -5,7 +5,7 @@ description: Signs a digest as a Tempo configurable account with its owners' key
 ## `signConfigurableAccount`
 
 :::note
-Available since v1.10.0 ([foundry#18408](https://github.com/foundry-rs/foundry/pull/18408)). forge-std 1.17.0 does not declare it yet, so the example uses its own interface. The examples verify signatures with the Tempo T14 precompiles, so the project sets `network = "tempo"` and `hardfork = "tempo:T14"` in `foundry.toml`.
+Available since v1.10.0 ([foundry#18408](https://github.com/foundry-rs/foundry/pull/18408)). forge-std declares it since v1.18.0. The example uses its own interface, so it needs no dependencies. The examples verify signatures with the Tempo T14 precompiles, so the project sets `network = "tempo"` and `hardfork = "tempo:T14"` in `foundry.toml`.
 :::
 
 ### Signature

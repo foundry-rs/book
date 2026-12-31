@@ -91,7 +91,7 @@ Delegate calls cannot be pranked from an EOA. Use a contract as the prank source
 :::
 
 :::warning
-Always call [`stopPrank`](/reference/cheatcodes/stop-prank) when done to avoid affecting subsequent tests.
+Call [`stopPrank`](/reference/cheatcodes/stop-prank) when done, or the prank also applies to the later calls in the same test. A prank started in one test does not affect other tests, but a prank started in `setUp` stays active in every test of the contract.
 :::
 
 ### Related Cheatcodes

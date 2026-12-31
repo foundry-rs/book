@@ -50,7 +50,7 @@ assertEq(alice, signer); // [PASS]
 The Wallet overload uses the wallet's private key to sign the digest:
 
 ```solidity [test/Sign.t.sol]
-Wallet memory alice = vm.createWallet("alice");
+Vm.Wallet memory alice = vm.createWallet("alice");
 bytes32 hash = keccak256("Signed by Alice");
 (uint8 v, bytes32 r, bytes32 s) = vm.sign(alice, hash);
 address signer = ecrecover(hash, v, r, s);
@@ -59,13 +59,17 @@ assertEq(alice.addr, signer); // [PASS]
 
 #### Testing signature verification
 
+This example uses OpenZeppelin Contracts v5:
+
 :::code-group
 
 ```solidity [test/SigningExample.t.sol]
-import { ECDSA } from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+import { Test } from "forge-std/Test.sol";
+import { MessageHashUtils } from "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
+import { SigningExample } from "../src/SigningExample.sol";
 
 contract SigningExampleTest is Test {
-    using ECDSA for bytes32;
+    using MessageHashUtils for bytes32;
 
     SigningExample public signingExample;
     uint256 internal userPrivateKey;
@@ -102,12 +106,17 @@ contract SigningExampleTest is Test {
 ```
 
 ```solidity [src/SigningExample.sol]
+import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";
 import { ECDSA } from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+import { MessageHashUtils } from "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
 
 contract SigningExample is Ownable {
     using ECDSA for bytes32;
+    using MessageHashUtils for bytes32;
 
     address public systemAddress;
+
+    constructor() Ownable(msg.sender) {}
 
     function setSystemAddress(address _address) external onlyOwner {
         systemAddress = _address;
