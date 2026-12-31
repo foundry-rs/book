@@ -73,7 +73,10 @@ export const guidesSidebar: Sidebar = {
     },
     {
       text: "Migrations",
-      items: [{ text: "Foundry v1.0", link: "/guides/migrations/foundry-v1" }],
+      items: [
+        { text: "Foundry v1.0", link: "/guides/migrations/foundry-v1" },
+        { text: "Migrate from Hardhat", link: "/guides/migrations/hardhat" },
+      ],
     },
   ],
 };

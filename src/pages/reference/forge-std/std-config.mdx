@@ -1,3 +1,8 @@
+---
+description: Read and write multi-chain TOML configuration files with forge-std StdConfig.
+outline: 3
+---
+
 ## StdConfig
 
 `StdConfig` is a powerful contract that provides bidirectional (read/write) configuration management for Solidity tests and scripts. It parses TOML configuration files, automatically resolves environment variables, and provides type-safe access to configuration values.
@@ -6,7 +11,6 @@
 
 ```solidity
 import {StdConfig} from "forge-std/StdConfig.sol";
-import {Variable, LibVariable} from "forge-std/LibVariable.sol";
 ```
 
 ### Direct Usage
@@ -15,8 +19,6 @@ While typically used through the `Config` abstract contract, you can instantiate
 
 ```solidity
 contract MyTest is Test {
-    using LibVariable for Variable;
-
     StdConfig config;
 
     function setUp() public {
@@ -55,18 +57,10 @@ Where:
 - `<chain>` is either a chain ID (uint) or a valid chain alias
 - `<type>` must be one of: `bool`, `address`, `uint`, `int`, `bytes32`, `string`, `bytes`
 
-### Getter Functions
+### Reading values
 
-#### `get`
+`get` returns a `Variable`, which you cast with [`LibVariable`](/reference/forge-std/lib-variable). Without a chain ID, it reads the values of the current fork's chain:
 
-Retrieves a variable as a generic `Variable` container that must be cast to the appropriate type.
-
-```solidity
-function get(uint256 chainId, string memory key) public view returns (Variable memory)
-function get(string memory key) public view returns (Variable memory)
-```
-
-**Example:**
 ```solidity
 // With explicit chain ID
 uint256 value = config.get(1, "important_number").toUint256();
@@ -76,89 +70,9 @@ vm.selectFork(forkOf[1]);
 address weth = config.get("weth").toAddress();
 ```
 
-#### `getRpcUrl`
+### Writing values
 
-Returns the RPC URL for a specific chain.
-
-```solidity
-function getRpcUrl(uint256 chainId) public view returns (string memory)
-function getRpcUrl() public view returns (string memory)
-```
-
-#### `getChainIds`
-
-Returns all configured chain IDs.
-
-```solidity
-function getChainIds() public view returns (uint256[] memory)
-```
-
-### Setter Functions
-
-All setter methods update the in-memory state and optionally write changes back to the TOML file. Writing to the file is only possible in scripts.
-
-#### `set`
-
-Sets a value for a given key. Overloaded for all supported types and their arrays.
-
-```solidity
-// Single values
-function set(uint256 chainId, string memory key, bool value) public
-function set(uint256 chainId, string memory key, address value) public
-function set(uint256 chainId, string memory key, uint256 value) public
-function set(uint256 chainId, string memory key, int256 value) public
-function set(uint256 chainId, string memory key, bytes32 value) public
-function set(uint256 chainId, string memory key, string memory value) public
-function set(uint256 chainId, string memory key, bytes memory value) public
-
-// Arrays
-function set(uint256 chainId, string memory key, bool[] memory values) public
-function set(uint256 chainId, string memory key, address[] memory values) public
-// ... and so on for all types
-```
-
-There are also variants without `chainId` that use the current fork's chain ID.
-
-#### `writeUpdatesBackToFile`
-
-Enables or disables automatic writing to the TOML file. Enabling it outside a script reverts with `WriteToFileInForbiddenCtxt()`.
-
-```solidity
-function writeUpdatesBackToFile(bool enabled) public
-```
-
-### Type Conversion with LibVariable
-
-The `LibVariable` library provides safe type conversion for `Variable` structs:
-
-#### Single Value Conversions
-
-```solidity
-variable.toBool()        // Returns bool
-variable.toAddress()     // Returns address
-variable.toUint256()     // Returns uint256
-variable.toUint128()     // Returns uint128 (with overflow check)
-variable.toUint64()      // Returns uint64 (with overflow check)
-variable.toUint32()      // Returns uint32 (with overflow check)
-variable.toUint16()      // Returns uint16 (with overflow check)
-variable.toUint8()       // Returns uint8 (with overflow check)
-variable.toInt256()      // Returns int256
-variable.toInt128()      // Returns int128 (with overflow check)
-// ... similar for other int sizes
-variable.toBytes32()     // Returns bytes32
-variable.toString()      // Returns string
-variable.toBytes()       // Returns bytes
-```
-
-#### Array Conversions
-
-```solidity
-variable.toBoolArray()       // Returns bool[]
-variable.toAddressArray()    // Returns address[]
-variable.toUint256Array()    // Returns uint256[]
-variable.toUint128Array()    // Returns uint128[] (with overflow checks)
-// ... and so on for all types
-```
+`set` has overloads for all supported types and their arrays, with and without a chain ID. It updates the value in memory. To write it back to the TOML file as well, pass `true` to the constructor or call `writeUpdatesBackToFile(true)`. Both revert with `WriteToFileInForbiddenCtxt()` outside a script.
 
 ### Environment Variable Resolution
 
@@ -186,8 +100,6 @@ This test reads the `config.toml` file from the [Config page](/reference/forge-s
 
 ```solidity
 contract ConfigExample is Test {
-    using LibVariable for Variable;
-
     StdConfig config;
 
     function setUp() public {
@@ -247,6 +159,359 @@ StdConfig and LibVariable provide comprehensive error messages:
 - `ChainNotInitialized(chainId)`: Chain not found in configuration
 - `MissingRpcEndpoint(chainId)`: The chain has no `endpoint_url` and no matching `[rpc_endpoints]` entry
 - `WriteToFileInForbiddenCtxt()`: Writing to the file was enabled outside a script
+
+### Function reference
+
+{/* forge-std:begin StdConfig */}
+
+#### `constructor`
+
+```solidity
+constructor(string memory configFilePath, bool writeToFile);
+```
+
+Reads the TOML file and iterates through each top-level key, which is
+assumed to be a chain name or ID. For each chain, it caches its RPC
+endpoint and all variables defined in typed sub-tables like `[<chain>.<type>]`,
+where type must be: `bool`, `address`, `bytes32`, `uint`, `int`, `string`, or `bytes`.
+The constructor attempts to parse each variable first as a single value,
+and if that fails, as an array of that type. If a variable cannot be
+parsed as either, the constructor will revert with an error.
+
+- `configFilePath`: The local path to the TOML configuration file.
+- `writeToFile`: Whether to write updates back to the TOML file. Only for scripts.
+
+#### `writeUpdatesBackToFile`
+
+```solidity
+function writeUpdatesBackToFile(bool enabled) public;
+```
+
+Enable or disable automatic writing to the TOML file on `set`.
+Can only be enabled when scripting.
+
+#### `resolveChainId`
+
+```solidity
+function resolveChainId(string memory aliasOrId) public view returns (uint256);
+```
+
+Resolves a chain alias or a chain id string to its numerical chain id.
+
+It first attempts to parse the input as a number. If that fails, it uses `vm.getChain` to resolve a named alias.
+Reverts if the alias is not valid or not a number.
+
+- `aliasOrId`: The string representing the chain alias (i.e. "mainnet") or a numerical ID (i.e. "1").
+- Returns: The numerical chain ID.
+
+#### `get`
+
+```solidity
+function get(uint256 chain_id, string memory key) public view returns (Variable memory);
+```
+
+Reads a variable for a given chain id and key, and returns it in a generic container.
+The caller should use `LibVariable` to safely coerce the type.
+Example: `uint256 myVar = config.get("my_key").toUint256();`
+
+- `chain_id`: The chain ID to read from.
+- `key`: The key of the variable to retrieve.
+- Returns: `Variable` struct containing the type and the ABI-encoded value.
+
+```solidity
+function get(string memory key) public view returns (Variable memory);
+```
+
+Reads a variable for the current chain and a given key, and returns it in a generic container.
+The caller should use `LibVariable` to safely coerce the type.
+Example: `uint256 myVar = config.get("my_key").toUint256();`
+
+- `key`: The key of the variable to retrieve.
+- Returns: `Variable` struct containing the type and the ABI-encoded value.
+
+#### `exists`
+
+```solidity
+function exists(uint256 chain_id, string memory key) public view returns (bool);
+```
+
+Checks the existence of a variable for a given chain ID and key, and returns a boolean.
+Example: `bool hasKey = config.exists(1, "my_key");`
+
+- `chain_id`: The chain ID to check.
+- `key`: The variable key name.
+- Returns: `bool` indicating whether a variable with the given key exists.
+
+```solidity
+function exists(string memory key) public view returns (bool);
+```
+
+Checks the existence of a variable for the current chain id and a given key, and returns a boolean.
+Example: `bool hasKey = config.exists("my_key");`
+
+- `key`: The variable key name.
+- Returns: `bool` indicating whether a variable with the given key exists.
+
+#### `getChainIds`
+
+```solidity
+function getChainIds() public view returns (uint256[] memory);
+```
+
+Returns the numerical chain ids for all configured chains.
+
+#### `getRpcUrl`
+
+```solidity
+function getRpcUrl(uint256 chainId) public view returns (string memory);
+```
+
+Reads the RPC URL for a specific chain id.
+
+Reverts with `MissingRpcEndpoint` if the chain was configured without an
+endpoint. Loading such a chain is allowed, since its config values are
+still usable; only asking for the endpoint is an error.
+
+```solidity
+function getRpcUrl() public view returns (string memory);
+```
+
+Reads the RPC URL for the current chain.
+
+#### `set`
+
+```solidity
+function set(uint256 chainId, string memory key, bool value) public;
+```
+
+Sets a boolean value for a given key and chain ID.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(string memory key, bool value) public;
+```
+
+Sets a boolean value for a given key on the current chain.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(uint256 chainId, string memory key, address value) public;
+```
+
+Sets an address value for a given key and chain ID.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(string memory key, address value) public;
+```
+
+Sets an address value for a given key on the current chain.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(uint256 chainId, string memory key, bytes32 value) public;
+```
+
+Sets a bytes32 value for a given key and chain ID.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(string memory key, bytes32 value) public;
+```
+
+Sets a bytes32 value for a given key on the current chain.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(uint256 chainId, string memory key, uint256 value) public;
+```
+
+Sets a uint256 value for a given key and chain ID.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(string memory key, uint256 value) public;
+```
+
+Sets a uint256 value for a given key on the current chain.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(uint256 chainId, string memory key, int256 value) public;
+```
+
+Sets an int256 value for a given key and chain ID.
+
+```solidity
+function set(string memory key, int256 value) public;
+```
+
+Sets an int256 value for a given key on the current chain.
+
+```solidity
+function set(uint256 chainId, string memory key, string memory value) public;
+```
+
+Sets a string value for a given key and chain ID.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(string memory key, string memory value) public;
+```
+
+Sets a string value for a given key on the current chain.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(uint256 chainId, string memory key, bytes memory value) public;
+```
+
+Sets a bytes value for a given key and chain ID.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(string memory key, bytes memory value) public;
+```
+
+Sets a bytes value for a given key on the current chain.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(uint256 chainId, string memory key, bool[] memory value) public;
+```
+
+Sets a boolean array for a given key and chain ID.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(string memory key, bool[] memory value) public;
+```
+
+Sets a boolean array for a given key on the current chain.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(uint256 chainId, string memory key, address[] memory value) public;
+```
+
+Sets an address array for a given key and chain ID.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(string memory key, address[] memory value) public;
+```
+
+Sets an address array for a given key on the current chain.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(uint256 chainId, string memory key, bytes32[] memory value) public;
+```
+
+Sets a bytes32 array for a given key and chain ID.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(string memory key, bytes32[] memory value) public;
+```
+
+Sets a bytes32 array for a given key on the current chain.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(uint256 chainId, string memory key, uint256[] memory value) public;
+```
+
+Sets a uint256 array for a given key and chain ID.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(string memory key, uint256[] memory value) public;
+```
+
+Sets a uint256 array for a given key on the current chain.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(uint256 chainId, string memory key, int256[] memory value) public;
+```
+
+Sets a int256 array for a given key and chain ID.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(string memory key, int256[] memory value) public;
+```
+
+Sets a int256 array for a given key on the current chain.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(uint256 chainId, string memory key, string[] memory value) public;
+```
+
+Sets a string array for a given key and chain ID.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(string memory key, string[] memory value) public;
+```
+
+Sets a string array for a given key on the current chain.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(uint256 chainId, string memory key, bytes[] memory value) public;
+```
+
+Sets a bytes array for a given key and chain ID.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+```solidity
+function set(string memory key, bytes[] memory value) public;
+```
+
+Sets a bytes array for a given key on the current chain.
+
+Sets the cached value in storage and writes the change back to the TOML file if `autoWrite` is enabled.
+
+#### Errors
+
+```solidity
+error AlreadyInitialized(string key);
+error InvalidChainKey(string aliasOrId);
+error ChainNotInitialized(uint256 chainId);
+error UnableToParseVariable(string key);
+error WriteToFileInForbiddenCtxt();
+error MissingRpcEndpoint(uint256 chainId);
+```
+
+{/* forge-std:end */}
 
 ### See Also
 

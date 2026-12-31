@@ -122,6 +122,29 @@ or duplicate claims; it warns about fallback keys. Add `--foundry /path/to/found
 compare the snapshot with that checkout. The weekly update workflow imports the revision matching
 its installed Forge binary.
 
+### Forge-std reference
+
+The function reference in `src/pages/reference/forge-std/` is generated from the NatSpec of the
+latest forge-std release. Fix a description or signature in forge-std. To import a checkout by
+hand, build its AST first:
+
+```bash
+$ (cd /path/to/forge-std && forge build src --ast)
+$ vp run import:forge-std -- --forge-std /path/to/forge-std
+```
+
+The importer owns every region between `{/* forge-std:begin <name> */}` and
+`{/* forge-std:end */}`, and `scripts/forge-std-reference.json`, the snapshot of the imported
+release. A region is named after one contract or library; the `version` region states the imported
+release. Authored prose outside regions is yours to edit. A function with a handwritten page, one
+titled `` ## `name` ``, links to that page. Functions are H4 headings, so set `outline: 3` in the
+frontmatter of a page with a region to list them in its outline.
+
+Run `vp run import:forge-std -- --check` to fail offline on stale pages, unknown or duplicate
+regions, and contracts without a region. When a new forge-std library warns about a missing
+region, add one to a page, then run `vp run import:forge-std` without `--forge-std`. The weekly
+update workflow imports the latest release.
+
 ### Source snippets
 
 Put runnable Solidity examples under `src/snippets/projects/` and include them

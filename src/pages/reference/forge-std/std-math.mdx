@@ -1,5 +1,75 @@
+---
+description: Compute absolute values and differences of integers with forge-std stdMath.
+outline: 3
+---
+
 ## Std Math
 
-- [`abs`](/reference/forge-std/abs.mdx)
-- [`delta`](/reference/forge-std/delta.mdx)
-- [`percentDelta`](/reference/forge-std/percentDelta.mdx)
+`stdMath` computes absolute values, differences and percentage differences of integers. Import it from `forge-std/Test.sol`, `forge-std/Script.sol` or `forge-std/StdMath.sol`.
+
+### Function reference
+
+{/* forge-std:begin stdMath */}
+
+#### `abs`
+
+```solidity
+function abs(int256 a) internal pure returns (uint256);
+```
+
+Computes the absolute value of a signed integer.
+
+- `a`: The signed integer to compute the absolute value of.
+- Returns: The absolute value as an unsigned integer.
+
+See [`abs`](/reference/forge-std/abs) for examples.
+
+#### `delta`
+
+```solidity
+function delta(uint256 a, uint256 b) internal pure returns (uint256);
+```
+
+Computes the absolute difference between two unsigned integers.
+
+- `a`: The first unsigned integer.
+- `b`: The second unsigned integer.
+- Returns: The absolute difference between `a` and `b`.
+
+```solidity
+function delta(int256 a, int256 b) internal pure returns (uint256);
+```
+
+Computes the absolute difference between two signed integers.
+
+- `a`: The first signed integer.
+- `b`: The second signed integer.
+- Returns: The absolute difference between `a` and `b`.
+
+See [`delta`](/reference/forge-std/delta) for examples.
+
+#### `percentDelta`
+
+```solidity
+function percentDelta(uint256 a, uint256 b) internal pure returns (uint256);
+```
+
+Computes the percentage difference between two unsigned integers, scaled by 1e18.
+
+- `a`: The value to compare.
+- `b`: The reference value (divisor). Must not be zero.
+- Returns: The percentage difference scaled by 1e18 (1e18 represents 100%).
+
+```solidity
+function percentDelta(int256 a, int256 b) internal pure returns (uint256);
+```
+
+Computes the percentage difference between two signed integers, scaled by 1e18.
+
+- `a`: The value to compare.
+- `b`: The reference value (divisor). Its absolute value must not be zero.
+- Returns: The percentage difference scaled by 1e18 (1e18 represents 100%).
+
+See [`percentDelta`](/reference/forge-std/percentDelta) for examples.
+
+{/* forge-std:end */}

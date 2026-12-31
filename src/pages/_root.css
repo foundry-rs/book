@@ -1,3 +1,8 @@
 @import "tailwindcss" important;
 
 @source "./";
+
+/* Vocs gives blank lines a height in highlighted code blocks, but not in plain-text ones. */
+pre code .line > span:only-child:empty::before {
+  content: " ";
+}
