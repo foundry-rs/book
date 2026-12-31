@@ -42,29 +42,38 @@ The `CallerMode` enum indicates if there is an active caller modification and th
 
 ### Examples
 
+Each test sets one caller modification, because a [`prank`](/reference/cheatcodes/prank) cannot be replaced before a call uses it, and a prank and a broadcast cannot be active together:
+
 ```solidity [test/ReadCallers.t.sol]
-function testReadCallers() public {
-    // No modification active
-    (CallerMode mode, address sender, address origin) = vm.readCallers();
-    assertEq(uint8(mode), uint8(CallerMode.None));
-    
-    // With prank
+import {VmSafe} from "forge-std/Vm.sol";
+
+address alice = makeAddr("alice");
+address bob = makeAddr("bob");
+
+function testReadCallersNone() public {
+    (VmSafe.CallerMode mode,,) = vm.readCallers();
+    assertEq(uint8(mode), uint8(VmSafe.CallerMode.None));
+}
+
+function testReadCallersPrank() public {
     vm.prank(alice);
-    (mode, sender, origin) = vm.readCallers();
-    assertEq(uint8(mode), uint8(CallerMode.Prank));
+    (VmSafe.CallerMode mode, address sender,) = vm.readCallers();
+    assertEq(uint8(mode), uint8(VmSafe.CallerMode.Prank));
     assertEq(sender, alice);
-    
-    // With prank including tx.origin
+}
+
+function testReadCallersPrankWithOrigin() public {
     vm.prank(alice, bob);
-    (mode, sender, origin) = vm.readCallers();
-    assertEq(uint8(mode), uint8(CallerMode.Prank));
+    (VmSafe.CallerMode mode, address sender, address origin) = vm.readCallers();
+    assertEq(uint8(mode), uint8(VmSafe.CallerMode.Prank));
     assertEq(sender, alice);
     assertEq(origin, bob);
-    
-    // With broadcast
+}
+
+function testReadCallersBroadcast() public {
     vm.broadcast(alice);
-    (mode, sender, origin) = vm.readCallers();
-    assertEq(uint8(mode), uint8(CallerMode.Broadcast));
+    (VmSafe.CallerMode mode, address sender, address origin) = vm.readCallers();
+    assertEq(uint8(mode), uint8(VmSafe.CallerMode.Broadcast));
     assertEq(sender, alice);
     assertEq(origin, alice);
 }

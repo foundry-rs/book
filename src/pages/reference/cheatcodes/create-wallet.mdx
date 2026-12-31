@@ -41,7 +41,7 @@ Creates a new Wallet struct containing the address, public key components, and p
 #### From a string label
 
 ```solidity [test/CreateWallet.t.sol]
-Wallet memory wallet = vm.createWallet("bob's wallet");
+Vm.Wallet memory wallet = vm.createWallet("bob's wallet");
 
 // Private key is derived from keccak256(bytes("bob's wallet"))
 emit log_uint(wallet.privateKey);
@@ -54,7 +54,7 @@ assertEq(vm.getLabel(wallet.addr), "bob's wallet");
 #### From a private key
 
 ```solidity [test/CreateWallet.t.sol]
-Wallet memory wallet = vm.createWallet(uint256(keccak256(bytes("1"))));
+Vm.Wallet memory wallet = vm.createWallet(uint256(keccak256(bytes("1"))));
 
 emit log_uint(wallet.privateKey);
 emit log_address(wallet.addr); // Same as vm.addr(wallet.privateKey)
@@ -63,7 +63,7 @@ emit log_address(wallet.addr); // Same as vm.addr(wallet.privateKey)
 #### From a private key with label
 
 ```solidity [test/CreateWallet.t.sol]
-Wallet memory wallet = vm.createWallet(uint256(keccak256(bytes("1"))), "bob's wallet");
+Vm.Wallet memory wallet = vm.createWallet(uint256(keccak256(bytes("1"))), "bob's wallet");
 
 // Uses the provided private key
 emit log_uint(wallet.privateKey);

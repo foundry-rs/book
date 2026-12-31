@@ -87,10 +87,12 @@ function testExpectDelegateCall() public {
 #### Expect a static call is made
 
 ```solidity [test/ExpectStaticCall.t.sol]
+import {VmSafe} from "forge-std/Vm.sol";
+
 function testExpectStaticCall() public {
     // `vault.totalAssets()` reads `token.balanceOf(vault)` through a view call
     vm.expectCall(
-        Vm.CallKind.StaticCall,
+        VmSafe.CallKind.StaticCall,
         address(token),
         abi.encodeCall(token.balanceOf, (address(vault)))
     );

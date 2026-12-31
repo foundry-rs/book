@@ -83,6 +83,8 @@ Returns an array of `AccountAccess` records containing:
 #### Recording a CREATE operation
 
 ```solidity [test/StateDiffCreate.t.sol]
+import {VmSafe} from "forge-std/Vm.sol";
+
 contract Counter {
     uint256 public data;
     constructor(uint256 _data) payable { data = _data; }
@@ -94,7 +96,7 @@ function testStateDiffCreate() public {
     Vm.AccountAccess[] memory records = vm.stopAndReturnStateDiff();
 
     assertEq(records.length, 1);
-    assertEq(uint8(records[0].kind), uint8(Vm.AccountAccessKind.Create));
+    assertEq(uint8(records[0].kind), uint8(VmSafe.AccountAccessKind.Create));
     assertEq(records[0].account, address(counter));
     assertEq(records[0].newBalance, 1 ether);
     
@@ -107,6 +109,12 @@ function testStateDiffCreate() public {
 #### Recording resumed execution
 
 ```solidity [test/StateDiffResume.t.sol]
+import {VmSafe} from "forge-std/Vm.sol";
+
+contract Bar {
+    function run() external {}
+}
+
 contract Foo {
     Bar b;
     uint256 public val;
@@ -126,10 +134,13 @@ function testStateDiffResume() public {
     foo.run();
     Vm.AccountAccess[] memory records = vm.stopAndReturnStateDiff();
 
-    assertEq(records.length, 3);
-    assertEq(uint8(records[0].kind), uint8(Vm.AccountAccessKind.Call));  // foo.run()
-    assertEq(uint8(records[1].kind), uint8(Vm.AccountAccessKind.Call));  // bar.run()
-    assertEq(uint8(records[2].kind), uint8(Vm.AccountAccessKind.Resume)); // foo resumes
+    // Solidity checks that the target has code before each call here, which adds an Extcodesize record
+    assertEq(records.length, 5);
+    assertEq(uint8(records[0].kind), uint8(VmSafe.AccountAccessKind.Extcodesize)); // foo
+    assertEq(uint8(records[1].kind), uint8(VmSafe.AccountAccessKind.Call)); // foo.run()
+    assertEq(uint8(records[2].kind), uint8(VmSafe.AccountAccessKind.Extcodesize)); // bar
+    assertEq(uint8(records[3].kind), uint8(VmSafe.AccountAccessKind.Call)); // bar.run()
+    assertEq(uint8(records[4].kind), uint8(VmSafe.AccountAccessKind.Resume)); // foo resumes
 }
 ```
 

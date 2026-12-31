@@ -13,7 +13,7 @@ function envBytes32(string calldata key, string calldata delimiter) external ret
 
 ### Description
 
-Reads an environment variable as `bytes32` or `bytes32[]`.
+Reads an environment variable as `bytes32` or `bytes32[]`. Each value must have all 32 bytes: a shorter value such as `0x00` reverts.
 
 ### Parameters
 
@@ -33,7 +33,7 @@ Reads an environment variable as `bytes32` or `bytes32[]`.
 
 #### Single Value
 
-With environment variable `BYTES32_VALUE=0x00`:
+With environment variable `BYTES32_VALUE=0x0000000000000000000000000000000000000000000000000000000000000000`:
 
 ```solidity [test/EnvBytes32.t.sol]
 string memory key = "BYTES32_VALUE";
@@ -44,7 +44,7 @@ assert(output == expected);
 
 #### Array
 
-With environment variable `BYTES32_VALUES=0x7109709ECfa91a80626fF3989D68f67F5b1DD12D,0x00`:
+With environment variable `BYTES32_VALUES=0x7109709ECfa91a80626fF3989D68f67F5b1DD12D000000000000000000000000,0x0000000000000000000000000000000000000000000000000000000000000000`:
 
 ```solidity [test/EnvBytes32.t.sol]
 string memory key = "BYTES32_VALUES";

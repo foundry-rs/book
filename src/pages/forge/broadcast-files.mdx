@@ -137,7 +137,7 @@ Top-level keys use snake_case. The example below was written by Foundry 1.8.6 fo
 | `chain` | number | The chain ID. |
 | `commit` | string or `null` | The short Git commit hash of the project's `HEAD`, or `null` when the project is not in a Git repository with commits. |
 | `recovery_generation` | string | Since 1.8.4. An identifier that links the file to its recovery snapshot. Forge uses it only to resume a broadcast. |
-| `reverted` | array of strings | Not in 1.8.6; written by nightly builds since October 23, 2026. Hashes of mined transactions that reverted. These transactions have no entry in `receipts`. The key is left out when no transaction reverted. |
+| `reverted` | array of strings | Since 1.9.0. Hashes of mined transactions that reverted. These transactions have no entry in `receipts`. The key is left out when no transaction reverted. |
 
 A multi-chain broadcast file has two top-level keys. `deployments` is an array with one sequence per chain, and each sequence has the keys in the table above. `timestamp` is the time when Forge last saved the file.
 

@@ -115,21 +115,30 @@ assertEq(url, "https://optimism.alchemyapi.io/v2/...");
 #### Handle missing environment variables
 
 ```solidity [test/Rpc.t.sol]
-vm.expectRevert("Failed to resolve env var `${RPC_MAINNET}` in `RPC_MAINNET`: environment variable not found");
-string memory url = vm.rpcUrl("mainnet");
+// `expectRevert` needs an external call, so the test calls the cheatcode through `this`
+function rpcUrl(string calldata rpcAlias) external view returns (string memory) {
+    return vm.rpcUrl(rpcAlias);
+}
+
+function testMissingEnvVar() public {
+    vm.expectRevert("environment variable `RPC_MAINNET` not found");
+    this.rpcUrl("mainnet");
+}
 ```
 
 #### Get all configured RPC URLs
+
+The pairs are sorted by alias. `RPC_MAINNET` must be set, or the call reverts:
 
 ```solidity [test/Rpc.t.sol]
 string[2][] memory allUrls = vm.rpcUrls();
 assertEq(allUrls.length, 2);
 
 string[2] memory val = allUrls[0];
-assertEq(val[0], "optimism");
+assertEq(val[0], "mainnet");
 
 string[2] memory env = allUrls[1];
-assertEq(env[0], "mainnet");
+assertEq(env[0], "optimism");
 ```
 
 Use `rpcUrlStructs` when named fields are more convenient:
@@ -141,6 +150,9 @@ Use `rpcUrlStructs` when named fields are more convenient:
 #### Make an RPC call
 
 ```solidity [test/Rpc.t.sol]
+// The two-parameter overload needs an active fork
+vm.createSelectFork("mainnet");
+
 // Get balance at block 18332681
 bytes memory result = vm.rpc(
     "eth_getBalance",
