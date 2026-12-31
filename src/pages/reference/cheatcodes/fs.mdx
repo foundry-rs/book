@@ -7,9 +7,9 @@ description: File system operations for reading, writing, and managing files
 ### Signature
 
 ```solidity
-function readFile(string calldata path) external returns (string memory data);
+function readFile(string calldata path) external view returns (string memory data);
 function readFileBinary(string calldata path) external view returns (bytes memory data);
-function readLine(string calldata path) external returns (string memory line);
+function readLine(string calldata path) external view returns (string memory line);
 function readDir(string calldata path) external view returns (DirEntry[] memory entries);
 function readDir(string calldata path, uint64 maxDepth) external view returns (DirEntry[] memory entries);
 function readDir(string calldata path, uint64 maxDepth, bool followLinks) external view returns (DirEntry[] memory entries);
@@ -23,9 +23,9 @@ function copyFile(string calldata from, string calldata to) external returns (ui
 function createDir(string calldata path, bool recursive) external;
 function removeDir(string calldata path, bool recursive) external;
 function fsMetadata(string calldata path) external view returns (FsMetadata memory metadata);
-function exists(string calldata path) external returns (bool);
-function isFile(string calldata path) external returns (bool);
-function isDir(string calldata path) external returns (bool);
+function exists(string calldata path) external view returns (bool);
+function isFile(string calldata path) external view returns (bool);
+function isDir(string calldata path) external view returns (bool);
 function currentFilePath() external view returns (string memory path);
 ```
 

@@ -7,9 +7,9 @@ description: Discards fuzz inputs if the next call reverts
 ### Signature
 
 ```solidity
-function assumeNoRevert() external;
-function assumeNoRevert(PotentialRevert calldata potentialRevert) external;
-function assumeNoRevert(PotentialRevert[] calldata potentialReverts) external;
+function assumeNoRevert() external pure;
+function assumeNoRevert(PotentialRevert calldata potentialRevert) external pure;
+function assumeNoRevert(PotentialRevert[] calldata potentialReverts) external pure;
 ```
 
 ```solidity
