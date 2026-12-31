@@ -28,7 +28,7 @@ You can override this behavior by setting the `FOUNDRY_CONFIG` environment varia
 $ FOUNDRY_CONFIG=./custom-config.toml forge build
 ```
 
-If the path is absolute, it is used directly. If relative, the search behavior described above applies.
+An absolute path is used directly. A relative path is resolved from the current working directory only: Foundry does not check parent directories for it.
 
 ### Configuration precedence
 
@@ -48,16 +48,21 @@ $ forge config
 
 Configuration can be overridden with `FOUNDRY_` and `DAPP_` prefixed environment variables.
 
-Exceptions are:
+These variables are ignored:
 
 - `FOUNDRY_FFI`, `DAPP_FFI`, `DAPP_TEST_FFI`
-- `FOUNDRY_PROFILE`
-- `FOUNDRY_REMAPPINGS`, `DAPP_REMAPPINGS`
-- `FOUNDRY_LIBRARIES`, `DAPP_LIBRARIES`
 - `FOUNDRY_FS_PERMISSIONS`, `DAPP_FS_PERMISSIONS`, `DAPP_TEST_FS_PERMISSIONS`
-- `DAPP_TEST_CACHE`
-- `DAPP_TEST_FUZZ_RUNS`
-- `DAPP_TEST_FUZZ_DEPTH`
+- `DAPP_TEST_CACHE` (use `FOUNDRY_CACHE` or `DAPP_CACHE`)
+
+Keys inside a section, such as `fuzz.runs`, only have a `FOUNDRY_` form: `FOUNDRY_FUZZ_RUNS`.
+
+Some variables have their own names or rules. The `Environment` line of each key lists the names it accepts. For example:
+
+- `FOUNDRY_PROFILE` selects the profile.
+- `FOUNDRY_REMAPPINGS` and `DAPP_REMAPPINGS` are merged with the configured remappings and win for the same name. `DAPP_REMAPPINGS` wins if both are set.
+- `FOUNDRY_LIBRARIES` and `DAPP_LIBRARIES` take a comma-separated list. `DAPP_LIBRARIES` wins if both are set.
+- `DAPP_TEST_FUZZ_RUNS` sets `fuzz.runs`.
+- `DAPP_TEST_DEPTH` sets `invariant.depth`.
 
 ### Directory Layout
 
@@ -66,7 +71,7 @@ By default, Foundry manages its toolchain, global configuration, cache, and keys
 | Component | Default Location | Override / Customization |
 | :--- | :--- | :--- |
 | **`foundryup` Installation** | `~/.foundry/` | `FOUNDRY_DIR` (or `${XDG_CONFIG_HOME:-$HOME}/.foundry/` as fallback) |
-| **Global Configuration** | `~/.foundry/foundry.toml` | [`FOUNDRY_CONFIG`](#configuration-file-discovery) environment variable |
+| **Global Configuration** | `~/.foundry/foundry.toml` | Not configurable. The project file overrides its values |
 | **Project Build Cache** | `<project_root>/cache/` | `cache_path` config option or `FOUNDRY_CACHE_PATH` |
 | **Global RPC Cache** | `~/.foundry/cache/rpc/` | [`rpc_storage_caching.path`](/config/reference/testing#rpc_storage_cachingpath) config option |
 | **Keystores** | `~/.foundry/keystores/` | Positional path argument (`cast wallet new`), `--keystore-dir` / `--dir` CLI flags, or `--keystore` CLI flag (for signing) |
@@ -82,7 +87,7 @@ By default, Foundry manages its toolchain, global configuration, cache, and keys
 #### CLI Configuration, Cache, and Keystores
 
 The Foundry CLI tools currently store their global configuration, cache, and keystore data under the traditional `~/.foundry` directory. These locations are configurable through existing Foundry-specific options rather than the XDG Base Directory environment variables:
-- **Global Configuration:** Configured in `~/.foundry/foundry.toml`. This can be overridden by setting the `FOUNDRY_CONFIG` environment variable to a custom file path.
+- **Global Configuration:** Configured in `~/.foundry/foundry.toml`. Values in the project's `foundry.toml` override it. `FOUNDRY_CONFIG` replaces only the project file, so the global file still applies.
 - **Project Build Cache:** Compilation artifacts and build caches are stored in the project's local directory (defaulting to `cache/`). This can be overridden on a project-level using the `cache_path` config option in `foundry.toml` or the `FOUNDRY_CACHE_PATH` environment variable.
 - **Global RPC Cache:** Fork state is cached in `~/.foundry/cache/rpc/` by default. Set [`rpc_storage_caching.path`](/config/reference/testing#rpc_storage_cachingpath) to use another directory. Relative paths are resolved against the project root; `cache_path` and `FOUNDRY_CACHE_PATH` configure the project build cache instead.
 - **Keystores:** Encrypted private keys are stored in `~/.foundry/keystores/` by default. You can customize this directory by command family:
@@ -117,4 +122,4 @@ This page describes each configuration key in detail. To see the default values,
 
 ### Configuration keys
 
-This section documents all configuration keys. All configuration keys must live under a profile, such as `default`.
+This section documents all configuration keys. Configuration keys live under a profile, such as `default`. Sections such as `[fuzz]`, `[fmt]`, and `[rpc_endpoints]` can also be standalone tables, which apply to every profile.
