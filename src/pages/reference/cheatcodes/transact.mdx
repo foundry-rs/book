@@ -57,16 +57,16 @@ function testTransact() public {
 Fork another block, or change the state first, to see how the same transaction would have behaved:
 
 ```solidity [test/Transact.t.sol]
-function testTransactWithEmptyRecipient() public {
+function testTransactWithFundedRecipient() public {
     // The end of the previous block
     vm.createSelectFork(MAINNET_RPC_URL, 15596645);
 
     address recipient = 0x0C124046Fa7202f98E4e251B50488e34416Fc306;
-    vm.deal(recipient, 0);
+    vm.deal(recipient, 1 ether);
 
     vm.transact(0xaba74f25a17cf0d95d1c6d0085d6c83fb8c5e773ffd2573b99a953256f989c89);
 
-    assertEq(recipient.balance, 3936000000000000);
+    assertEq(recipient.balance, 1 ether + 3936000000000000);
 }
 ```
 
