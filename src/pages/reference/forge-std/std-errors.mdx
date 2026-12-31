@@ -1,11 +1,104 @@
+---
+description: Expect the panics of the Solidity compiler with forge-std stdError.
+outline: 3
+---
+
 ## Std Errors
 
-- [`assertionError`](/reference/forge-std/assertionError.mdx)
-- [`arithmeticError`](/reference/forge-std/arithmeticError.mdx)
-- [`divisionError`](/reference/forge-std/divisionError.mdx)
-- [`enumConversionError`](/reference/forge-std/enumConversionError.mdx)
-- [`encodeStorageError`](/reference/forge-std/encodeStorageError.mdx)
-- [`popError`](/reference/forge-std/popError.mdx)
-- [`indexOOBError`](/reference/forge-std/indexOOBError.mdx)
-- [`memOverflowError`](/reference/forge-std/memOverflowError.mdx)
-- [`zeroVarError`](/reference/forge-std/zeroVarError.mdx)
+`stdError` holds the revert data of the panics that the Solidity compiler raises. Import it from `forge-std/Test.sol` and pass one of its values to [`vm.expectRevert`](/reference/cheatcodes/expect-revert).
+
+### Function reference
+
+{/* forge-std:begin stdError */}
+
+#### `assertionError`
+
+```solidity
+bytes public constant assertionError = abi.encodeWithSignature("Panic(uint256)", 0x01);
+```
+
+Panic caused by `assert(false)` or an assertion failure (0x01).
+
+See [`assertionError`](/reference/forge-std/assertionError) for examples.
+
+#### `arithmeticError`
+
+```solidity
+bytes public constant arithmeticError = abi.encodeWithSignature("Panic(uint256)", 0x11);
+```
+
+Panic caused by arithmetic overflow or underflow (0x11).
+
+See [`arithmeticError`](/reference/forge-std/arithmeticError) for examples.
+
+#### `divisionError`
+
+```solidity
+bytes public constant divisionError = abi.encodeWithSignature("Panic(uint256)", 0x12);
+```
+
+Panic caused by division or modulo by zero (0x12).
+
+See [`divisionError`](/reference/forge-std/divisionError) for examples.
+
+#### `enumConversionError`
+
+```solidity
+bytes public constant enumConversionError = abi.encodeWithSignature("Panic(uint256)", 0x21);
+```
+
+Panic caused by converting a value that is too large or negative into an enum type (0x21).
+
+See [`enumConversionError`](/reference/forge-std/enumConversionError) for examples.
+
+#### `encodeStorageError`
+
+```solidity
+bytes public constant encodeStorageError = abi.encodeWithSignature("Panic(uint256)", 0x22);
+```
+
+Panic caused by accessing incorrectly encoded storage data (0x22).
+
+See [`encodeStorageError`](/reference/forge-std/encodeStorageError) for examples.
+
+#### `popError`
+
+```solidity
+bytes public constant popError = abi.encodeWithSignature("Panic(uint256)", 0x31);
+```
+
+Panic caused by calling `.pop()` on an empty array (0x31).
+
+See [`popError`](/reference/forge-std/popError) for examples.
+
+#### `indexOOBError`
+
+```solidity
+bytes public constant indexOOBError = abi.encodeWithSignature("Panic(uint256)", 0x32);
+```
+
+Panic caused by accessing an array, bytesN, or slice at an out-of-bounds index (0x32).
+
+See [`indexOOBError`](/reference/forge-std/indexOOBError) for examples.
+
+#### `memOverflowError`
+
+```solidity
+bytes public constant memOverflowError = abi.encodeWithSignature("Panic(uint256)", 0x41);
+```
+
+Panic caused by allocating too much memory or creating an array that is too large (0x41).
+
+See [`memOverflowError`](/reference/forge-std/memOverflowError) for examples.
+
+#### `zeroVarError`
+
+```solidity
+bytes public constant zeroVarError = abi.encodeWithSignature("Panic(uint256)", 0x51);
+```
+
+Panic caused by calling a zero-initialized variable of internal function type (0x51).
+
+See [`zeroVarError`](/reference/forge-std/zeroVarError) for examples.
+
+{/* forge-std:end */}

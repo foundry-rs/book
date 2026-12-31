@@ -175,6 +175,40 @@ Deploy to local Anvil:
 $ docker compose up deploy
 ```
 
+### Dev containers and GitHub Codespaces
+
+You can use the official image as a [development container](https://containers.dev). VS Code and [GitHub Codespaces](https://docs.github.com/en/codespaces) then open your project with Foundry installed. Add this file to your repository:
+
+```json [.devcontainer/devcontainer.json]
+{
+  "name": "Foundry",
+  "image": "ghcr.io/foundry-rs/foundry:latest",
+  "postCreateCommand": "forge install",
+  "forwardPorts": [8545],
+  "customizations": {
+    "vscode": {
+      "extensions": ["NomicFoundation.hardhat-solidity"]
+    }
+  }
+}
+```
+
+`forge install` fetches your submodule dependencies once the container is created, and `forwardPorts` makes an Anvil node in the container available on your machine.
+
+The image contains Foundry and Git, but not Node.js. If your project needs it, start from an image that includes Node.js and install Foundry with `foundryup`:
+
+```json [.devcontainer/devcontainer.json]
+{
+  "name": "Foundry and Node.js",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "postCreateCommand": "curl -L https://foundry.paradigm.xyz | bash && ~/.foundry/bin/foundryup && ~/.foundry/bin/forge install",
+  "remoteEnv": {
+    "PATH": "${containerEnv:PATH}:/home/node/.foundry/bin"
+  },
+  "forwardPorts": [8545]
+}
+```
+
 ### CI with GitHub Actions
 
 ```yaml [.github/workflows/test.yml]

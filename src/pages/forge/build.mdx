@@ -104,6 +104,35 @@ View all available fields:
 $ forge inspect Counter --help
 ```
 
+### Skipping files
+
+Leave tests and scripts out of a build when you only need the contracts, for example before a deployment or in a Docker image:
+
+```bash
+$ forge build --skip test script
+```
+
+`test` and `script` stand for `.t.sol` and `.s.sol`. Any other value skips files whose name contains it, or whose path matches it as a glob pattern. Quote patterns so that your shell doesn't expand them:
+
+```bash
+$ forge build --skip "test/invariant/**"
+```
+
+A skipped file is still compiled when a file in the build imports it.
+
+`--skip` takes all values that follow it, so put paths first:
+
+```bash
+$ forge build src/Counter.sol --skip test
+```
+
+To skip files in every build, set [`skip`](/config/reference/build-and-runtime#skip) in `foundry.toml`:
+
+```toml [foundry.toml]
+[profile.default]
+skip = ["test/invariant/**"]
+```
+
 ### Build cache
 
 Forge caches compilation results. To force a full rebuild:

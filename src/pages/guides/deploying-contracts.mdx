@@ -1,10 +1,10 @@
 ---
-description: Deploy contracts from local development to testnet and mainnet, including forge create constructor arguments, verification, and deterministic addresses.
+description: Deploy contracts from local development to testnet and mainnet, including forge create constructor arguments, external libraries, verification, and deterministic addresses.
 ---
 
 ## Deploying Contracts
 
-This guide covers the full deployment workflow: local testing, testnet deployment, mainnet deployment, contract verification, deterministic addresses with CREATE2, and constructor arguments for `forge create`.
+This guide covers the full deployment workflow: local testing, testnet deployment, mainnet deployment, constructor arguments for `forge create`, external libraries, contract verification, and deterministic addresses with CREATE2.
 
 ### Local deployment with Anvil
 
@@ -142,6 +142,35 @@ Put `--constructor-args` last. It consumes every following value, including a la
 :::
 
 `forge create` encodes these values for you. [`forge verify-contract`](/reference/forge/verify-contract) takes the constructor arguments already ABI-encoded, usually from `cast abi-encode`. See [Verification with constructor arguments](#verification-with-constructor-arguments).
+
+### External libraries
+
+A contract that calls `public` or `external` library functions contains the address of the library in its bytecode, so the library must be deployed first. Libraries that only have `internal` functions are compiled into the contract and don't need this.
+
+[`forge script`](/reference/forge/script) deploys missing libraries before the transactions of your script and links your contracts to them. To use a library that is already deployed, pass it as `<file>:<library>:<address>`:
+
+```bash
+$ forge script script/Deploy.s.sol \
+    --rpc-url $RPC_URL \
+    --account deployer \
+    --broadcast \
+    --libraries src/MathLib.sol:MathLib:$MATH_LIB
+```
+
+`forge create` doesn't deploy libraries. Deploy them yourself, then pass the addresses:
+
+```bash
+$ forge create src/MathLib.sol:MathLib --rpc-url $RPC_URL --account deployer --broadcast
+$ forge create src/Calculator.sol:Calculator \
+    --rpc-url $RPC_URL \
+    --account deployer \
+    --broadcast \
+    --libraries src/MathLib.sol:MathLib:$MATH_LIB
+```
+
+Repeat `--libraries` for each library, or set [`libraries`](/config/reference/solidity-compiler#libraries) in `foundry.toml`. [`forge verify-contract`](/reference/forge/verify-contract) needs the same addresses to reproduce the bytecode.
+
+See [External libraries and linking](/forge/scripting-internals#external-libraries-and-linking) for how scripts choose library addresses.
 
 ### Contract verification
 

@@ -1,24 +1,807 @@
+---
+description: Look up the assertions that forge-std Test provides, with all their overloads.
+outline: 3
+---
+
 ## Std Assertions
 
-- [`fail`](/reference/forge-std/fail.mdx)
-- [`assertTrue`](/reference/forge-std/assertTrue.mdx)
-- [`assertFalse`](/reference/forge-std/assertFalse.mdx)
-- [`assertEq`](/reference/forge-std/assertEq.mdx)
-- [`assertEqDecimal`](/reference/forge-std/assertEqDecimal.mdx)
-- [`assertNotEq`](/reference/forge-std/assertNotEq.mdx)
-- [`assertNotEqDecimal`](/reference/forge-std/assertNotEqDecimal.mdx)
-- [`assertLt`](/reference/forge-std/assertLt.mdx)
-- [`assertLtDecimal`](/reference/forge-std/assertLtDecimal.mdx)
-- [`assertGt`](/reference/forge-std/assertGt.mdx)
-- [`assertGtDecimal`](/reference/forge-std/assertGtDecimal.mdx)
-- [`assertLe`](/reference/forge-std/assertLe.mdx)
-- [`assertLeDecimal`](/reference/forge-std/assertLeDecimal.mdx)
-- [`assertGe`](/reference/forge-std/assertGe.mdx)
-- [`assertGeDecimal`](/reference/forge-std/assertGeDecimal.mdx)
-- [`assertApproxEqAbs`](/reference/forge-std/assertApproxEqAbs.mdx)
-- [`assertApproxEqAbsDecimal`](/reference/forge-std/assertApproxEqAbsDecimal.mdx)
-- [`assertApproxEqRel`](/reference/forge-std/assertApproxEqRel.mdx)
-- [`assertApproxEqRelDecimal`](/reference/forge-std/assertApproxEqRelDecimal.mdx)
+`Test` inherits these assertions, and each one fails the test when its condition does not hold. Most of them have an overload that takes an error message as the last argument.
+
+### Function reference
+
+{/* forge-std:begin StdAssertions */}
+
+#### `failed`
+
+```solidity
+function failed() public view returns (bool);
+```
+
+Returns true if any test assertion has failed.
+
+- Returns: True if any assertion has failed, false otherwise.
+
+#### `fail`
+
+```solidity
+function fail() internal;
+```
+
+Marks the test as failed and records the failure in storage.
+
+```solidity
+function fail(string memory message) internal;
+```
+
+Marks the test as failed with a custom message.
+
+- `message`: The failure message to display.
+
+See [`fail`](/reference/forge-std/fail) for examples.
+
+#### `assertTrue`
+
+```solidity
+function assertTrue(bool data) internal pure;
+```
+
+Asserts that `data` is true.
+
+- `data`: The boolean value to assert.
+
+```solidity
+function assertTrue(bool data, string memory err) internal pure;
+```
+
+Asserts that `data` is true with a custom error message.
+
+- `data`: The boolean value to assert.
+- `err`: The error message on failure.
+
+See [`assertTrue`](/reference/forge-std/assertTrue) for examples.
+
+#### `assertFalse`
+
+```solidity
+function assertFalse(bool data) internal pure;
+```
+
+Asserts that `data` is false.
+
+- `data`: The boolean value to assert.
+
+```solidity
+function assertFalse(bool data, string memory err) internal pure;
+```
+
+Asserts that `data` is false with a custom error message.
+
+- `data`: The boolean value to assert.
+- `err`: The error message on failure.
+
+See [`assertFalse`](/reference/forge-std/assertFalse) for examples.
+
+#### `assertEq`
+
+```solidity
+function assertEq(bool left, bool right) internal pure;
+function assertEq(uint256 left, uint256 right) internal pure;
+function assertEq(int256 left, int256 right) internal pure;
+function assertEq(address left, address right) internal pure;
+function assertEq(bytes32 left, bytes32 right) internal pure;
+function assertEq(string memory left, string memory right) internal pure;
+function assertEq(bytes memory left, bytes memory right) internal pure;
+function assertEq(bool[] memory left, bool[] memory right) internal pure;
+function assertEq(uint256[] memory left, uint256[] memory right) internal pure;
+function assertEq(int256[] memory left, int256[] memory right) internal pure;
+function assertEq(address[] memory left, address[] memory right) internal pure;
+function assertEq(bytes32[] memory left, bytes32[] memory right) internal pure;
+function assertEq(string[] memory left, string[] memory right) internal pure;
+function assertEq(bytes[] memory left, bytes[] memory right) internal pure;
+```
+
+Asserts that `left` is equal to `right`.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+
+```solidity
+function assertEq(bool left, bool right, string memory err) internal pure;
+function assertEq(uint256 left, uint256 right, string memory err) internal pure;
+function assertEq(int256 left, int256 right, string memory err) internal pure;
+function assertEq(address left, address right, string memory err) internal pure;
+function assertEq(bytes32 left, bytes32 right, string memory err) internal pure;
+function assertEq(string memory left, string memory right, string memory err) internal pure;
+function assertEq(bytes memory left, bytes memory right, string memory err) internal pure;
+function assertEq(bool[] memory left, bool[] memory right, string memory err) internal pure;
+function assertEq(uint256[] memory left, uint256[] memory right, string memory err) internal pure;
+function assertEq(int256[] memory left, int256[] memory right, string memory err) internal pure;
+function assertEq(address[] memory left, address[] memory right, string memory err) internal pure;
+function assertEq(bytes32[] memory left, bytes32[] memory right, string memory err) internal pure;
+function assertEq(string[] memory left, string[] memory right, string memory err) internal pure;
+function assertEq(bytes[] memory left, bytes[] memory right, string memory err) internal pure;
+```
+
+Asserts that `left` is equal to `right` with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `err`: The error message on failure.
+
+See [`assertEq`](/reference/forge-std/assertEq) for examples.
+
+#### `assertEqDecimal`
+
+```solidity
+function assertEqDecimal(uint256 left, uint256 right, uint256 decimals) internal pure;
+function assertEqDecimal(int256 left, int256 right, uint256 decimals) internal pure;
+```
+
+Asserts that `left` is equal to `right`, formatting values with `decimals` decimal places on failure.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `decimals`: The number of decimals for formatting.
+
+```solidity
+function assertEqDecimal(uint256 left, uint256 right, uint256 decimals, string memory err) internal pure;
+function assertEqDecimal(int256 left, int256 right, uint256 decimals, string memory err) internal pure;
+```
+
+Asserts that `left` is equal to `right`, formatting values with `decimals` decimal places on failure, with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `decimals`: The number of decimals for formatting.
+- `err`: The error message on failure.
+
+See [`assertEqDecimal`](/reference/forge-std/assertEqDecimal) for examples.
+
+#### `assertEq32`
+
+```solidity
+function assertEq32(bytes32 left, bytes32 right) internal pure;
+```
+
+Asserts that `left` is equal to `right` (legacy bytes32 variant).
+
+Alias for assertEq(bytes32,bytes32) kept for backwards-compatibility.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+
+```solidity
+function assertEq32(bytes32 left, bytes32 right, string memory err) internal pure;
+```
+
+Asserts that `left` is equal to `right` with a custom error message (legacy bytes32 variant).
+
+Alias for assertEq(bytes32,bytes32,string) kept for backwards-compatibility.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `err`: The error message on failure.
+
+#### `assertEqUint`
+
+```solidity
+function assertEqUint(uint256 left, uint256 right) internal pure;
+```
+
+Asserts that `left` is equal to `right` (legacy uint256 variant).
+
+Legacy helper kept for backwards-compatibility.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+
+#### `assertNotEq`
+
+```solidity
+function assertNotEq(bool left, bool right) internal pure;
+function assertNotEq(uint256 left, uint256 right) internal pure;
+function assertNotEq(int256 left, int256 right) internal pure;
+function assertNotEq(address left, address right) internal pure;
+function assertNotEq(bytes32 left, bytes32 right) internal pure;
+function assertNotEq(string memory left, string memory right) internal pure;
+function assertNotEq(bytes memory left, bytes memory right) internal pure;
+function assertNotEq(bool[] memory left, bool[] memory right) internal pure;
+function assertNotEq(uint256[] memory left, uint256[] memory right) internal pure;
+function assertNotEq(int256[] memory left, int256[] memory right) internal pure;
+function assertNotEq(address[] memory left, address[] memory right) internal pure;
+function assertNotEq(bytes32[] memory left, bytes32[] memory right) internal pure;
+function assertNotEq(string[] memory left, string[] memory right) internal pure;
+function assertNotEq(bytes[] memory left, bytes[] memory right) internal pure;
+```
+
+Asserts that `left` is not equal to `right`.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+
+```solidity
+function assertNotEq(bool left, bool right, string memory err) internal pure;
+function assertNotEq(uint256 left, uint256 right, string memory err) internal pure;
+function assertNotEq(int256 left, int256 right, string memory err) internal pure;
+function assertNotEq(address left, address right, string memory err) internal pure;
+function assertNotEq(bytes32 left, bytes32 right, string memory err) internal pure;
+function assertNotEq(string memory left, string memory right, string memory err) internal pure;
+function assertNotEq(bytes memory left, bytes memory right, string memory err) internal pure;
+function assertNotEq(bool[] memory left, bool[] memory right, string memory err) internal pure;
+function assertNotEq(uint256[] memory left, uint256[] memory right, string memory err) internal pure;
+function assertNotEq(int256[] memory left, int256[] memory right, string memory err) internal pure;
+function assertNotEq(address[] memory left, address[] memory right, string memory err) internal pure;
+function assertNotEq(bytes32[] memory left, bytes32[] memory right, string memory err) internal pure;
+function assertNotEq(string[] memory left, string[] memory right, string memory err) internal pure;
+function assertNotEq(bytes[] memory left, bytes[] memory right, string memory err) internal pure;
+```
+
+Asserts that `left` is not equal to `right` with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `err`: The error message on failure.
+
+See [`assertNotEq`](/reference/forge-std/assertNotEq) for examples.
+
+#### `assertNotEqDecimal`
+
+```solidity
+function assertNotEqDecimal(uint256 left, uint256 right, uint256 decimals) internal pure;
+function assertNotEqDecimal(int256 left, int256 right, uint256 decimals) internal pure;
+```
+
+Asserts that `left` is not equal to `right`, formatting values with `decimals` decimal places on failure.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `decimals`: The number of decimals for formatting.
+
+```solidity
+function assertNotEqDecimal(uint256 left, uint256 right, uint256 decimals, string memory err)
+    internal
+    pure;
+
+function assertNotEqDecimal(int256 left, int256 right, uint256 decimals, string memory err) internal pure;
+```
+
+Asserts that `left` is not equal to `right`, formatting values with `decimals` decimal places on failure, with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `decimals`: The number of decimals for formatting.
+- `err`: The error message on failure.
+
+See [`assertNotEqDecimal`](/reference/forge-std/assertNotEqDecimal) for examples.
+
+#### `assertNotEq32`
+
+```solidity
+function assertNotEq32(bytes32 left, bytes32 right) internal pure;
+```
+
+Asserts that `left` is not equal to `right` (legacy bytes32 variant).
+
+Alias for assertNotEq(bytes32,bytes32) kept for backwards-compatibility.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+
+```solidity
+function assertNotEq32(bytes32 left, bytes32 right, string memory err) internal pure;
+```
+
+Asserts that `left` is not equal to `right` with a custom error message (legacy bytes32 variant).
+
+Alias for assertNotEq(bytes32,bytes32,string) kept for backwards-compatibility.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `err`: The error message on failure.
+
+#### `assertLt`
+
+```solidity
+function assertLt(uint256 left, uint256 right) internal pure;
+function assertLt(int256 left, int256 right) internal pure;
+```
+
+Asserts that `left` is strictly less than `right`.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+
+```solidity
+function assertLt(uint256 left, uint256 right, string memory err) internal pure;
+function assertLt(int256 left, int256 right, string memory err) internal pure;
+```
+
+Asserts that `left` is strictly less than `right` with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `err`: The error message on failure.
+
+See [`assertLt`](/reference/forge-std/assertLt) for examples.
+
+#### `assertLtDecimal`
+
+```solidity
+function assertLtDecimal(uint256 left, uint256 right, uint256 decimals) internal pure;
+function assertLtDecimal(int256 left, int256 right, uint256 decimals) internal pure;
+```
+
+Asserts that `left` is strictly less than `right`, formatting values with `decimals` decimal places on failure.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `decimals`: The number of decimals for formatting.
+
+```solidity
+function assertLtDecimal(uint256 left, uint256 right, uint256 decimals, string memory err) internal pure;
+function assertLtDecimal(int256 left, int256 right, uint256 decimals, string memory err) internal pure;
+```
+
+Asserts that `left` is strictly less than `right`, formatting values with `decimals` decimal places on failure, with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `decimals`: The number of decimals for formatting.
+- `err`: The error message on failure.
+
+See [`assertLtDecimal`](/reference/forge-std/assertLtDecimal) for examples.
+
+#### `assertGt`
+
+```solidity
+function assertGt(uint256 left, uint256 right) internal pure;
+function assertGt(int256 left, int256 right) internal pure;
+```
+
+Asserts that `left` is strictly greater than `right`.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+
+```solidity
+function assertGt(uint256 left, uint256 right, string memory err) internal pure;
+function assertGt(int256 left, int256 right, string memory err) internal pure;
+```
+
+Asserts that `left` is strictly greater than `right` with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `err`: The error message on failure.
+
+See [`assertGt`](/reference/forge-std/assertGt) for examples.
+
+#### `assertGtDecimal`
+
+```solidity
+function assertGtDecimal(uint256 left, uint256 right, uint256 decimals) internal pure;
+function assertGtDecimal(int256 left, int256 right, uint256 decimals) internal pure;
+```
+
+Asserts that `left` is strictly greater than `right`, formatting values with `decimals` decimal places on failure.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `decimals`: The number of decimals for formatting.
+
+```solidity
+function assertGtDecimal(uint256 left, uint256 right, uint256 decimals, string memory err) internal pure;
+function assertGtDecimal(int256 left, int256 right, uint256 decimals, string memory err) internal pure;
+```
+
+Asserts that `left` is strictly greater than `right`, formatting values with `decimals` decimal places on failure, with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `decimals`: The number of decimals for formatting.
+- `err`: The error message on failure.
+
+See [`assertGtDecimal`](/reference/forge-std/assertGtDecimal) for examples.
+
+#### `assertLe`
+
+```solidity
+function assertLe(uint256 left, uint256 right) internal pure;
+function assertLe(int256 left, int256 right) internal pure;
+```
+
+Asserts that `left` is less than or equal to `right`.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+
+```solidity
+function assertLe(uint256 left, uint256 right, string memory err) internal pure;
+function assertLe(int256 left, int256 right, string memory err) internal pure;
+```
+
+Asserts that `left` is less than or equal to `right` with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `err`: The error message on failure.
+
+See [`assertLe`](/reference/forge-std/assertLe) for examples.
+
+#### `assertLeDecimal`
+
+```solidity
+function assertLeDecimal(uint256 left, uint256 right, uint256 decimals) internal pure;
+function assertLeDecimal(int256 left, int256 right, uint256 decimals) internal pure;
+```
+
+Asserts that `left` is less than or equal to `right`, formatting values with `decimals` decimal places on failure.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `decimals`: The number of decimals for formatting.
+
+```solidity
+function assertLeDecimal(uint256 left, uint256 right, uint256 decimals, string memory err) internal pure;
+function assertLeDecimal(int256 left, int256 right, uint256 decimals, string memory err) internal pure;
+```
+
+Asserts that `left` is less than or equal to `right`, formatting values with `decimals` decimal places on failure, with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `decimals`: The number of decimals for formatting.
+- `err`: The error message on failure.
+
+See [`assertLeDecimal`](/reference/forge-std/assertLeDecimal) for examples.
+
+#### `assertGe`
+
+```solidity
+function assertGe(uint256 left, uint256 right) internal pure;
+function assertGe(int256 left, int256 right) internal pure;
+```
+
+Asserts that `left` is greater than or equal to `right`.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+
+```solidity
+function assertGe(uint256 left, uint256 right, string memory err) internal pure;
+function assertGe(int256 left, int256 right, string memory err) internal pure;
+```
+
+Asserts that `left` is greater than or equal to `right` with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `err`: The error message on failure.
+
+See [`assertGe`](/reference/forge-std/assertGe) for examples.
+
+#### `assertGeDecimal`
+
+```solidity
+function assertGeDecimal(uint256 left, uint256 right, uint256 decimals) internal pure;
+function assertGeDecimal(int256 left, int256 right, uint256 decimals) internal pure;
+```
+
+Asserts that `left` is greater than or equal to `right`, formatting values with `decimals` decimal places on failure.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `decimals`: The number of decimals for formatting.
+
+```solidity
+function assertGeDecimal(uint256 left, uint256 right, uint256 decimals, string memory err) internal pure;
+function assertGeDecimal(int256 left, int256 right, uint256 decimals, string memory err) internal pure;
+```
+
+Asserts that `left` is greater than or equal to `right`, formatting values with `decimals` decimal places on failure, with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `decimals`: The number of decimals for formatting.
+- `err`: The error message on failure.
+
+See [`assertGeDecimal`](/reference/forge-std/assertGeDecimal) for examples.
+
+#### `assertApproxEqAbs`
+
+```solidity
+function assertApproxEqAbs(uint256 left, uint256 right, uint256 maxDelta) internal pure;
+function assertApproxEqAbs(int256 left, int256 right, uint256 maxDelta) internal pure;
+```
+
+Asserts that the absolute difference between `left` and `right` is at most `maxDelta`.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `maxDelta`: The maximum absolute difference allowed.
+
+```solidity
+function assertApproxEqAbs(uint256 left, uint256 right, uint256 maxDelta, string memory err) internal pure;
+function assertApproxEqAbs(int256 left, int256 right, uint256 maxDelta, string memory err) internal pure;
+```
+
+Asserts that the absolute difference between `left` and `right` is at most `maxDelta` with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `maxDelta`: The maximum absolute difference allowed.
+- `err`: The error message on failure.
+
+See [`assertApproxEqAbs`](/reference/forge-std/assertApproxEqAbs) for examples.
+
+#### `assertApproxEqAbsDecimal`
+
+```solidity
+function assertApproxEqAbsDecimal(uint256 left, uint256 right, uint256 maxDelta, uint256 decimals)
+    internal
+    pure;
+
+function assertApproxEqAbsDecimal(int256 left, int256 right, uint256 maxDelta, uint256 decimals)
+    internal
+    pure;
+```
+
+Asserts that the absolute difference between `left` and `right` is at most `maxDelta`, formatting values with `decimals` decimal places on failure.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `maxDelta`: The maximum absolute difference allowed.
+- `decimals`: The number of decimals for formatting.
+
+```solidity
+function assertApproxEqAbsDecimal(
+    uint256 left,
+    uint256 right,
+    uint256 maxDelta,
+    uint256 decimals,
+    string memory err
+) internal pure;
+
+function assertApproxEqAbsDecimal(int256 left, int256 right, uint256 maxDelta, uint256 decimals, string memory err)
+    internal
+    pure;
+```
+
+Asserts that the absolute difference between `left` and `right` is at most `maxDelta`, formatting values with `decimals` decimal places on failure, with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `maxDelta`: The maximum absolute difference allowed.
+- `decimals`: The number of decimals for formatting.
+- `err`: The error message on failure.
+
+See [`assertApproxEqAbsDecimal`](/reference/forge-std/assertApproxEqAbsDecimal) for examples.
+
+#### `assertApproxEqRel`
+
+```solidity
+function assertApproxEqRel(
+    uint256 left,
+    uint256 right,
+    uint256 maxPercentDelta // An 18 decimal fixed point number, where 1e18 == 100%
+)
+    internal
+    pure;
+
+function assertApproxEqRel(int256 left, int256 right, uint256 maxPercentDelta) internal pure;
+```
+
+Asserts that the relative difference between `left` and `right` is at most `maxPercentDelta`.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `maxPercentDelta`: The maximum relative delta allowed, as an 18 decimal fixed point number where 1e18 == 100%.
+
+```solidity
+function assertApproxEqRel(
+    uint256 left,
+    uint256 right,
+    uint256 maxPercentDelta, // An 18 decimal fixed point number, where 1e18 == 100%
+    string memory err
+)
+    internal
+    pure;
+
+function assertApproxEqRel(
+    int256 left,
+    int256 right,
+    uint256 maxPercentDelta, // An 18 decimal fixed point number, where 1e18 == 100%
+    string memory err
+)
+    internal
+    pure;
+```
+
+Asserts that the relative difference between `left` and `right` is at most `maxPercentDelta` with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `maxPercentDelta`: The maximum relative delta allowed, as an 18 decimal fixed point number where 1e18 == 100%.
+- `err`: The error message on failure.
+
+See [`assertApproxEqRel`](/reference/forge-std/assertApproxEqRel) for examples.
+
+#### `assertApproxEqRelDecimal`
+
+```solidity
+function assertApproxEqRelDecimal(
+    uint256 left,
+    uint256 right,
+    uint256 maxPercentDelta, // An 18 decimal fixed point number, where 1e18 == 100%
+    uint256 decimals
+)
+    internal
+    pure;
+
+function assertApproxEqRelDecimal(
+    int256 left,
+    int256 right,
+    uint256 maxPercentDelta, // An 18 decimal fixed point number, where 1e18 == 100%
+    uint256 decimals
+)
+    internal
+    pure;
+```
+
+Asserts that the relative difference between `left` and `right` is at most `maxPercentDelta`, formatting values with `decimals` decimal places on failure.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `maxPercentDelta`: The maximum relative delta allowed, as an 18 decimal fixed point number where 1e18 == 100%.
+- `decimals`: The number of decimals for formatting.
+
+```solidity
+function assertApproxEqRelDecimal(
+    uint256 left,
+    uint256 right,
+    uint256 maxPercentDelta, // An 18 decimal fixed point number, where 1e18 == 100%
+    uint256 decimals,
+    string memory err
+) internal pure;
+
+function assertApproxEqRelDecimal(
+    int256 left,
+    int256 right,
+    uint256 maxPercentDelta, // An 18 decimal fixed point number, where 1e18 == 100%
+    uint256 decimals,
+    string memory err
+) internal pure;
+```
+
+Asserts that the relative difference between `left` and `right` is at most `maxPercentDelta`, formatting values with `decimals` decimal places on failure, with a custom error message.
+
+- `left`: The left-hand side value.
+- `right`: The right-hand side value.
+- `maxPercentDelta`: The maximum relative delta allowed, as an 18 decimal fixed point number where 1e18 == 100%.
+- `decimals`: The number of decimals for formatting.
+- `err`: The error message on failure.
+
+See [`assertApproxEqRelDecimal`](/reference/forge-std/assertApproxEqRelDecimal) for examples.
+
+#### `checkEq0`
+
+```solidity
+function checkEq0(bytes memory left, bytes memory right) internal pure returns (bool);
+```
+
+Returns true if `left` and `right` have equal content.
+
+Inherited from DSTest, kept for backwards-compatibility.
+
+- `left`: The left-hand side bytes.
+- `right`: The right-hand side bytes.
+- Returns: True if the byte content is equal, false otherwise.
+
+#### `assertEq0`
+
+```solidity
+function assertEq0(bytes memory left, bytes memory right) internal pure;
+```
+
+Asserts that `left` is equal to `right` (legacy bytes variant).
+
+Alias for assertEq(bytes,bytes) kept for backwards-compatibility.
+
+- `left`: The left-hand side bytes.
+- `right`: The right-hand side bytes.
+
+```solidity
+function assertEq0(bytes memory left, bytes memory right, string memory err) internal pure;
+```
+
+Asserts that `left` is equal to `right` with a custom error message (legacy bytes variant).
+
+Alias for assertEq(bytes,bytes,string) kept for backwards-compatibility.
+
+- `left`: The left-hand side bytes.
+- `right`: The right-hand side bytes.
+- `err`: The error message on failure.
+
+#### `assertNotEq0`
+
+```solidity
+function assertNotEq0(bytes memory left, bytes memory right) internal pure;
+```
+
+Asserts that `left` is not equal to `right` (legacy bytes variant).
+
+Alias for assertNotEq(bytes,bytes) kept for backwards-compatibility.
+
+- `left`: The left-hand side bytes.
+- `right`: The right-hand side bytes.
+
+```solidity
+function assertNotEq0(bytes memory left, bytes memory right, string memory err) internal pure;
+```
+
+Asserts that `left` is not equal to `right` with a custom error message (legacy bytes variant).
+
+Alias for assertNotEq(bytes,bytes,string) kept for backwards-compatibility.
+
+- `left`: The left-hand side bytes.
+- `right`: The right-hand side bytes.
+- `err`: The error message on failure.
+
+#### `assertEqCall`
+
+```solidity
+function assertEqCall(address target, bytes memory callDataA, bytes memory callDataB) internal;
+```
+
+Asserts that two calls to the same target with different calldata produce equal return or revert data.
+
+- `target`: The contract address to call.
+- `callDataA`: The calldata for the first call.
+- `callDataB`: The calldata for the second call.
+
+```solidity
+function assertEqCall(address targetA, bytes memory callDataA, address targetB, bytes memory callDataB)
+    internal;
+```
+
+Asserts that calls to two different targets produce equal return or revert data.
+
+- `targetA`: The first contract address.
+- `callDataA`: The calldata for the first call.
+- `targetB`: The second contract address.
+- `callDataB`: The calldata for the second call.
+
+```solidity
+function assertEqCall(address target, bytes memory callDataA, bytes memory callDataB, bool strictRevertData)
+    internal;
+```
+
+Asserts that two calls to the same target with different calldata produce equal return or revert data.
+
+- `target`: The contract address to call.
+- `callDataA`: The calldata for the first call.
+- `callDataB`: The calldata for the second call.
+- `strictRevertData`: If true, also asserts that revert data matches when both calls revert.
+
+```solidity
+function assertEqCall(
+    address targetA,
+    bytes memory callDataA,
+    address targetB,
+    bytes memory callDataB,
+    bool strictRevertData
+) internal;
+```
+
+Asserts that calls to two targets produce equal return or revert data.
+
+- `targetA`: The first contract address.
+- `callDataA`: The calldata for the first call.
+- `targetB`: The second contract address.
+- `callDataB`: The calldata for the second call.
+- `strictRevertData`: If true, also asserts that revert data matches when both calls revert.
+
+{/* forge-std:end */}
 
 ### SEE ALSO
 

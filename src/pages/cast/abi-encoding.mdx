@@ -145,9 +145,25 @@ $ cast keccak "Hello, World!"
 $ cast keccak 0xdeadbeef
 ```
 
-```bash [Compute storage slot for mapping]
-$ cast index address 0xOwner 0
+### Mapping storage slots
+
+`cast index` computes the storage slot of a mapping entry from the key type, the key, and the slot of the mapping. Look up the slot of the mapping with `forge inspect`:
+
+```bash
+$ forge inspect Token storage-layout
 ```
+
+```bash [Read a balance, with balanceOf in slot 0]
+$ cast storage $TOKEN $(cast index address $OWNER 0)
+```
+
+For a nested mapping such as `mapping(address owner => mapping(address spender => uint256)) allowance`, compute the slot of the outer entry first, then use it as the slot for the inner key:
+
+```bash [Read an allowance, with allowance in slot 1]
+$ cast storage $TOKEN $(cast index address $SPENDER $(cast index address $OWNER 1))
+```
+
+See the [`cast index` reference](/reference/cast/index-cmd) for the arguments, and [`cast index-erc7201`](/reference/cast/index-erc7201) for namespaced storage.
 
 ### Interface utilities
 

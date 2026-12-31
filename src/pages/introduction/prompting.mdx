@@ -53,3 +53,50 @@ Create a minimal ERC20 with mint and burn functions. Include a test suite that v
 - unauthorized minting reverts
 </user_prompt>
 ```
+
+## Generate invariant test handlers
+
+[Invariant tests](/guides/invariant-testing) usually need a [handler](/guides/invariant-testing#handler-pattern) that wraps the contract under test, limits inputs to valid values, and records what happened. Writing one is repetitive, which makes it a good task for an assistant.
+
+Replace the values in braces:
+
+```txt [Invariant handler prompt]
+Write invariant tests for {CONTRACTS} in this Foundry project.
+
+Invariants to check:
+- {INVARIANT}
+- {INVARIANT}
+
+Write one handler per contract in test/handlers/{CONTRACT}Handler.sol:
+- Inherit from forge-std's Test and take the contract under test as a constructor
+  argument.
+- Add one function for each external function that changes state. Tell me which
+  ones you left out and why.
+- Limit each input with bound() to values the contract accepts, so that the call
+  succeeds. If there is no such value, skip the call with vm.assume() instead of
+  returning early, so that it is counted as a discard.
+- Pick the caller from a fixed list of actors with a fuzzed seed. Call functions
+  with restricted access from the account that has the role. Prank only the call
+  under test.
+- Record what the contract does not store in ghost variables, such as the sum of
+  all deposits, and update them after the call.
+- Do not hide reverts with try/catch or low-level calls.
+
+Write the test contract {CONTRACT}InvariantTest in
+test/{CONTRACT}.invariant.t.sol:
+- Deploy the contract and the handler in setUp(), and call
+  targetContract(address(handler)).
+- Write one invariant_ function per invariant, with a message for each assertion.
+- Set fail_on_revert = true in the [invariant] section of foundry.toml.
+
+Then check your work:
+- Run forge test --match-contract {CONTRACT}InvariantTest. If an invariant fails
+  because of a bug in the contract, show me the call sequence. Do not weaken the
+  invariant or change the contract to make the test pass.
+- Read the table of calls, reverts, and discards. Each handler function must be
+  called, must not revert, and must not discard most of its calls.
+- For each invariant, break the contract in one place, confirm that the test
+  fails, and undo the change.
+```
+
+Do not skip the last step. An invariant that cannot fail looks the same as one that holds.

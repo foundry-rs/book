@@ -1,0 +1,239 @@
+---
+description: Choose the contracts, selectors and senders of an invariant test with forge-std StdInvariant.
+outline: 3
+---
+
+## Std Invariant
+
+`StdInvariant` tells Forge what to call during an [invariant test](/guides/invariant-testing): which contracts, selectors and senders to fuzz or to leave out. `Test` inherits it, so call its functions from `setUp`.
+
+### Example
+
+```solidity [test/StdInvariant.t.sol]
+// [!include ~/snippets/projects/forge_std/test/StdInvariant.t.sol:example]
+```
+
+### Function reference
+
+{/* forge-std:begin StdInvariant */}
+
+#### `excludeContract`
+
+```solidity
+function excludeContract(address newExcludedContract_) internal;
+```
+
+Excludes a contract address from invariant target selection.
+
+- `newExcludedContract_`: The contract address to exclude.
+
+#### `excludeSelector`
+
+```solidity
+function excludeSelector(FuzzSelector memory newExcludedSelector_) internal;
+```
+
+Excludes specific selectors on a contract from invariant fuzzing.
+
+- `newExcludedSelector_`: The selector configuration to exclude.
+
+#### `excludeSender`
+
+```solidity
+function excludeSender(address newExcludedSender_) internal;
+```
+
+Excludes a sender from invariant fuzzing; exclusion takes precedence over targeted senders.
+
+- `newExcludedSender_`: The sender address to exclude.
+
+#### `excludeArtifact`
+
+```solidity
+function excludeArtifact(string memory newExcludedArtifact_) internal;
+```
+
+Excludes an artifact identifier from invariant target selection.
+
+- `newExcludedArtifact_`: The artifact identifier to exclude.
+
+#### `targetArtifact`
+
+```solidity
+function targetArtifact(string memory newTargetedArtifact_) internal;
+```
+
+Targets an artifact identifier for invariant fuzzing.
+
+- `newTargetedArtifact_`: The artifact identifier to target.
+
+#### `targetArtifactSelector`
+
+```solidity
+function targetArtifactSelector(FuzzArtifactSelector memory newTargetedArtifactSelector_) internal;
+```
+
+Targets specific selectors for an artifact identifier during invariant fuzzing.
+
+- `newTargetedArtifactSelector_`: The artifact-selector configuration to target.
+
+#### `targetContract`
+
+```solidity
+function targetContract(address newTargetedContract_) internal;
+```
+
+Targets a contract address for invariant fuzzing.
+
+- `newTargetedContract_`: The contract address to target.
+
+#### `targetSelector`
+
+```solidity
+function targetSelector(FuzzSelector memory newTargetedSelector_) internal;
+```
+
+Targets specific selectors on a contract for invariant fuzzing.
+
+- `newTargetedSelector_`: The selector configuration to target.
+
+#### `targetSender`
+
+```solidity
+function targetSender(address newTargetedSender_) internal;
+```
+
+Adds a sender to the invariant sender allowlist; when non-empty, fuzzing uses only targeted non-excluded senders.
+
+- `newTargetedSender_`: The sender address to target.
+
+#### `targetInterface`
+
+```solidity
+function targetInterface(FuzzInterface memory newTargetedInterface_) internal;
+```
+
+Targets an address plus artifact interfaces for invariant fuzzing.
+
+- `newTargetedInterface_`: The address-interface configuration to target.
+
+#### `excludeArtifacts`
+
+```solidity
+function excludeArtifacts() public view returns (string[] memory excludedArtifacts_);
+```
+
+Returns artifact identifiers configured via `excludeArtifact`.
+
+- Returns `excludedArtifacts_`: The list of excluded artifact identifiers.
+
+#### `excludeContracts`
+
+```solidity
+function excludeContracts() public view returns (address[] memory excludedContracts_);
+```
+
+Returns contract addresses configured via `excludeContract`.
+
+- Returns `excludedContracts_`: The list of excluded contract addresses.
+
+#### `excludeSelectors`
+
+```solidity
+function excludeSelectors() public view returns (FuzzSelector[] memory excludedSelectors_);
+```
+
+Returns selector exclusions configured via `excludeSelector`.
+
+- Returns `excludedSelectors_`: The list of excluded selector configurations.
+
+#### `excludeSenders`
+
+```solidity
+function excludeSenders() public view returns (address[] memory excludedSenders_);
+```
+
+Returns senders configured via `excludeSender`.
+
+- Returns `excludedSenders_`: The list of excluded sender addresses.
+
+#### `targetArtifacts`
+
+```solidity
+function targetArtifacts() public view returns (string[] memory targetedArtifacts_);
+```
+
+Returns artifact identifiers configured via `targetArtifact`.
+
+- Returns `targetedArtifacts_`: The list of targeted artifact identifiers.
+
+#### `targetArtifactSelectors`
+
+```solidity
+function targetArtifactSelectors() public view returns (FuzzArtifactSelector[] memory targetedArtifactSelectors_);
+```
+
+Returns artifact-selector targets configured via `targetArtifactSelector`.
+
+- Returns `targetedArtifactSelectors_`: The list of targeted artifact-selector configurations.
+
+#### `targetContracts`
+
+```solidity
+function targetContracts() public view returns (address[] memory targetedContracts_);
+```
+
+Returns contract addresses configured via `targetContract`.
+
+- Returns `targetedContracts_`: The list of targeted contract addresses.
+
+#### `targetSelectors`
+
+```solidity
+function targetSelectors() public view returns (FuzzSelector[] memory targetedSelectors_);
+```
+
+Returns selector targets configured via `targetSelector`.
+
+- Returns `targetedSelectors_`: The list of targeted selector configurations.
+
+#### `targetSenders`
+
+```solidity
+function targetSenders() public view returns (address[] memory targetedSenders_);
+```
+
+Returns sender allowlist configured via `targetSender` (empty means no sender allowlist).
+
+- Returns `targetedSenders_`: The list of targeted sender addresses.
+
+#### `targetInterfaces`
+
+```solidity
+function targetInterfaces() public view returns (FuzzInterface[] memory targetedInterfaces_);
+```
+
+Returns address-interface targets configured via `targetInterface`.
+
+- Returns `targetedInterfaces_`: The list of targeted address-interface configurations.
+
+#### Types
+
+```solidity
+struct FuzzSelector {
+    address addr;
+    bytes4[] selectors;
+}
+
+struct FuzzArtifactSelector {
+    string artifact;
+    bytes4[] selectors;
+}
+
+struct FuzzInterface {
+    address addr;
+    string[] artifacts;
+}
+```
+
+{/* forge-std:end */}

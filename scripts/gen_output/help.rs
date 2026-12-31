@@ -467,7 +467,12 @@ impl<'a> Cmd<'a> {
             self.command_name().to_string()
         } else {
             // For subcommands, join only the subcommands without the root
-            self.subcommands.join("/")
+            let mut path = self.subcommands.join("/");
+            // The site serves `index.mdx` at the URL of its folder, so `cast index` needs another name
+            if self.subcommands.last().is_some_and(|subcmd| subcmd == "index") {
+                path.push_str("-cmd");
+            }
+            path
         }
     }
 

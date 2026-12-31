@@ -1,0 +1,455 @@
+---
+description: Color and style console output with forge-std StdStyle.
+outline: 3
+---
+
+## Std Style
+
+`StdStyle` wraps values in ANSI codes that color and style your console output. Import it from `forge-std/Test.sol`, `forge-std/Script.sol` or `forge-std/StdStyle.sol`.
+
+### Example
+
+```solidity [test/StdStyle.t.sol]
+// [!include ~/snippets/projects/forge_std/test/StdStyle.t.sol:example]
+```
+
+### Function reference
+
+{/* forge-std:begin StdStyle */}
+
+#### `RED`
+
+```solidity
+string constant RED = "\u001b[91m";
+```
+
+#### `GREEN`
+
+```solidity
+string constant GREEN = "\u001b[92m";
+```
+
+#### `YELLOW`
+
+```solidity
+string constant YELLOW = "\u001b[93m";
+```
+
+#### `BLUE`
+
+```solidity
+string constant BLUE = "\u001b[94m";
+```
+
+#### `MAGENTA`
+
+```solidity
+string constant MAGENTA = "\u001b[95m";
+```
+
+#### `CYAN`
+
+```solidity
+string constant CYAN = "\u001b[96m";
+```
+
+#### `BOLD`
+
+```solidity
+string constant BOLD = "\u001b[1m";
+```
+
+#### `DIM`
+
+```solidity
+string constant DIM = "\u001b[2m";
+```
+
+#### `ITALIC`
+
+```solidity
+string constant ITALIC = "\u001b[3m";
+```
+
+#### `UNDERLINE`
+
+```solidity
+string constant UNDERLINE = "\u001b[4m";
+```
+
+#### `INVERSE`
+
+```solidity
+string constant INVERSE = "\u001b[7m";
+```
+
+#### `RESET`
+
+```solidity
+string constant RESET = "\u001b[0m";
+```
+
+#### `red`
+
+```solidity
+function red(string memory self) internal pure returns (string memory);
+```
+
+Returns `self` wrapped in red ANSI color codes.
+
+```solidity
+function red(uint256 self) internal pure returns (string memory);
+function red(int256 self) internal pure returns (string memory);
+function red(address self) internal pure returns (string memory);
+function red(bool self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in red ANSI color codes.
+
+#### `redBytes`
+
+```solidity
+function redBytes(bytes memory self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in red ANSI color codes.
+
+#### `redBytes32`
+
+```solidity
+function redBytes32(bytes32 self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in red ANSI color codes.
+
+#### `green`
+
+```solidity
+function green(string memory self) internal pure returns (string memory);
+```
+
+Returns `self` wrapped in green ANSI color codes.
+
+```solidity
+function green(uint256 self) internal pure returns (string memory);
+function green(int256 self) internal pure returns (string memory);
+function green(address self) internal pure returns (string memory);
+function green(bool self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in green ANSI color codes.
+
+#### `greenBytes`
+
+```solidity
+function greenBytes(bytes memory self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in green ANSI color codes.
+
+#### `greenBytes32`
+
+```solidity
+function greenBytes32(bytes32 self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in green ANSI color codes.
+
+#### `yellow`
+
+```solidity
+function yellow(string memory self) internal pure returns (string memory);
+```
+
+Returns `self` wrapped in yellow ANSI color codes.
+
+```solidity
+function yellow(uint256 self) internal pure returns (string memory);
+function yellow(int256 self) internal pure returns (string memory);
+function yellow(address self) internal pure returns (string memory);
+function yellow(bool self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in yellow ANSI color codes.
+
+#### `yellowBytes`
+
+```solidity
+function yellowBytes(bytes memory self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in yellow ANSI color codes.
+
+#### `yellowBytes32`
+
+```solidity
+function yellowBytes32(bytes32 self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in yellow ANSI color codes.
+
+#### `blue`
+
+```solidity
+function blue(string memory self) internal pure returns (string memory);
+```
+
+Returns `self` wrapped in blue ANSI color codes.
+
+```solidity
+function blue(uint256 self) internal pure returns (string memory);
+function blue(int256 self) internal pure returns (string memory);
+function blue(address self) internal pure returns (string memory);
+function blue(bool self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in blue ANSI color codes.
+
+#### `blueBytes`
+
+```solidity
+function blueBytes(bytes memory self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in blue ANSI color codes.
+
+#### `blueBytes32`
+
+```solidity
+function blueBytes32(bytes32 self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in blue ANSI color codes.
+
+#### `magenta`
+
+```solidity
+function magenta(string memory self) internal pure returns (string memory);
+```
+
+Returns `self` wrapped in magenta ANSI color codes.
+
+```solidity
+function magenta(uint256 self) internal pure returns (string memory);
+function magenta(int256 self) internal pure returns (string memory);
+function magenta(address self) internal pure returns (string memory);
+function magenta(bool self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in magenta ANSI color codes.
+
+#### `magentaBytes`
+
+```solidity
+function magentaBytes(bytes memory self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in magenta ANSI color codes.
+
+#### `magentaBytes32`
+
+```solidity
+function magentaBytes32(bytes32 self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in magenta ANSI color codes.
+
+#### `cyan`
+
+```solidity
+function cyan(string memory self) internal pure returns (string memory);
+```
+
+Returns `self` wrapped in cyan ANSI color codes.
+
+```solidity
+function cyan(uint256 self) internal pure returns (string memory);
+function cyan(int256 self) internal pure returns (string memory);
+function cyan(address self) internal pure returns (string memory);
+function cyan(bool self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in cyan ANSI color codes.
+
+#### `cyanBytes`
+
+```solidity
+function cyanBytes(bytes memory self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in cyan ANSI color codes.
+
+#### `cyanBytes32`
+
+```solidity
+function cyanBytes32(bytes32 self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in cyan ANSI color codes.
+
+#### `bold`
+
+```solidity
+function bold(string memory self) internal pure returns (string memory);
+```
+
+Returns `self` wrapped in bold ANSI style codes.
+
+```solidity
+function bold(uint256 self) internal pure returns (string memory);
+function bold(int256 self) internal pure returns (string memory);
+function bold(address self) internal pure returns (string memory);
+function bold(bool self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in bold ANSI style codes.
+
+#### `boldBytes`
+
+```solidity
+function boldBytes(bytes memory self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in bold ANSI style codes.
+
+#### `boldBytes32`
+
+```solidity
+function boldBytes32(bytes32 self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in bold ANSI style codes.
+
+#### `dim`
+
+```solidity
+function dim(string memory self) internal pure returns (string memory);
+```
+
+Returns `self` wrapped in dim ANSI style codes.
+
+```solidity
+function dim(uint256 self) internal pure returns (string memory);
+function dim(int256 self) internal pure returns (string memory);
+function dim(address self) internal pure returns (string memory);
+function dim(bool self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in dim ANSI style codes.
+
+#### `dimBytes`
+
+```solidity
+function dimBytes(bytes memory self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in dim ANSI style codes.
+
+#### `dimBytes32`
+
+```solidity
+function dimBytes32(bytes32 self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in dim ANSI style codes.
+
+#### `italic`
+
+```solidity
+function italic(string memory self) internal pure returns (string memory);
+```
+
+Returns `self` wrapped in italic ANSI style codes.
+
+```solidity
+function italic(uint256 self) internal pure returns (string memory);
+function italic(int256 self) internal pure returns (string memory);
+function italic(address self) internal pure returns (string memory);
+function italic(bool self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in italic ANSI style codes.
+
+#### `italicBytes`
+
+```solidity
+function italicBytes(bytes memory self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in italic ANSI style codes.
+
+#### `italicBytes32`
+
+```solidity
+function italicBytes32(bytes32 self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in italic ANSI style codes.
+
+#### `underline`
+
+```solidity
+function underline(string memory self) internal pure returns (string memory);
+```
+
+Returns `self` wrapped in underline ANSI style codes.
+
+```solidity
+function underline(uint256 self) internal pure returns (string memory);
+function underline(int256 self) internal pure returns (string memory);
+function underline(address self) internal pure returns (string memory);
+function underline(bool self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in underline ANSI style codes.
+
+#### `underlineBytes`
+
+```solidity
+function underlineBytes(bytes memory self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in underline ANSI style codes.
+
+#### `underlineBytes32`
+
+```solidity
+function underlineBytes32(bytes32 self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in underline ANSI style codes.
+
+#### `inverse`
+
+```solidity
+function inverse(string memory self) internal pure returns (string memory);
+```
+
+Returns `self` wrapped in inverse ANSI style codes.
+
+```solidity
+function inverse(uint256 self) internal pure returns (string memory);
+function inverse(int256 self) internal pure returns (string memory);
+function inverse(address self) internal pure returns (string memory);
+function inverse(bool self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in inverse ANSI style codes.
+
+#### `inverseBytes`
+
+```solidity
+function inverseBytes(bytes memory self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in inverse ANSI style codes.
+
+#### `inverseBytes32`
+
+```solidity
+function inverseBytes32(bytes32 self) internal pure returns (string memory);
+```
+
+Returns the string representation of `self` wrapped in inverse ANSI style codes.
+
+{/* forge-std:end */}

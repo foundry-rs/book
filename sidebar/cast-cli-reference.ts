@@ -210,7 +210,7 @@ export const castCliReference: SidebarItem = {
         { text: "cast hash-message", link: "/reference/cast/hash-message" },
         { text: "cast hash-zero", link: "/reference/cast/hash-zero" },
         { text: "cast implementation", link: "/reference/cast/implementation" },
-        { text: "cast index", link: "/reference/cast/index" },
+        { text: "cast index", link: "/reference/cast/index-cmd" },
         { text: "cast index-erc7201", link: "/reference/cast/index-erc7201" },
         { text: "cast interface", link: "/reference/cast/interface" },
         { text: "cast keccak", link: "/reference/cast/keccak" },
