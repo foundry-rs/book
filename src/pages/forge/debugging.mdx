@@ -236,7 +236,7 @@ $ cast run 0x<txhash> --rpc-url $RPC_URL --debug --with-local-artifacts
 The sources of Vyper contracts and of contracts that are only verified on Sourcify aren't loaded. `forge test --debug` and `forge script --debug` only use the sources of your project, also on a fork.
 
 :::note
-Foundry v1.5.0 to v1.11.0 download the sources from Etherscan but don't use them. Use a later version to debug verified contracts.
+Foundry v1.5.0 to v1.11.0 download the sources from Etherscan but don't use them. The fix is not in a stable Foundry release yet, so use a [nightly build](/introduction/installation) newer than December 31, 2026.
 :::
 
 ### Exporting a debug session
