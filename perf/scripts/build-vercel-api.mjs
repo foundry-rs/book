@@ -1,11 +1,16 @@
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { build } from 'vite'
 
+import { projects } from '../src/projects.ts'
 import { apiRoute, workerRoute } from './vercel-routes.mjs'
 
 const output = resolve(import.meta.dirname, '../../.vercel/output')
+// `build:vercel` builds each dashboard separately. Fail if one is missing from the output.
+for (const id of Object.keys(projects)) {
+  await access(resolve(output, `static/perf/${id}/index.html`))
+}
 for (const [name, entry] of [
   ['perf-api', 'vercel.ts'],
   ['perf-worker', 'vercel-worker.ts'],
