@@ -1,0 +1,263 @@
+---
+description: The Foundry commands and cheatcodes you need most often, on one page.
+---
+
+## Cheatsheet
+
+The commands and cheatcodes you need most often, on one page. Replace variables such as `$CONTRACT` with your own values. Run a command with `--help` to see all of its options.
+
+### Projects
+
+Learn more in [Project Layout](/projects/layout), [Dependencies](/projects/dependencies), and [Building Contracts](/forge/build).
+
+```bash
+# Create a project
+$ forge init my-project
+
+# Add, update, and remove a dependency
+$ forge install OpenZeppelin/openzeppelin-contracts
+$ forge update
+$ forge remove openzeppelin-contracts
+
+# List the import remappings
+$ forge remappings
+
+# Compile the contracts and show their sizes
+$ forge build --sizes
+
+# Format and lint the code
+$ forge fmt
+$ forge lint
+
+# Show the ABI or the storage layout of a contract
+$ forge inspect Counter abi
+$ forge inspect Counter storage-layout
+
+# Delete the build artifacts and the cache
+$ forge clean
+```
+
+### Tests
+
+Learn more in [Testing](/forge/testing), [Fork Testing](/guides/fork-testing), and [Gas Tracking](/forge/gas-tracking).
+
+```bash
+# Run all tests, once or after every change
+$ forge test
+$ forge test --watch
+
+# Run the tests of one function, contract, or file
+$ forge test --match-test test_Increment
+$ forge test --match-contract CounterTest
+$ forge test --match-path test/Counter.t.sol
+
+# Run only the tests that failed last time
+$ forge test --rerun
+
+# Show logs, traces of failing tests, or traces of all tests
+$ forge test -vv
+$ forge test -vvv
+$ forge test -vvvv
+
+# Step through a test in the debugger
+$ forge test --debug --match-test test_Increment
+
+# Run the tests against the state of a live network
+$ forge test --fork-url https://ethereum.reth.rs/rpc
+
+# Report gas usage and code coverage
+$ forge test --gas-report
+$ forge coverage
+
+# Record the gas usage of each test, then compare against it later
+$ forge snapshot
+$ forge snapshot --diff
+```
+
+### Cheatcodes
+
+Call these in tests. Learn more in the [cheatcode reference](/reference/cheatcodes/overview) and the [Forge Std reference](/reference/forge-std/overview).
+
+| Task | Code |
+|------|------|
+| Create a labeled address | [`makeAddr("alice")`](/reference/forge-std/make-addr) |
+| Set an ETH or ERC-20 balance | [`deal(account, amount)`, `deal(token, account, amount)`](/reference/forge-std/deal) |
+| Make the next call from another address | [`vm.prank(account)`](/reference/cheatcodes/prank) |
+| Make all following calls from another address | [`vm.startPrank(account)`](/reference/cheatcodes/start-prank), [`vm.stopPrank()`](/reference/cheatcodes/stop-prank) |
+| Move the block time forward | [`skip(1 days)`](/reference/forge-std/skip) |
+| Set the block time or number | [`vm.warp(timestamp)`](/reference/cheatcodes/warp), [`vm.roll(number)`](/reference/cheatcodes/roll) |
+| Expect the next call to revert | [`vm.expectRevert(MyError.selector)`](/reference/cheatcodes/expect-revert) |
+| Expect the next call to emit an event | [`vm.expectEmit(); emit MyEvent(1);`](/reference/cheatcodes/expect-emit) |
+| Expect a call to a contract | [`vm.expectCall(target, data)`](/reference/cheatcodes/expect-call) |
+| Return a fixed value from a call | [`vm.mockCall(target, data, returnData)`](/reference/cheatcodes/mock-call) |
+| Limit a fuzzed value to a range | [`bound(x, min, max)`](/reference/forge-std/bound) |
+| Skip fuzzed values that do not apply | [`vm.assume(condition)`](/reference/cheatcodes/assume) |
+| Read or write a storage slot | [`vm.load(target, slot)`](/reference/cheatcodes/load), [`vm.store(target, slot, value)`](/reference/cheatcodes/store) |
+| Fork a live network | [`vm.createSelectFork(rpcUrl)`](/reference/cheatcodes/create-select-fork) |
+| Save and restore the state | [`vm.snapshotState()`, `vm.revertToState(id)`](/reference/cheatcodes/state-snapshots) |
+| Send transactions from a script | [`vm.startBroadcast()`](/reference/cheatcodes/start-broadcast), [`vm.stopBroadcast()`](/reference/cheatcodes/stop-broadcast) |
+| Read an environment variable | [`vm.envUint("NAME")`](/reference/cheatcodes/env-uint), [`vm.envAddress("NAME")`](/reference/cheatcodes/env-address) |
+| Print a value | [`console.log("balance: %d", balance)`](/reference/forge-std/console-log) |
+
+### Wallets
+
+Learn more in [Wallet Operations](/cast/wallet-operations).
+
+```bash
+# Create a new key pair
+$ cast wallet new
+
+# Store a private key in an encrypted keystore, then list the stored accounts
+$ cast wallet import deployer --interactive
+$ cast wallet list
+
+# Show the address of a stored account
+$ cast wallet address --account deployer
+
+# Sign a message and verify the signature
+$ cast wallet sign "Hello" --account deployer
+$ cast wallet verify --address $ADDRESS "Hello" $SIGNATURE
+```
+
+### Deployments
+
+Learn more in [Scripting](/forge/scripting) and [Deploying Contracts](/guides/deploying-contracts).
+
+```bash
+# Simulate a deployment script
+$ forge script script/Counter.s.sol --rpc-url $RPC_URL
+
+# Send its transactions
+$ forge script script/Counter.s.sol --rpc-url $RPC_URL --account deployer --broadcast
+
+# Send them and verify the contracts on a block explorer
+$ forge script script/Counter.s.sol --rpc-url $RPC_URL --account deployer --broadcast --verify
+
+# Continue a deployment that was interrupted
+$ forge script script/Counter.s.sol --rpc-url $RPC_URL --account deployer --resume
+
+# Deploy a single contract without a script
+$ forge create src/Counter.sol:Counter --rpc-url $RPC_URL --account deployer --broadcast
+
+# Verify a contract that is already deployed
+$ forge verify-contract $CONTRACT src/Counter.sol:Counter --chain sepolia
+```
+
+### Chain data
+
+Cast reads the endpoint from `ETH_RPC_URL`, or from `--rpc-url`. Without either, it uses `http://localhost:8545`. Learn more in [Reading Chain Data](/cast/reading-chain-data).
+
+```bash
+$ export ETH_RPC_URL=https://ethereum.reth.rs/rpc
+
+# Show the latest block number, or the latest block
+$ cast block-number
+$ cast block latest
+
+# Show the balance, nonce, or code of an account
+$ cast balance $ADDRESS --ether
+$ cast nonce $ADDRESS
+$ cast code $CONTRACT
+
+# Call a function without sending a transaction
+$ cast call $TOKEN "balanceOf(address)(uint256)" $ADDRESS
+
+# Read a storage slot
+$ cast storage $CONTRACT 0
+
+# Show a transaction, its receipt, or its trace
+$ cast tx $TX_HASH
+$ cast receipt $TX_HASH
+$ cast run $TX_HASH
+
+# Search the logs of a contract
+$ cast logs "Transfer(address indexed,address indexed,uint256)" --address $TOKEN --from-block 24000000 --to-block 24000010
+
+# Generate a Solidity interface for a verified contract, using ETHERSCAN_API_KEY
+$ cast interface $CONTRACT
+```
+
+### Transactions
+
+Learn more in [Sending Transactions](/cast/sending-transactions).
+
+```bash
+# Send ETH
+$ cast send $ADDRESS --value 0.1ether --account deployer
+
+# Call a function
+$ cast send $TOKEN "transfer(address,uint256)" $ADDRESS 1000000 --account deployer
+
+# Estimate the gas of a call
+$ cast estimate $TOKEN "transfer(address,uint256)" $ADDRESS 1000000 --from $SENDER
+```
+
+### Encoding and conversion
+
+Learn more in [ABI Encoding](/cast/abi-encoding).
+
+```bash
+# Get the selector of a function, or the functions with a selector
+$ cast sig "transfer(address,uint256)"
+$ cast 4byte 0xa9059cbb
+
+# Encode and decode calldata
+$ cast calldata "transfer(address,uint256)" $ADDRESS 1000000
+$ cast decode-calldata "transfer(address,uint256)" $CALLDATA
+
+# Convert between ether and wei
+$ cast to-wei 1.5
+$ cast from-wei 1500000000000000000
+
+# Convert between decimal and hexadecimal
+$ cast to-hex 255
+$ cast to-dec 0xff
+
+# Hash a value
+$ cast keccak "Hello"
+```
+
+### Local node
+
+Learn more in [Anvil](/anvil), [Forking](/anvil/forking), and [Custom Methods](/anvil/custom-methods).
+
+```bash
+# Start a local node with funded test accounts
+$ anvil
+
+# Start it with the state of a live network
+$ anvil --fork-url https://ethereum.reth.rs/rpc
+
+# Mine a block every 12 seconds instead of one per transaction
+$ anvil --block-time 12
+
+# Save the state on exit and load it on the next start
+$ anvil --state state.json
+```
+
+Change the state of the running node from another terminal:
+
+```bash
+$ export ETH_RPC_URL=http://localhost:8545
+
+# Set the ETH balance of an account
+$ cast rpc anvil_setBalance $ADDRESS 0xde0b6b3a7640000
+
+# Move the time forward by an hour and mine a block
+$ cast rpc evm_increaseTime 3600
+$ cast rpc evm_mine
+
+# Send transactions from any address, without its private key
+$ cast rpc anvil_impersonateAccount $ADDRESS
+$ cast send $TOKEN "transfer(address,uint256)" $SENDER 1000000 --from $ADDRESS --unlocked
+```
+
+### Solidity REPL
+
+Learn more in [Chisel](/chisel).
+
+```bash
+# Evaluate Solidity interactively, or a single expression
+$ chisel
+$ chisel eval "type(uint8).max"
+```
