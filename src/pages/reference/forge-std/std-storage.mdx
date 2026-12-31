@@ -1,3 +1,8 @@
+---
+description: Find, read and write storage slots with the forge-std stdStorage library.
+outline: 3
+---
+
 ## Std Storage
 
 Std Storage is a library that makes manipulating storage easy.
@@ -15,6 +20,8 @@ using stdStorage for StdStorage;
 ```
 
 Then, access Std Storage via the `stdstore` instance.
+
+Scripts import `stdStorageSafe` from `forge-std/Script.sol` instead. It finds and reads slots, but cannot write them.
 
 ### Functions
 
@@ -126,3 +133,231 @@ function seedUserWithAusd(address _to, uint248 _amount) internal {
 ### Known issues
 
 - Slot(s) may not be found if the `tuple` contains types shorter than 32 bytes
+
+### Function reference
+
+{/* forge-std:begin stdStorage */}
+
+#### `sigs`
+
+```solidity
+function sigs(string memory sigStr) internal pure returns (bytes4);
+```
+
+Returns the 4-byte function selector for `sigStr`.
+
+#### `find`
+
+```solidity
+function find(StdStorage storage self) internal returns (uint256);
+```
+
+Finds the storage slot index for the configured target, clearing the configuration.
+
+```solidity
+function find(StdStorage storage self, bool _clear) internal returns (uint256);
+```
+
+Finds the storage slot index for the configured target, optionally clearing the configuration.
+
+See [`find`](/reference/forge-std/find) for examples.
+
+#### `target`
+
+```solidity
+function target(StdStorage storage self, address _target) internal returns (StdStorage storage);
+```
+
+Sets the target contract address for the storage lookup.
+
+See [`target`](/reference/forge-std/target) for examples.
+
+#### `sig`
+
+```solidity
+function sig(StdStorage storage self, bytes4 _sig) internal returns (StdStorage storage);
+```
+
+Sets the target function selector for the storage lookup.
+
+```solidity
+function sig(StdStorage storage self, string memory _sig) internal returns (StdStorage storage);
+```
+
+Sets the target function selector from a signature string for the storage lookup.
+
+See [`sig`](/reference/forge-std/sig) for examples.
+
+#### `with_key`
+
+```solidity
+function with_key(StdStorage storage self, address who) internal returns (StdStorage storage);
+```
+
+Adds an address mapping key to the storage lookup path.
+
+```solidity
+function with_key(StdStorage storage self, uint256 amt) internal returns (StdStorage storage);
+```
+
+Adds a uint256 mapping key to the storage lookup path.
+
+```solidity
+function with_key(StdStorage storage self, bytes32 key) internal returns (StdStorage storage);
+```
+
+Adds a bytes32 mapping key to the storage lookup path.
+
+See [`with_key`](/reference/forge-std/with_key) for examples.
+
+#### `with_calldata`
+
+```solidity
+function with_calldata(StdStorage storage self, bytes memory _calldata) internal returns (StdStorage storage);
+```
+
+Sets raw calldata to use instead of ABI-encoded keys for the target call.
+
+#### `enable_packed_slots`
+
+```solidity
+function enable_packed_slots(StdStorage storage self) internal returns (StdStorage storage);
+```
+
+Enables detection and handling of values packed into shared storage slots.
+
+See [`enable_packed_slots`](/reference/forge-std/enable_packed_slots) for examples.
+
+#### `depth`
+
+```solidity
+function depth(StdStorage storage self, uint256 _depth) internal returns (StdStorage storage);
+```
+
+Sets the struct field depth for storage lookups into nested structs.
+
+See [`depth`](/reference/forge-std/depth) for examples.
+
+#### `clear`
+
+```solidity
+function clear(StdStorage storage self) internal;
+```
+
+Resets all configured parameters on `self`.
+
+#### `checked_write`
+
+```solidity
+function checked_write(StdStorage storage self, address who) internal;
+```
+
+Writes `who` to the found storage slot and verifies the value was applied correctly.
+
+```solidity
+function checked_write(StdStorage storage self, uint256 amt) internal;
+```
+
+Writes `amt` to the found storage slot and verifies the value was applied correctly.
+
+```solidity
+function checked_write(StdStorage storage self, bool write) internal;
+```
+
+Writes `write` to the found storage slot and verifies the value was applied correctly.
+
+```solidity
+function checked_write(StdStorage storage self, bytes32 set) internal;
+```
+
+Writes `set` to the found storage slot and verifies the value was applied correctly.
+
+See [`checked_write`](/reference/forge-std/checked_write) for examples.
+
+#### `checked_write_int`
+
+```solidity
+function checked_write_int(StdStorage storage self, int256 val) internal;
+```
+
+Writes `val` to the found storage slot and verifies the value was applied correctly.
+
+#### `read_bytes32`
+
+```solidity
+function read_bytes32(StdStorage storage self) internal returns (bytes32);
+```
+
+Reads the found storage slot value as bytes32.
+
+#### `read_bool`
+
+```solidity
+function read_bool(StdStorage storage self) internal returns (bool);
+```
+
+Reads the found storage slot value as bool.
+
+#### `read_address`
+
+```solidity
+function read_address(StdStorage storage self) internal returns (address);
+```
+
+Reads the found storage slot value as address.
+
+#### `read_uint`
+
+```solidity
+function read_uint(StdStorage storage self) internal returns (uint256);
+```
+
+Reads the found storage slot value as uint256.
+
+#### `read_int`
+
+```solidity
+function read_int(StdStorage storage self) internal returns (int256);
+```
+
+Reads the found storage slot value as int256.
+
+#### `parent`
+
+```solidity
+function parent(StdStorage storage self) internal returns (uint256, bytes32);
+```
+
+Returns the parent mapping slot index and the key used to reach the found slot.
+
+#### `root`
+
+```solidity
+function root(StdStorage storage self) internal returns (uint256);
+```
+
+Returns the root mapping slot index by traversing the mapping parent chain.
+
+#### Types
+
+```solidity
+struct FindData {
+    uint256 slot;
+    uint256 offsetLeft;
+    uint256 offsetRight;
+    bool found;
+}
+
+struct StdStorage {
+    mapping(address => mapping(bytes4 => mapping(bytes32 => FindData))) finds;
+    bytes32[] _keys;
+    bytes4 _sig;
+    uint256 _depth;
+    address _target;
+    bytes32 _set;
+    bool _enable_packed_slots;
+    bytes _calldata;
+}
+```
+
+{/* forge-std:end */}
