@@ -182,7 +182,7 @@ $ cast logs --address $CONTRACT --from-block 18000000 --to-block latest
 ```
 
 ```bash [Decode topics]
-$ cast logs "Transfer(address,address,uint256)" --address $TOKEN
+$ cast logs "Transfer(address indexed,address indexed,uint256)" --address $TOKEN
 ```
 
 :::
@@ -202,7 +202,7 @@ $ cast gas-price
 ```
 
 ```bash [Estimate gas]
-$ cast estimate $CONTRACT "transfer(address,uint256)" $TO $AMOUNT
+$ cast estimate $CONTRACT "transfer(address,uint256)" $TO $AMOUNT --from $SENDER
 ```
 
 :::

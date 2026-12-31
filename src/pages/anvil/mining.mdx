@@ -146,9 +146,10 @@ Dropping a transaction can move later nonces from pending to queued. Re-read `tx
 
 ### Make automation deterministic
 
-Bind explicitly and write startup information to a file when another process launches Anvil:
+Bind explicitly and write startup information to a file when another process launches Anvil. Anvil does not create the parent directory of the file:
 
 ```bash
+$ mkdir -p .anvil
 $ anvil \
     --host 127.0.0.1 \
     --port 8545 \
