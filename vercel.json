@@ -93,6 +93,7 @@
     { "source": "/reference/cast/cast-:id", "destination": "/reference/cast/:id" },
     { "source": "/reference/cast/:group-commands", "destination": "/reference/cast/cast" },
     { "source": "/reference/cast", "destination": "/reference/cast/cast" },
+    { "source": "/reference/cast/index", "destination": "/reference/cast/index-cmd" },
     { "source": "/cast/reference/overview", "destination": "/reference/cast/cast" },
     { "source": "/cast/reference/:id", "destination": "/reference/cast/:id" },
     { "source": "/cast/reference", "destination": "/reference/cast/cast" },
