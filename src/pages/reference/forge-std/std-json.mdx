@@ -1,5 +1,6 @@
 ---
 description: Read and write JSON files with the forge-std stdJson library.
+outline: 3
 ---
 
 ## Std Json
@@ -53,6 +54,412 @@ From `src/snippets/projects/std_json`, install the pinned library and run the te
 $ forge install --no-git foundry-rs/forge-std@b013eff2ac4fce26f34d789e6f5c49021c5ee817
 $ forge test -vv
 ```
+
+### Function reference
+
+{/* forge-std:begin stdJson */}
+
+#### `keyExists`
+
+```solidity
+function keyExists(string memory json, string memory key) internal view returns (bool);
+```
+
+Returns whether `key` exists in `json`.
+
+`key` uses the same selector syntax as `vm.parseJson*`, such as `.a` or `$`.
+
+#### `parseRaw`
+
+```solidity
+function parseRaw(string memory json, string memory key) internal pure returns (bytes memory);
+```
+
+ABI-encodes the JSON value selected by `key`.
+
+`key` uses the same selector syntax as `vm.parseJson*`, such as `.a` or `$`.
+
+The value's type is inferred, not declared. A hex string of exactly 20 bytes is encoded
+as an `address` and one of exactly 32 bytes as a `bytes32`; every other length is encoded as
+dynamic `bytes`. Decoding those two lengths as `bytes` therefore reverts, so prefer
+`readBytes` when the value is meant to be byte data.
+
+#### `readUint`
+
+```solidity
+function readUint(string memory json, string memory key) internal pure returns (uint256);
+```
+
+Reads a uint256 value at `key` from `json`.
+
+#### `readUintArray`
+
+```solidity
+function readUintArray(string memory json, string memory key) internal pure returns (uint256[] memory);
+```
+
+Reads a uint256 array at `key` from `json`.
+
+#### `readInt`
+
+```solidity
+function readInt(string memory json, string memory key) internal pure returns (int256);
+```
+
+Reads an int256 value at `key` from `json`.
+
+#### `readIntArray`
+
+```solidity
+function readIntArray(string memory json, string memory key) internal pure returns (int256[] memory);
+```
+
+Reads an int256 array at `key` from `json`.
+
+#### `readBytes32`
+
+```solidity
+function readBytes32(string memory json, string memory key) internal pure returns (bytes32);
+```
+
+Reads a bytes32 value at `key` from `json`.
+
+#### `readBytes32Array`
+
+```solidity
+function readBytes32Array(string memory json, string memory key) internal pure returns (bytes32[] memory);
+```
+
+Reads a bytes32 array at `key` from `json`.
+
+#### `readString`
+
+```solidity
+function readString(string memory json, string memory key) internal pure returns (string memory);
+```
+
+Reads a string value at `key` from `json`.
+
+#### `readStringArray`
+
+```solidity
+function readStringArray(string memory json, string memory key) internal pure returns (string[] memory);
+```
+
+Reads a string array at `key` from `json`.
+
+#### `readAddress`
+
+```solidity
+function readAddress(string memory json, string memory key) internal pure returns (address);
+```
+
+Reads an address value at `key` from `json`.
+
+#### `readAddressArray`
+
+```solidity
+function readAddressArray(string memory json, string memory key) internal pure returns (address[] memory);
+```
+
+Reads an address array at `key` from `json`.
+
+#### `readBool`
+
+```solidity
+function readBool(string memory json, string memory key) internal pure returns (bool);
+```
+
+Reads a bool value at `key` from `json`.
+
+#### `readBoolArray`
+
+```solidity
+function readBoolArray(string memory json, string memory key) internal pure returns (bool[] memory);
+```
+
+Reads a bool array at `key` from `json`.
+
+#### `readBytes`
+
+```solidity
+function readBytes(string memory json, string memory key) internal pure returns (bytes memory);
+```
+
+Reads a bytes value at `key` from `json`.
+
+#### `readBytesArray`
+
+```solidity
+function readBytesArray(string memory json, string memory key) internal pure returns (bytes[] memory);
+```
+
+Reads a bytes array at `key` from `json`.
+
+#### `readUintOr`
+
+```solidity
+function readUintOr(string memory json, string memory key, uint256 defaultValue) internal view returns (uint256);
+```
+
+Reads a uint256 value at `key` from `json`, returning `defaultValue` if the key does not exist.
+
+#### `readUintArrayOr`
+
+```solidity
+function readUintArrayOr(string memory json, string memory key, uint256[] memory defaultValue)
+    internal
+    view
+    returns (uint256[] memory);
+```
+
+Reads a uint256 array at `key` from `json`, returning `defaultValue` if the key does not exist.
+
+#### `readIntOr`
+
+```solidity
+function readIntOr(string memory json, string memory key, int256 defaultValue) internal view returns (int256);
+```
+
+Reads an int256 value at `key` from `json`, returning `defaultValue` if the key does not exist.
+
+#### `readIntArrayOr`
+
+```solidity
+function readIntArrayOr(string memory json, string memory key, int256[] memory defaultValue)
+    internal
+    view
+    returns (int256[] memory);
+```
+
+Reads an int256 array at `key` from `json`, returning `defaultValue` if the key does not exist.
+
+#### `readBytes32Or`
+
+```solidity
+function readBytes32Or(string memory json, string memory key, bytes32 defaultValue)
+    internal
+    view
+    returns (bytes32);
+```
+
+Reads a bytes32 value at `key` from `json`, returning `defaultValue` if the key does not exist.
+
+#### `readBytes32ArrayOr`
+
+```solidity
+function readBytes32ArrayOr(string memory json, string memory key, bytes32[] memory defaultValue)
+    internal
+    view
+    returns (bytes32[] memory);
+```
+
+Reads a bytes32 array at `key` from `json`, returning `defaultValue` if the key does not exist.
+
+#### `readStringOr`
+
+```solidity
+function readStringOr(string memory json, string memory key, string memory defaultValue)
+    internal
+    view
+    returns (string memory);
+```
+
+Reads a string value at `key` from `json`, returning `defaultValue` if the key does not exist.
+
+#### `readStringArrayOr`
+
+```solidity
+function readStringArrayOr(string memory json, string memory key, string[] memory defaultValue)
+    internal
+    view
+    returns (string[] memory);
+```
+
+Reads a string array at `key` from `json`, returning `defaultValue` if the key does not exist.
+
+#### `readAddressOr`
+
+```solidity
+function readAddressOr(string memory json, string memory key, address defaultValue)
+    internal
+    view
+    returns (address);
+```
+
+Reads an address value at `key` from `json`, returning `defaultValue` if the key does not exist.
+
+#### `readAddressArrayOr`
+
+```solidity
+function readAddressArrayOr(string memory json, string memory key, address[] memory defaultValue)
+    internal
+    view
+    returns (address[] memory);
+```
+
+Reads an address array at `key` from `json`, returning `defaultValue` if the key does not exist.
+
+#### `readBoolOr`
+
+```solidity
+function readBoolOr(string memory json, string memory key, bool defaultValue) internal view returns (bool);
+```
+
+Reads a bool value at `key` from `json`, returning `defaultValue` if the key does not exist.
+
+#### `readBoolArrayOr`
+
+```solidity
+function readBoolArrayOr(string memory json, string memory key, bool[] memory defaultValue)
+    internal
+    view
+    returns (bool[] memory);
+```
+
+Reads a bool array at `key` from `json`, returning `defaultValue` if the key does not exist.
+
+#### `readBytesOr`
+
+```solidity
+function readBytesOr(string memory json, string memory key, bytes memory defaultValue)
+    internal
+    view
+    returns (bytes memory);
+```
+
+Reads a bytes value at `key` from `json`, returning `defaultValue` if the key does not exist.
+
+#### `readBytesArrayOr`
+
+```solidity
+function readBytesArrayOr(string memory json, string memory key, bytes[] memory defaultValue)
+    internal
+    view
+    returns (bytes[] memory);
+```
+
+Reads a bytes array at `key` from `json`, returning `defaultValue` if the key does not exist.
+
+#### `serialize`
+
+```solidity
+function serialize(string memory jsonKey, string memory rootObject) internal returns (string memory);
+```
+
+Serializes a JSON object `rootObject` under `jsonKey` and returns the serialized JSON string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, bool value) internal returns (string memory);
+```
+
+Serializes a bool `value` under `key` within `jsonKey` and returns the serialized JSON string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, bool[] memory value) internal returns (string memory);
+```
+
+Serializes a bool array `value` under `key` within `jsonKey` and returns the serialized JSON string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, uint256 value) internal returns (string memory);
+```
+
+Serializes a uint256 `value` under `key` within `jsonKey` and returns the serialized JSON string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, uint256[] memory value)
+    internal
+    returns (string memory);
+```
+
+Serializes a uint256 array `value` under `key` within `jsonKey` and returns the serialized JSON string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, int256 value) internal returns (string memory);
+```
+
+Serializes an int256 `value` under `key` within `jsonKey` and returns the serialized JSON string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, int256[] memory value)
+    internal
+    returns (string memory);
+```
+
+Serializes an int256 array `value` under `key` within `jsonKey` and returns the serialized JSON string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, address value) internal returns (string memory);
+```
+
+Serializes an address `value` under `key` within `jsonKey` and returns the serialized JSON string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, address[] memory value)
+    internal
+    returns (string memory);
+```
+
+Serializes an address array `value` under `key` within `jsonKey` and returns the serialized JSON string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, bytes32 value) internal returns (string memory);
+```
+
+Serializes a bytes32 `value` under `key` within `jsonKey` and returns the serialized JSON string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, bytes32[] memory value)
+    internal
+    returns (string memory);
+```
+
+Serializes a bytes32 array `value` under `key` within `jsonKey` and returns the serialized JSON string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, bytes memory value) internal returns (string memory);
+```
+
+Serializes a bytes `value` under `key` within `jsonKey` and returns the serialized JSON string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, bytes[] memory value)
+    internal
+    returns (string memory);
+```
+
+Serializes a bytes array `value` under `key` within `jsonKey` and returns the serialized JSON string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, string memory value) internal returns (string memory);
+```
+
+Serializes a string `value` under `key` within `jsonKey` and returns the serialized JSON string.
+
+```solidity
+function serialize(string memory jsonKey, string memory key, string[] memory value)
+    internal
+    returns (string memory);
+```
+
+Serializes a string array `value` under `key` within `jsonKey` and returns the serialized JSON string.
+
+#### `write`
+
+```solidity
+function write(string memory jsonKey, string memory path) internal;
+```
+
+Writes the serialized JSON object `jsonKey` to `path`.
+
+```solidity
+function write(string memory jsonKey, string memory path, string memory valueKey) internal;
+```
+
+Writes the value at `valueKey` from the serialized JSON object `jsonKey` to `path`.
+
+{/* forge-std:end */}
 
 ### See Also
 

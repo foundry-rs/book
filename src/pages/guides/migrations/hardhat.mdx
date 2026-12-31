@@ -1,0 +1,263 @@
+---
+description: Move a Hardhat project to Foundry step by step, with both tools in one repository until the last test is migrated.
+---
+
+## Migrate from Hardhat
+
+This guide moves a Hardhat project to Foundry one step at a time. Both tools stay in the same repository until you have migrated the last test.
+
+Your contracts, npm dependencies and Solidity tests carry over. You rewrite TypeScript tests and Ignition modules in Solidity, and you replace `hardhat.config.ts` with `foundry.toml`.
+
+### Prerequisites
+
+- [Foundry](/introduction/installation)
+- A Hardhat project in a Git repository, with passing tests
+- [`jq`](https://jqlang.org), to read compiler settings and compare bytecode
+
+:::note[Hardhat versions]
+The examples use Hardhat 3 with Mocha and ethers.
+The steps also work with Hardhat 2 (the `hh2` tag on npm), which has no build profiles and no Solidity tests. It compiles recent Solidity versions for the `paris` EVM version by default, so set `evm_version = "paris"` unless your config selects another one.
+:::
+
+### Steps
+
+::::steps
+
+#### Look at the starting project
+
+The example is a piggy bank. Anyone can deposit ETH, and the owner can withdraw it after a lock period. It has five Mocha tests in `test/PiggyBank.ts` and an Ignition module in `ignition/modules/PiggyBank.ts`.
+
+:::code-group
+
+```solidity [contracts/PiggyBank.sol]
+// [!include ~/snippets/projects/hardhat_migration/contracts/PiggyBank.sol]
+```
+
+```ts [hardhat.config.ts]
+// [!include ~/snippets/projects/hardhat_migration/hardhat.config.ts]
+```
+
+:::
+
+#### Add `foundry.toml`
+
+Foundry and Hardhat have different defaults. Read the compiler settings that Hardhat uses:
+
+```bash
+$ npx hardhat compile
+$ jq 'select(.input) | .input.settings | {evmVersion, optimizer, viaIR}' artifacts/build-info/*.json
+```
+
+Add `foundry.toml` next to `hardhat.config.ts` with the same settings. A `viaIR` of `null` means `false`.
+
+```toml [foundry.toml]
+// [!include ~/snippets/projects/hardhat_migration/foundry.toml]
+```
+
+- Foundry detects `contracts/` and `node_modules/` on its own, but it prefers a `src/` folder, which a front end may use. Set `src` and `libs` to be explicit.
+- Without the compiler settings, Foundry leaves the optimizer off and targets its own default EVM version.
+- If your project needs several compiler versions, leave out `solc`. Foundry then picks a version for each file from its pragma.
+
+:::warning
+`hardhat ignition deploy` uses the `production` build profile, which turns the optimizer on unless your config sets it. To match your deployments, run `npx hardhat build --build-profile production` before you read the settings.
+:::
+
+#### Install forge-std
+
+[forge-std](/reference/forge-std/overview) is the standard library for Foundry tests and scripts. Install it into `lib/`, then add a remapping so that both tools resolve `forge-std/` imports to that folder:
+
+```bash
+$ forge install foundry-rs/forge-std
+```
+
+```text [remappings.txt]
+// [!include ~/snippets/projects/hardhat_migration/remappings.txt]
+```
+
+Hardhat 3 also compiles the Solidity files in `test/`, so it needs this line once you add a Foundry test. Solidity tests that you already wrote with forge-std stay as they are, and both tools run them.
+
+Add `out/`, `cache_forge/` and `broadcast/` to `.gitignore`. The folders of the two tools map like this:
+
+| Hardhat | Foundry | Notes |
+| --- | --- | --- |
+| `contracts/` | `src/` | `src = "contracts"` keeps your folder |
+| `test/*.ts` | `test/*.t.sol` | Both can live in `test/` |
+| `ignition/`, `scripts/` | `script/` | Scripts are Solidity files that end in `.s.sol` |
+| `artifacts/` | `out/` | Compiled contracts and ABIs |
+| `cache/` | `cache/` | `cache_forge/` in this guide |
+| `node_modules/` | `lib/` | `libs` lists both |
+
+#### Build with Foundry
+
+Imports from npm, such as `@openzeppelin/contracts/access/Ownable.sol`, work unchanged. Run `forge remappings` to see how Foundry [resolves](/projects/dependencies#remappings) them. `forge build` also [lints](/forge/linting) your code, so you may see new warnings.
+
+With matching settings, both tools produce the same bytecode except for the metadata hash at the end. Build, then remove the last 53 bytes from each and compare the rest:
+
+```bash
+$ forge build
+$ diff <(forge inspect PiggyBank deployedBytecode | sed 's/.\{106\}$//') \
+    <(jq -r .deployedBytecode artifacts/contracts/PiggyBank.sol/PiggyBank.json | sed 's/.\{106\}$//')
+```
+
+No output means that they match. Pick a contract that does not deploy other contracts, because their metadata hashes are embedded in its bytecode.
+
+#### Migrate the first test
+
+:::code-group
+
+```ts [Hardhat]
+// [!include ~/snippets/projects/hardhat_migration/test/PiggyBank.ts:setup]
+// [!include ~/snippets/projects/hardhat_migration/test/PiggyBank.ts:owner]
+});
+```
+
+```solidity [Foundry]
+// [!include ~/snippets/projects/hardhat_migration/test/PiggyBank.t.sol:setup]
+// [!include ~/snippets/projects/hardhat_migration/test/PiggyBank.t.sol:owner]
+}
+```
+
+:::
+
+- A test is a function whose name starts with `test`. The contract inherits `Test`, which provides `vm` and the assertions.
+- `setUp` replaces the fixture, and `new` replaces `ethers.deployContract`. Like `loadFixture`, `setUp` gives every test the same starting state.
+- [`makeAddr`](/reference/forge-std/make-addr) replaces `getSigners`. It creates a labeled address from a name.
+- [Cheatcodes](/reference/cheatcodes/overview) are calls on `vm` that control the test environment. The test contract is the default sender, so [`vm.prank`](/reference/cheatcodes/prank) makes the next call, here the deployment, come from `owner`.
+
+Run `forge test`. With Hardhat 3, `npx hardhat test` now runs the new file too.
+
+#### Migrate the remaining tests
+
+:::code-group
+
+```ts [Hardhat]
+// [!include ~/snippets/projects/hardhat_migration/test/PiggyBank.ts:deposit]
+
+// [!include ~/snippets/projects/hardhat_migration/test/PiggyBank.ts:early]
+
+// [!include ~/snippets/projects/hardhat_migration/test/PiggyBank.ts:not_owner]
+
+// [!include ~/snippets/projects/hardhat_migration/test/PiggyBank.ts:pays]
+```
+
+```solidity [Foundry]
+// [!include ~/snippets/projects/hardhat_migration/test/PiggyBank.t.sol:deposit]
+// [!include ~/snippets/projects/hardhat_migration/test/PiggyBank.t.sol:early]
+// [!include ~/snippets/projects/hardhat_migration/test/PiggyBank.t.sol:not_owner]
+// [!include ~/snippets/projects/hardhat_migration/test/PiggyBank.t.sol:pays]
+```
+
+:::
+
+- `vm.prank(alice)` replaces `.connect(alice)` for one call.
+- Hardhat signers start with ETH, but new addresses do not. [`vm.deal`](/reference/cheatcodes/deal) in `setUp` funds `alice`.
+- [`vm.expectEmit`](/reference/cheatcodes/expect-emit) and [`vm.expectRevert`](/reference/cheatcodes/expect-revert) go before the call that they check.
+- [`vm.warp`](/reference/cheatcodes/warp) sets the block timestamp, like `time.increaseTo`, but it does not mine a block.
+- Calls in a test cost no gas by default, so you can assert the owner's balance directly.
+
+`vm.prank` applies to the next call, even a view call in the arguments of another cheatcode. That is why the early withdrawal test calls `vm.expectRevert` first: otherwise `piggyBank.unlockTime()` would use up the prank.
+
+#### Turn a test into a fuzz test
+
+A test with parameters is a [fuzz test](/forge/testing#fuzz-testing). Forge runs it 256 times by default with generated values, including edge cases. The last test only tries 1 ether. This version checks the payout for any `uint96` amount:
+
+```solidity [test/PiggyBank.t.sol]
+// [!include ~/snippets/projects/hardhat_migration/test/PiggyBank.t.sol:fuzz]
+```
+
+It finds bugs that fixed examples miss. A `withdraw` that pays out at most 1 ether passes all five earlier tests. The fuzz test fails and prints an input that breaks it, such as 1 ether plus 1 wei. To limit inputs to a range, use [`bound`](/reference/forge-std/bound).
+
+#### Replace the Ignition module with a script
+
+:::code-group
+
+```ts [Hardhat]
+// [!include ~/snippets/projects/hardhat_migration/ignition/modules/PiggyBank.ts]
+```
+
+```solidity [Foundry]
+// [!include ~/snippets/projects/hardhat_migration/script/DeployPiggyBank.s.sol]
+```
+
+:::
+
+A [script](/forge/scripting) is a contract with a `run` function. Calls between `vm.startBroadcast` and `vm.stopBroadcast` become transactions. [`vm.envOr`](/reference/cheatcodes/env-or) takes the place of `m.getParameter`: it reads `LOCK_DURATION` and falls back to 7 days.
+
+Run `anvil` in another terminal, then deploy from one of its unlocked accounts:
+
+```bash
+$ forge script script/DeployPiggyBank.s.sol \
+    --rpc-url http://127.0.0.1:8545 \
+    --broadcast \
+    --unlocked \
+    --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+```
+
+Ignition records a deployment and does not repeat it. A script deploys again each time you run it with `--broadcast`. For a public network, sign with a keystore or a hardware wallet, as shown in [Deploying contracts](/guides/deploying-contracts).
+
+#### Run both suites side by side
+
+Run `forge test` and `npx hardhat test` locally and in CI until the last test is migrated. With Hardhat 3, the second command runs the Mocha and Solidity tests, and `npx hardhat test mocha` runs only Mocha.
+
+Hardhat 3's coverage report now includes `lib/`. To leave that folder out, add `coverage: { skipFiles: ["lib/**"] }` to `hardhat.config.ts`.
+
+#### Remove Hardhat
+
+First, change any `hardhat/console.sol` imports to `forge-std/console.sol`. Then remove Hardhat's files and packages:
+
+```bash
+$ rm -rf hardhat.config.ts ignition test/*.ts artifacts cache types/ethers-contracts coverage
+$ npm uninstall hardhat @nomicfoundation/hardhat-toolbox-mocha-ethers \
+    @nomicfoundation/hardhat-ethers @nomicfoundation/hardhat-ignition \
+    chai mocha ethers typescript forge-std \
+    @types/chai @types/chai-as-promised @types/mocha @types/node
+```
+
+Add the other Hardhat plugins that you installed, and keep the packages that your front end or other scripts still use. Delete `tsconfig.json` if only Hardhat used it. `node_modules` stays for Solidity packages such as OpenZeppelin.
+
+::::
+
+### Verify
+
+All six tests pass without Hardhat:
+
+```bash
+$ forge test
+```
+
+While Anvil is still running, check the owner at the address that the script printed. It is the account that you passed as `--sender`:
+
+```bash
+$ cast call $PIGGY_BANK "owner()(address)" --rpc-url http://127.0.0.1:8545
+```
+
+For each test that you migrate, break the contract once and check that the test fails.
+
+### Hardhat helpers in Foundry
+
+| Hardhat | Foundry |
+| --- | --- |
+| `ethers.getSigners()` | [`makeAddr`](/reference/forge-std/make-addr) |
+| `contract.connect(signer)` | [`vm.prank`](/reference/cheatcodes/prank), [`vm.startPrank`](/reference/cheatcodes/start-prank) |
+| `loadFixture(fixture)` | [`setUp()`](/forge/testing#writing-tests) |
+| `time.increase`, `time.increaseTo` | [`skip`](/reference/forge-std/skip), [`vm.warp`](/reference/cheatcodes/warp) |
+| `mine(blocks)` | [`vm.roll(number)`](/reference/cheatcodes/roll), which leaves the timestamp unchanged |
+| `setBalance(address, wei)` | [`vm.deal(address, wei)`](/reference/cheatcodes/deal) |
+| `impersonateAccount(address)` | [`vm.prank(address)`](/reference/cheatcodes/prank), with no setup call |
+| `setCode`, `setStorageAt` | [`vm.etch`](/reference/cheatcodes/etch), [`vm.store`](/reference/cheatcodes/store) |
+| `takeSnapshot()`, `restore()` | [`vm.snapshotState()`, `vm.revertToState(id)`](/reference/cheatcodes/state-snapshots) |
+| `setNextBlockBaseFeePerGas(fee)` | [`vm.fee(fee)`](/reference/cheatcodes/fee), which applies to the current block |
+| `revertedWith`, `revertedWithCustomError` | [`vm.expectRevert`](/reference/cheatcodes/expect-revert) with `bytes("message")` or the encoded error |
+| `emit(...).withArgs(...)` | [`vm.expectEmit`](/reference/cheatcodes/expect-emit), then `emit` the expected event |
+| `changeEtherBalance` | [`assertEq`](/reference/forge-std/assertEq) on the balance before and after |
+| `console.log` from `hardhat/console.sol` | [`console.log`](/reference/forge-std/console-log) from `forge-std/console.sol`, shown with `-vv` |
+| Forking in `hardhat.config.ts` | `forge test --fork-url <URL>`, see [Fork testing](/guides/fork-testing) |
+| `hardhat test --coverage` | [`forge coverage`](/guides/coverage) |
+| `hardhat test --gas-stats` | [`forge test --gas-report`](/forge/gas-tracking) |
+| `hardhat verify` | [`forge verify-contract`](/reference/forge/verify-contract) or `forge script --verify` |
+
+### Next steps
+
+- [Write more tests with Forge](/forge/testing)
+- [Test properties of your contracts with invariant tests](/guides/invariant-testing)
+- [Deploy to testnets and mainnet](/guides/deploying-contracts)

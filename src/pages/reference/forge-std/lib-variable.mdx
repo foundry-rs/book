@@ -1,0 +1,431 @@
+---
+description: Cast forge-std StdConfig values to Solidity types with LibVariable.
+outline: 3
+---
+
+## LibVariable
+
+[`StdConfig`](/reference/forge-std/std-config) returns every value as a `Variable`. `LibVariable` casts it to a Solidity type and reverts when the type does not match or the value does not fit. forge-std enables these functions for `Variable` globally, so you only import `LibVariable` to name its errors.
+
+### Example
+
+```solidity [test/LibVariable.t.sol]
+// [!include ~/snippets/projects/forge_std/test/LibVariable.t.sol:example]
+```
+
+The test reads this file, which `foundry.toml` allows with `fs_permissions`:
+
+```toml [config.toml]
+// [!include ~/snippets/projects/forge_std/config.toml]
+```
+
+### Function reference
+
+{/* forge-std:begin LibVariable */}
+
+#### `isEqual`
+
+```solidity
+function isEqual(Type memory self, Type memory other) internal pure returns (bool);
+```
+
+Compares two Type instances for equality.
+
+#### `assertEq`
+
+```solidity
+function assertEq(Type memory self, Type memory other) internal pure;
+```
+
+Compares two Type instances for equality. Reverts if they are not equal.
+
+#### `toString`
+
+```solidity
+function toString(Type memory self) internal pure returns (string memory);
+```
+
+Converts a Type struct to its full string representation (i.e. "uint256[]").
+
+```solidity
+function toString(TypeKind self) internal pure returns (string memory);
+```
+
+Converts a `TypeKind` enum to its base string representation.
+
+```solidity
+function toString(Variable memory self)
+    internal
+    pure
+    check(self, Type(TypeKind.String, false))
+    returns (string memory);
+```
+
+Coerces a `Variable` to a `string` value.
+
+#### `toTomlKey`
+
+```solidity
+function toTomlKey(TypeKind self) internal pure returns (string memory);
+```
+
+Converts a `TypeKind` enum to its base string representation.
+
+#### `check`
+
+```solidity
+modifier check(Variable memory self, Type memory expected);
+```
+
+Checks if a `Variable` has been initialized and matches the expected type reverting if not.
+
+#### `assertExists`
+
+```solidity
+function assertExists(Variable memory self) public pure;
+```
+
+Checks if a `Variable` has been initialized, reverting if not.
+
+#### `toBool`
+
+```solidity
+function toBool(Variable memory self) internal pure check(self, Type(TypeKind.Bool, false)) returns (bool);
+```
+
+Coerces a `Variable` to a `bool` value.
+
+#### `toAddress`
+
+```solidity
+function toAddress(Variable memory self)
+    internal
+    pure
+    check(self, Type(TypeKind.Address, false))
+    returns (address);
+```
+
+Coerces a `Variable` to an `address` value.
+
+#### `toBytes32`
+
+```solidity
+function toBytes32(Variable memory self)
+    internal
+    pure
+    check(self, Type(TypeKind.Bytes32, false))
+    returns (bytes32);
+```
+
+Coerces a `Variable` to a `bytes32` value.
+
+#### `toUint256`
+
+```solidity
+function toUint256(Variable memory self)
+    internal
+    pure
+    check(self, Type(TypeKind.Uint256, false))
+    returns (uint256);
+```
+
+Coerces a `Variable` to a `uint256` value.
+
+#### `toUint128`
+
+```solidity
+function toUint128(Variable memory self) internal pure returns (uint128);
+```
+
+Coerces a `Variable` to a `uint128` value, checking for overflow.
+
+#### `toUint64`
+
+```solidity
+function toUint64(Variable memory self) internal pure returns (uint64);
+```
+
+Coerces a `Variable` to a `uint64` value, checking for overflow.
+
+#### `toUint32`
+
+```solidity
+function toUint32(Variable memory self) internal pure returns (uint32);
+```
+
+Coerces a `Variable` to a `uint32` value, checking for overflow.
+
+#### `toUint16`
+
+```solidity
+function toUint16(Variable memory self) internal pure returns (uint16);
+```
+
+Coerces a `Variable` to a `uint16` value, checking for overflow.
+
+#### `toUint8`
+
+```solidity
+function toUint8(Variable memory self) internal pure returns (uint8);
+```
+
+Coerces a `Variable` to a `uint8` value, checking for overflow.
+
+#### `toInt256`
+
+```solidity
+function toInt256(Variable memory self) internal pure check(self, Type(TypeKind.Int256, false)) returns (int256);
+```
+
+Coerces a `Variable` to an `int256` value.
+
+#### `toInt128`
+
+```solidity
+function toInt128(Variable memory self) internal pure returns (int128);
+```
+
+Coerces a `Variable` to an `int128` value, checking for overflow/underflow.
+
+#### `toInt64`
+
+```solidity
+function toInt64(Variable memory self) internal pure returns (int64);
+```
+
+Coerces a `Variable` to an `int64` value, checking for overflow/underflow.
+
+#### `toInt32`
+
+```solidity
+function toInt32(Variable memory self) internal pure returns (int32);
+```
+
+Coerces a `Variable` to an `int32` value, checking for overflow/underflow.
+
+#### `toInt16`
+
+```solidity
+function toInt16(Variable memory self) internal pure returns (int16);
+```
+
+Coerces a `Variable` to an `int16` value, checking for overflow/underflow.
+
+#### `toInt8`
+
+```solidity
+function toInt8(Variable memory self) internal pure returns (int8);
+```
+
+Coerces a `Variable` to an `int8` value, checking for overflow/underflow.
+
+#### `toBytes`
+
+```solidity
+function toBytes(Variable memory self)
+    internal
+    pure
+    check(self, Type(TypeKind.Bytes, false))
+    returns (bytes memory);
+```
+
+Coerces a `Variable` to a `bytes` value.
+
+#### `toBoolArray`
+
+```solidity
+function toBoolArray(Variable memory self)
+    internal
+    pure
+    check(self, Type(TypeKind.Bool, true))
+    returns (bool[] memory);
+```
+
+Coerces a `Variable` to a `bool` array.
+
+#### `toAddressArray`
+
+```solidity
+function toAddressArray(Variable memory self)
+    internal
+    pure
+    check(self, Type(TypeKind.Address, true))
+    returns (address[] memory);
+```
+
+Coerces a `Variable` to an `address` array.
+
+#### `toBytes32Array`
+
+```solidity
+function toBytes32Array(Variable memory self)
+    internal
+    pure
+    check(self, Type(TypeKind.Bytes32, true))
+    returns (bytes32[] memory);
+```
+
+Coerces a `Variable` to a `bytes32` array.
+
+#### `toUint256Array`
+
+```solidity
+function toUint256Array(Variable memory self)
+    internal
+    pure
+    check(self, Type(TypeKind.Uint256, true))
+    returns (uint256[] memory);
+```
+
+Coerces a `Variable` to a `uint256` array.
+
+#### `toUint128Array`
+
+```solidity
+function toUint128Array(Variable memory self) internal pure returns (uint128[] memory);
+```
+
+Coerces a `Variable` to a `uint128` array, checking for overflow.
+
+#### `toUint64Array`
+
+```solidity
+function toUint64Array(Variable memory self) internal pure returns (uint64[] memory);
+```
+
+Coerces a `Variable` to a `uint64` array, checking for overflow.
+
+#### `toUint32Array`
+
+```solidity
+function toUint32Array(Variable memory self) internal pure returns (uint32[] memory);
+```
+
+Coerces a `Variable` to a `uint32` array, checking for overflow.
+
+#### `toUint16Array`
+
+```solidity
+function toUint16Array(Variable memory self) internal pure returns (uint16[] memory);
+```
+
+Coerces a `Variable` to a `uint16` array, checking for overflow.
+
+#### `toUint8Array`
+
+```solidity
+function toUint8Array(Variable memory self) internal pure returns (uint8[] memory);
+```
+
+Coerces a `Variable` to a `uint8` array, checking for overflow.
+
+#### `toInt256Array`
+
+```solidity
+function toInt256Array(Variable memory self)
+    internal
+    pure
+    check(self, Type(TypeKind.Int256, true))
+    returns (int256[] memory);
+```
+
+Coerces a `Variable` to an `int256` array.
+
+#### `toInt128Array`
+
+```solidity
+function toInt128Array(Variable memory self) internal pure returns (int128[] memory);
+```
+
+Coerces a `Variable` to a `int128` array, checking for overflow/underflow.
+
+#### `toInt64Array`
+
+```solidity
+function toInt64Array(Variable memory self) internal pure returns (int64[] memory);
+```
+
+Coerces a `Variable` to a `int64` array, checking for overflow/underflow.
+
+#### `toInt32Array`
+
+```solidity
+function toInt32Array(Variable memory self) internal pure returns (int32[] memory);
+```
+
+Coerces a `Variable` to a `int32` array, checking for overflow/underflow.
+
+#### `toInt16Array`
+
+```solidity
+function toInt16Array(Variable memory self) internal pure returns (int16[] memory);
+```
+
+Coerces a `Variable` to a `int16` array, checking for overflow/underflow.
+
+#### `toInt8Array`
+
+```solidity
+function toInt8Array(Variable memory self) internal pure returns (int8[] memory);
+```
+
+Coerces a `Variable` to a `int8` array, checking for overflow/underflow.
+
+#### `toStringArray`
+
+```solidity
+function toStringArray(Variable memory self)
+    internal
+    pure
+    check(self, Type(TypeKind.String, true))
+    returns (string[] memory);
+```
+
+Coerces a `Variable` to a `string` array.
+
+#### `toBytesArray`
+
+```solidity
+function toBytesArray(Variable memory self)
+    internal
+    pure
+    check(self, Type(TypeKind.Bytes, true))
+    returns (bytes[] memory);
+```
+
+Coerces a `Variable` to a `bytes` array.
+
+#### Types
+
+```solidity
+struct Variable {
+    Type ty;
+    bytes data;
+}
+
+struct Type {
+    TypeKind kind;
+    bool isArray;
+}
+
+enum TypeKind {
+    None,
+    Bool,
+    Address,
+    Bytes32,
+    Uint256,
+    Int256,
+    String,
+    Bytes
+}
+```
+
+#### Errors
+
+```solidity
+error NotInitialized();
+error TypeMismatch(string expected, string actual);
+error UnsafeCast(string message);
+```
+
+{/* forge-std:end */}

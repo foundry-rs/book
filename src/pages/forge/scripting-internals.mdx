@@ -30,6 +30,8 @@ These are distinct pieces of information:
 
 For ordinary wallet-backed scripts, Forge initializes the script caller from the configured sender, whose default is `0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38`. A single raw private key or Turnkey address supplies an inferred caller. Otherwise, when `--sender` is absent, Forge can infer the caller from a sole available wallet address, or from the connected browser wallet. Multiple wallets require an explicit choice if we want a predictable script caller. Network-specific session signers have their own sender resolution.
 
+Forge always deploys the script contract itself from the default address, even if you pass `--sender` or a private key. That address is therefore `msg.sender` in the script's constructor and in its state variable initializers. If you need the script caller, for example to predict a deployment address, read `msg.sender` in `setUp()` or in the script function.
+
 The broadcast cheatcodes choose the transaction sender separately:
 
 | Invocation | Transaction sender | Signing material |

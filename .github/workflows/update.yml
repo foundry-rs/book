@@ -103,6 +103,31 @@ jobs:
       - name: Remove temporary Foundry checkout
         run: rm -rf -- .foundry-reference
 
+      - name: Resolve latest forge-std release
+        id: forge-std
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(gh release view --repo foundry-rs/forge-std --json tagName --jq .tagName)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Check out latest forge-std release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: foundry-rs/forge-std
+          ref: refs/tags/${{ steps.forge-std.outputs.tag }}
+          path: .forge-std-reference
+          persist-credentials: false
+
+      - name: Refresh forge-std reference
+        run: |
+          (cd .forge-std-reference && forge build src --ast)
+          vp run import:forge-std -- --forge-std .forge-std-reference
+
+      - name: Remove temporary forge-std checkout
+        run: rm -rf -- .forge-std-reference
+
       - name: Refresh changelog data
         env:
           GITHUB_TOKEN: ${{ github.token }}

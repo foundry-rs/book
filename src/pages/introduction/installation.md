@@ -144,6 +144,8 @@ $ foundryup --path /path/to/foundry
 $ docker pull ghcr.io/foundry-rs/foundry:latest
 ```
 
+See the [Docker guide](/guides/docker) for running commands in the container and for [dev containers and GitHub Codespaces](/guides/docker#dev-containers-and-github-codespaces).
+
 Or build locally from the [repository](https://github.com/foundry-rs/foundry):
 
 ```bash

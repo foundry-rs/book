@@ -14,9 +14,9 @@
     { "source": "/getting-started", "destination": "/introduction/getting-started" },
 
     { "source": "/index.html", "destination": "/" },
-    { "source": "/faq.html", "destination": "/help/faq" },
+    { "source": "/:path(.*)/index\\.html", "destination": "/:path" },
+    { "source": "/:path(.*)\\.html", "destination": "/:path" },
     { "source": "/faq", "destination": "/help/faq" },
-    { "source": "/contributing.html", "destination": "/" },
     { "source": "/contributing", "destination": "/" },
 
     { "source": "/projects/creating-a-new-project", "destination": "/projects" },
@@ -70,17 +70,30 @@
     { "source": "/config/vscode", "destination": "/config/editors" },
     { "source": "/config/shell-autocompletion", "destination": "/config" },
     { "source": "/config/static-analyzers", "destination": "/config" },
-    { "source": "/config/hardhat", "destination": "/config" },
+    { "source": "/config/hardhat", "destination": "/guides/migrations/hardhat" },
     { "source": "/config/vyper", "destination": "/config" },
 
     { "source": "/reference/config/:id", "destination": "/config/reference/:id" },
     { "source": "/reference/config", "destination": "/config/reference/overview" },
 
+    { "source": "/reference/forge/forge-cache-:id", "destination": "/reference/forge/cache/:id" },
+    {
+      "source": "/reference/forge/forge-upload-selectors",
+      "destination": "/reference/forge/selectors/upload"
+    },
+    { "source": "/reference/forge/forge-:id", "destination": "/reference/forge/:id" },
+    { "source": "/reference/forge/:group-commands", "destination": "/reference/forge/forge" },
     { "source": "/reference/forge", "destination": "/reference/forge/forge" },
     { "source": "/forge/reference/forge-:id", "destination": "/reference/forge/:id" },
     { "source": "/forge/reference", "destination": "/reference/forge/forge" },
 
+    { "source": "/reference/cast/cast-wallet-:id", "destination": "/reference/cast/wallet/:id" },
+    { "source": "/reference/cast/cast-basefee", "destination": "/reference/cast/base-fee" },
+    { "source": "/reference/cast/cast-etherscan-source", "destination": "/reference/cast/source" },
+    { "source": "/reference/cast/cast-:id", "destination": "/reference/cast/:id" },
+    { "source": "/reference/cast/:group-commands", "destination": "/reference/cast/cast" },
     { "source": "/reference/cast", "destination": "/reference/cast/cast" },
+    { "source": "/reference/cast/index", "destination": "/reference/cast/index-cmd" },
     { "source": "/cast/reference/overview", "destination": "/reference/cast/cast" },
     { "source": "/cast/reference/:id", "destination": "/reference/cast/:id" },
     { "source": "/cast/reference", "destination": "/reference/cast/cast" },
@@ -93,6 +106,7 @@
     { "source": "/reference/chisel", "destination": "/reference/chisel/chisel" },
     { "source": "/chisel/reference", "destination": "/reference/chisel/chisel" },
 
+    { "source": "/reference/cli/:tool/:group/:id", "destination": "/reference/:tool/:group/:id" },
     { "source": "/reference/cli/forge/:id", "destination": "/reference/forge/:id" },
     { "source": "/reference/cli/forge", "destination": "/reference/forge/forge" },
     { "source": "/reference/cli/cast/:id", "destination": "/reference/cast/:id" },
@@ -124,11 +138,17 @@
       "destination": "/reference/cheatcodes/overview"
     },
 
+    { "source": "/reference/ds-test", "destination": "/reference/forge-std/overview" },
     { "source": "/reference/forge-std/", "destination": "/reference/forge-std/overview" },
     { "source": "/reference/forge-std", "destination": "/reference/forge-std/overview" },
+    { "source": "/reference/forge-std/script-utils", "destination": "/reference/forge-std/std-utils" },
     { "source": "/forge-std", "destination": "/reference/forge-std/overview" },
 
     { "source": "/guides/v1.0-migration", "destination": "/guides/migrations/foundry-v1" },
+    { "source": "/guides/foundry-in-docker", "destination": "/guides/docker" },
+    { "source": "/guides/forking-mainnet-with-cast-anvil", "destination": "/guides/fork-testing" },
+    { "source": "/guides/scripting-with-solidity", "destination": "/forge/scripting" },
+    { "source": "/guides/video-tutorials", "destination": "/guides" },
     { "source": "/guides/best-practices", "destination": "/best-practices" },
     { "source": "/guides/best-practices/:id", "destination": "/best-practices" },
 

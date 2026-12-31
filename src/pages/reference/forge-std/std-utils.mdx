@@ -1,0 +1,149 @@
+---
+description: Bound fuzz inputs, hash init code and read token balances with forge-std StdUtils.
+outline: 3
+---
+
+## Std Utils
+
+`StdUtils` has utility functions for tests and scripts: it bounds fuzz inputs, computes contract addresses and reads token balances. `Test` and `Script` inherit it, so you can call its functions directly.
+
+### Example
+
+```solidity [test/StdUtils.t.sol]
+// [!include ~/snippets/projects/forge_std/test/StdUtils.t.sol:example]
+```
+
+### Function reference
+
+{/* forge-std:begin StdUtils */}
+
+#### `bound`
+
+```solidity
+function bound(uint256 x, uint256 min, uint256 max) internal pure returns (uint256 result);
+```
+
+Wrapper for `_bound(uint256,uint256,uint256)`.
+
+- `x`: The unsigned value to bound.
+- `min`: The inclusive lower bound.
+- `max`: The inclusive upper bound.
+- Returns `result`: The bounded value.
+
+```solidity
+function bound(int256 x, int256 min, int256 max) internal pure returns (int256 result);
+```
+
+Wrapper for `_bound(int256,int256,int256)`.
+
+- `x`: The signed value to bound.
+- `min`: The inclusive lower bound.
+- `max`: The inclusive upper bound.
+- Returns `result`: The bounded value.
+
+See [`bound`](/reference/forge-std/bound) for examples.
+
+#### `boundPrivateKey`
+
+```solidity
+function boundPrivateKey(uint256 privateKey) internal pure returns (uint256 result);
+```
+
+Maps a value into the valid secp256k1 private key range `[1, n - 1]`.
+
+- `privateKey`: The raw private key candidate.
+- Returns `result`: The bounded private key.
+
+#### `bytesToUint`
+
+```solidity
+function bytesToUint(bytes memory b) internal pure returns (uint256);
+```
+
+Converts a byte array (up to 32 bytes) into a `uint256`.
+
+- `b`: The byte array to decode.
+- Returns: The decoded unsigned integer.
+
+#### `computeCreateAddress`
+
+```solidity
+function computeCreateAddress(address deployer, uint256 nonce) internal pure returns (address);
+```
+
+Computes the CREATE deployment address for `deployer` and `nonce`.
+
+Deprecated in favor of `vm.computeCreateAddress`.
+
+- `deployer`: The deployer address.
+- `nonce`: The deployer nonce used for CREATE.
+- Returns: The computed CREATE address.
+
+See [`computeCreateAddress`](/reference/forge-std/compute-create-address) for examples.
+
+#### `computeCreate2Address`
+
+```solidity
+function computeCreate2Address(bytes32 salt, bytes32 initcodeHash, address deployer)
+    internal
+    pure
+    returns (address);
+```
+
+Computes the CREATE2 address from a salt, init code hash, and deployer.
+
+Deprecated in favor of `vm.computeCreate2Address`.
+
+- `salt`: The CREATE2 salt.
+- `initcodeHash`: The hash of the full init code.
+- `deployer`: The deployer address.
+- Returns: The computed CREATE2 address.
+
+```solidity
+function computeCreate2Address(bytes32 salt, bytes32 initCodeHash) internal pure returns (address);
+```
+
+Computes a CREATE2 address using the default CREATE2 deployer.
+
+Deprecated in favor of `vm.computeCreate2Address`.
+
+- `salt`: The CREATE2 salt.
+- `initCodeHash`: The hash of the full init code.
+- Returns: The computed CREATE2 address.
+
+#### `hashInitCode`
+
+```solidity
+function hashInitCode(bytes memory creationCode) internal pure returns (bytes32);
+```
+
+Returns the init code hash for CREATE2 without constructor arguments.
+
+- `creationCode`: The creation code of contract `C`, as returned by `type(C).creationCode`.
+- Returns: The keccak256 hash of the init code.
+
+```solidity
+function hashInitCode(bytes memory creationCode, bytes memory args) internal pure returns (bytes32);
+```
+
+Returns the init code hash for CREATE2 with ABI-encoded constructor arguments.
+
+- `creationCode`: The creation code of contract `C`, as returned by `type(C).creationCode`.
+- `args`: The ABI-encoded constructor arguments for `C`.
+- Returns: The keccak256 hash of `creationCode || args`.
+
+#### `getTokenBalances`
+
+```solidity
+function getTokenBalances(address token, address[] memory addresses)
+    internal
+    returns (uint256[] memory balances);
+```
+
+Queries ERC-20 balances for multiple addresses in one Multicall3 request.
+
+- `token`: The ERC-20 token contract to query.
+- `addresses`: The addresses to query balances for.
+- Returns `balances`: The token balances in the same order as `addresses`.
+
+{/* forge-std:end */}

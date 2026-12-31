@@ -48,6 +48,9 @@ jobs:
       - name: Check imported config reference
         run: vp run import:config -- --check
 
+      - name: Check imported forge-std reference
+        run: vp run import:forge-std -- --check
+
       - name: Check
         run: vp run check
 
