@@ -70,7 +70,7 @@
     { "source": "/config/vscode", "destination": "/config/editors" },
     { "source": "/config/shell-autocompletion", "destination": "/config" },
     { "source": "/config/static-analyzers", "destination": "/config" },
-    { "source": "/config/hardhat", "destination": "/config" },
+    { "source": "/config/hardhat", "destination": "/guides/migrations/hardhat" },
     { "source": "/config/vyper", "destination": "/config" },
 
     { "source": "/reference/config/:id", "destination": "/config/reference/:id" },
