@@ -47,10 +47,18 @@ const mdxFiles = (dir: string): string[] =>
     })
     .sort();
 
-// The generated page for a subcommand path; the tool root is `<tool>/<tool>.mdx`
-// and `cast send --create`-style subcommands are `--create.mdx` pages.
-const refPage = (tool: string, path: string[]) =>
-  join(referenceDir, tool, ...path.slice(0, -1), `${path.at(-1) ?? tool}.mdx`);
+// The generated page for a subcommand path; the tool root is `<tool>/<tool>.mdx`,
+// `cast send --create`-style subcommands are `--create.mdx` pages, and `cast index` is
+// `index-cmd.mdx` because the site serves `index.mdx` at the URL of its folder.
+const refPage = (tool: string, path: string[]) => {
+  const name = path.at(-1) ?? tool;
+  return join(
+    referenceDir,
+    tool,
+    ...path.slice(0, -1),
+    `${name === "index" ? "index-cmd" : name}.mdx`,
+  );
+};
 
 const hasSubcommands = (tool: string, path: string[]) => {
   const dir = join(referenceDir, tool, ...path);

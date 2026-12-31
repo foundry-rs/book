@@ -81,6 +81,7 @@
     { "source": "/forge/reference", "destination": "/reference/forge/forge" },
 
     { "source": "/reference/cast", "destination": "/reference/cast/cast" },
+    { "source": "/reference/cast/index", "destination": "/reference/cast/index-cmd" },
     { "source": "/cast/reference/overview", "destination": "/reference/cast/cast" },
     { "source": "/cast/reference/:id", "destination": "/reference/cast/:id" },
     { "source": "/cast/reference", "destination": "/reference/cast/cast" },
