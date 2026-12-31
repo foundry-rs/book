@@ -1,4 +1,5 @@
 import { defineConfig, Feedback, McpSource, Changelog } from "vocs/config";
+import { remarkExpandSnippets } from "./scripts/expand-snippets";
 import { sidebar } from "./sidebar/sidebar";
 import changelogData from "./src/data/changelog.json";
 
@@ -24,6 +25,10 @@ export default defineConfig({
     langAlias: {
       gitignore: "text",
     },
+  },
+  markdown: {
+    // Only used for the Markdown pages and llms-full.txt.
+    outputRemarkPlugins: [remarkExpandSnippets],
   },
   // light: '#f98a1a', -- darker orange than the one below
   accentColor: "light-dark(#f6b128, #f9c22f)",
