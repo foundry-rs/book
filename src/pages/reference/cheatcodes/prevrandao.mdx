@@ -8,17 +8,18 @@ description: Sets block.prevrandao for post-merge EVM versions in Forge tests
 
 ```solidity
 function prevrandao(bytes32 prevrandao) external;
+function prevrandao(uint256 prevrandao) external;
 ```
 
 ### Description
 
-Sets `block.prevrandao` to the specified value.
+Sets `block.prevrandao` to the specified value, given as `bytes32` or as `uint256`.
 
 ### Parameters
 
-| Parameter    | Type      | Description                           |
-|--------------|-----------|---------------------------------------|
-| `prevrandao` | `bytes32` | The new prevrandao value to set       |
+| Parameter    | Type                   | Description                           |
+|--------------|------------------------|---------------------------------------|
+| `prevrandao` | `bytes32` or `uint256` | The new prevrandao value to set       |
 
 ### Examples
 

@@ -11,6 +11,8 @@ function expectCall(address callee, bytes calldata data) external;
 function expectCall(address callee, bytes calldata data, uint64 count) external;
 function expectCall(address callee, uint256 msgValue, bytes calldata data) external;
 function expectCall(address callee, uint256 msgValue, bytes calldata data, uint64 count) external;
+function expectCall(address callee, uint256 msgValue, uint64 gas, bytes calldata data) external;
+function expectCall(address callee, uint256 msgValue, uint64 gas, bytes calldata data, uint64 count) external;
 function expectCallMinGas(address callee, uint256 msgValue, uint64 minGas, bytes calldata data) external;
 function expectCallMinGas(address callee, uint256 msgValue, uint64 minGas, bytes calldata data, uint64 count) external;
 function expectDelegateCall(address callee, bytes calldata data) external;
@@ -41,6 +43,7 @@ Use `expectCallMinGas` to additionally require that the call is supplied with at
 | Without `count` | Call must be made at least once (can be called multiple times to expect multiple calls) |
 | With `count` | Call must be made exactly `count` times |
 | With `msgValue` | Also checks that the call was made with the specified `msg.value` |
+| With `gas` | Also checks that the call was supplied with exactly the specified gas |
 | With `minGas` | Uses `expectCallMinGas` to require at least the specified gas for the matching call |
 | With `kind` | Only a call made with the specified opcode matches |
 
@@ -55,6 +58,7 @@ If the test terminates without the expected call being made, the test fails.
 | `callee`  | `address` | The address expected to be called                     |
 | `data`    | `bytes`   | The expected calldata (can be partial, matching from first byte) |
 | `msgValue` | `uint256` | The expected `msg.value` for the call                |
+| `gas`     | `uint64`  | The exact gas that must be supplied to the call, without the 2,300 gas stipend of a call with value |
 | `minGas`  | `uint64`  | The minimum gas that must be supplied to the call     |
 | `count`   | `uint64`  | Exact number of times the call should be made         |
 | `kind`    | `CallKind` | The opcode the call must use (`Call`, `DelegateCall`, `StaticCall` or `CallCode`) |

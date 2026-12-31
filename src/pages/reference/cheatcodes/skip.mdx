@@ -8,6 +8,7 @@ description: Marks a test as skipped conditionally
 
 ```solidity
 function skip(bool skipTest) external;
+function skip(bool skipTest, string calldata reason) external;
 ```
 
 ### Description
@@ -16,13 +17,14 @@ Marks a test as skipped conditionally. Must be called at the top of the test to 
 
 If called with `false`, the test will not be skipped.
 
-Tests marked as skipped appear with a `[SKIPPED]` label in the test runner output.
+Tests marked as skipped appear with a `[SKIP]` label in the test runner output. If you pass a `reason`, the label includes it, for example `[SKIP: needs a mainnet fork]`.
 
 ### Parameters
 
-| Parameter  | Type   | Description                       |
-|------------|--------|-----------------------------------|
-| `skipTest` | `bool` | Whether to skip the test          |
+| Parameter  | Type     | Description                                     |
+|------------|----------|-------------------------------------------------|
+| `skipTest` | `bool`   | Whether to skip the test                        |
+| `reason`   | `string` | The reason to show in the test output (optional) |
 
 ### Examples
 

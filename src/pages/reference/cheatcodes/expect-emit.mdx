@@ -11,6 +11,10 @@ function expectEmit() external;
 function expectEmit(bool checkTopic1, bool checkTopic2, bool checkTopic3, bool checkData) external;
 function expectEmit(address emitter) external;
 function expectEmit(bool checkTopic1, bool checkTopic2, bool checkTopic3, bool checkData, address emitter) external;
+function expectEmit(uint64 count) external;
+function expectEmit(address emitter, uint64 count) external;
+function expectEmit(bool checkTopic1, bool checkTopic2, bool checkTopic3, bool checkData, uint64 count) external;
+function expectEmit(bool checkTopic1, bool checkTopic2, bool checkTopic3, bool checkData, address emitter, uint64 count) external;
 ```
 
 ### Description
@@ -24,6 +28,8 @@ Asserts that a specific event is emitted during the next call.
 
 You can repeat steps 1-2 to match a sequence of events.
 
+With `count`, the next call must emit the event at least `count` times. Extra matching events do not fail the test. Set `count` to 0 to assert that the event is **not** emitted.
+
 ### Parameters
 
 | Parameter     | Type      | Description                                           |
@@ -33,6 +39,7 @@ You can repeat steps 1-2 to match a sequence of events.
 | `checkTopic3` | `bool`    | Whether to check the third indexed parameter          |
 | `checkData`   | `bool`    | Whether to check the non-indexed event data           |
 | `emitter`     | `address` | The expected address that emits the event             |
+| `count`       | `uint64`  | The minimum number of matching events, or 0 for none  |
 
 :::note
 Topic 0 (the event signature) is always checked automatically.
@@ -78,6 +85,26 @@ function testEmitsBatchTransfer() public {
     emit BatchTransfer(users.length);
 
     myToken.batchTransfer(users, 10);
+}
+```
+
+#### Expect an event several times
+
+```solidity [test/ExpectEmitCount.t.sol]
+function testEmitsTwoTransfers() public {
+    // Check only that `from` is this contract, and expect at least two matching events
+    vm.expectEmit(true, false, false, false, address(myToken), 2);
+    emit Transfer(address(this), address(0), 0);
+
+    myToken.batchTransfer(users, 10);
+}
+
+function testApproveDoesNotTransfer() public {
+    // count = 0 means the event should NOT be emitted
+    vm.expectEmit(false, false, false, false, 0);
+    emit Transfer(address(0), address(0), 0);
+
+    myToken.approve(address(1), 10);
 }
 ```
 

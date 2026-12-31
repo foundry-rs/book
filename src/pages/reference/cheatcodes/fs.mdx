@@ -11,6 +11,8 @@ function readFile(string calldata path) external returns (string memory data);
 function readFileBinary(string calldata path) external view returns (bytes memory data);
 function readLine(string calldata path) external returns (string memory line);
 function readDir(string calldata path) external view returns (DirEntry[] memory entries);
+function readDir(string calldata path, uint64 maxDepth) external view returns (DirEntry[] memory entries);
+function readDir(string calldata path, uint64 maxDepth, bool followLinks) external view returns (DirEntry[] memory entries);
 function readLink(string calldata linkPath) external view returns (string memory targetPath);
 function writeFile(string calldata path, string calldata data) external;
 function writeFileBinary(string calldata path, bytes calldata data) external;
@@ -28,6 +30,14 @@ function currentFilePath() external view returns (string memory path);
 ```
 
 ```solidity
+struct DirEntry {
+    string errorMessage; // Empty if the entry was read without an error
+    string path;         // Absolute path of the entry
+    uint64 depth;        // 1 for a direct child of the directory
+    bool isDir;
+    bool isSymlink;
+}
+
 struct FsMetadata {
     bool isDir;
     bool isSymlink;
@@ -70,7 +80,7 @@ fs_permissions = [{ access = "read-write", path = "./" }]
 | `readFile`       | Reads entire file contents as string           |
 | `readFileBinary` | Reads entire file contents as bytes            |
 | `readLine`       | Reads next line from file                      |
-| `readDir`        | Reads directory entries (up to `maxDepth`)     |
+| `readDir`        | Reads directory entries, up to `maxDepth` levels deep (1 by default) |
 | `readLink`       | Reads symbolic link target path                |
 
 #### Writing Files
@@ -229,6 +239,7 @@ If you receive "The path is not allowed to be accessed for read operations", ens
 - The user lacks permissions to remove the file
 :::
 
+- `readDir` lists a symbolic link to a directory but not its contents. Set `followLinks` to true to list them too, up to `maxDepth`.
 - `copyFile`, `writeFile` and `writeFileBinary` revert if the parent directory of the destination does not exist. Create it first with `createDir(path, true)`.
 - `createDir` with `recursive` set to false reverts if the directory already exists or a parent is missing. With `recursive` set to true, an existing directory is not an error.
 - `removeDir` reverts if the path is not a directory, or if the directory is not empty and `recursive` is false. It also reverts for any directory that contains the project's `foundry.toml`, such as the project root.

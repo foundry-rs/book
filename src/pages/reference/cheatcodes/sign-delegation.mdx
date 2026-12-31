@@ -16,8 +16,13 @@ struct SignedDelegation {
 }
 
 function signDelegation(address implementation, uint256 privateKey) external returns (SignedDelegation memory signedDelegation);
+function signDelegation(address implementation, uint256 privateKey, uint64 nonce) external returns (SignedDelegation memory signedDelegation);
+function signDelegation(address implementation, uint256 privateKey, bool crossChain) external returns (SignedDelegation memory signedDelegation);
 function attachDelegation(SignedDelegation calldata signedDelegation) external;
+function attachDelegation(SignedDelegation calldata signedDelegation, bool crossChain) external;
 function signAndAttachDelegation(address implementation, uint256 privateKey) external returns (SignedDelegation memory signedDelegation);
+function signAndAttachDelegation(address implementation, uint256 privateKey, uint64 nonce) external returns (SignedDelegation memory signedDelegation);
+function signAndAttachDelegation(address implementation, uint256 privateKey, bool crossChain) external returns (SignedDelegation memory signedDelegation);
 ```
 
 ### Description
@@ -30,6 +35,11 @@ Signs an [EIP-7702](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-7702.m
 
 The signature includes the authority account's nonce to prevent replay attacks.
 
+By default, the authorization uses the next valid nonce of the authority account and the current chain ID:
+
+- With `nonce`, it is signed for that nonce instead. Attaching it reverts unless this is the next valid nonce of the account.
+- With `crossChain` set to `true`, it is signed for chain ID 0, which makes it valid on every chain.
+
 ### Parameters
 
 #### `signDelegation` / `signAndAttachDelegation`
@@ -38,12 +48,15 @@ The signature includes the authority account's nonce to prevent replay attacks.
 |------------------|-----------|------------------------------------------|
 | `implementation` | `address` | Contract address to delegate execution to |
 | `privateKey`     | `uint256` | Private key of the delegating EOA        |
+| `nonce`          | `uint64`  | Nonce to sign for (optional)             |
+| `crossChain`     | `bool`    | Whether to sign for chain ID 0 (optional) |
 
 #### `attachDelegation`
 
 | Parameter          | Type               | Description                    |
 |--------------------|--------------------|--------------------------------|
 | `signedDelegation` | `SignedDelegation` | The signed delegation to attach |
+| `crossChain`       | `bool`             | Whether the delegation was signed for chain ID 0 (optional) |
 
 ### Returns
 
@@ -211,6 +224,10 @@ These cheatcodes require `evm_version = "prague"` or later in your `foundry.toml
 
 :::note
 The delegation signature includes the authority account's nonce to prevent replay attacks. If the nonce changes before the delegation is used, the signature becomes invalid.
+:::
+
+:::warning[Attaching a cross-chain delegation]
+If you sign with `crossChain` set to `true`, also call `attachDelegation(signedDelegation, true)`. Without it, `attachDelegation` checks the signature against the current chain ID and recovers a different authority, so your account gets no code. If the signed nonce is 0, the call does not even revert. Otherwise it reverts with an `invalid nonce` error for an address you do not know.
 :::
 
 ### Related Cheatcodes
