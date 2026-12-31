@@ -76,8 +76,6 @@
     { "source": "/reference/config/:id", "destination": "/config/reference/:id" },
     { "source": "/reference/config", "destination": "/config/reference/overview" },
 
-    { "source": "/reference/forge-std/script-utils", "destination": "/reference/forge-std/std-utils" },
-
     { "source": "/reference/forge", "destination": "/reference/forge/forge" },
     { "source": "/forge/reference/forge-:id", "destination": "/reference/forge/:id" },
     { "source": "/forge/reference", "destination": "/reference/forge/forge" },
@@ -128,6 +126,7 @@
 
     { "source": "/reference/forge-std/", "destination": "/reference/forge-std/overview" },
     { "source": "/reference/forge-std", "destination": "/reference/forge-std/overview" },
+    { "source": "/reference/forge-std/script-utils", "destination": "/reference/forge-std/std-utils" },
     { "source": "/forge-std", "destination": "/reference/forge-std/overview" },
 
     { "source": "/guides/v1.0-migration", "destination": "/guides/migrations/foundry-v1" },
