@@ -101,7 +101,7 @@ Foundry, then run `vp run import:config -- --foundry /path/to/foundry`. The impo
 - `scripts/config-reference.json`, the snapshot of the source file and its Foundry commit.
 
 Authored prose outside regions (page intros, workflow sections, examples, and documentation of
-nested tables the source does not list, such as `model_checker` fields) is yours to edit.
+nested tables the source does not list) is yours to edit.
 
 A begin marker takes these attributes:
 

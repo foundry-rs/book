@@ -293,8 +293,6 @@ some paths, use `ignored_error_codes_from`.
 
 {/* config-reference:end */}
 
-The Amsterdam size warnings, `code-size-amsterdam` (5776) and `init-code-size-amsterdam` (7868), are included in nightlies with solc 0.8.39 support. Foundry v1.10.0 uses the first six defaults.
-
 {/* config-reference:begin keys="deny_warnings evm_version revert_strings extra_output_files extra_output bytecode_hash cbor_metadata" level=4 */}
 
 #### `deny_warnings`
@@ -708,112 +706,6 @@ See the [SMTChecker documentation](https://docs.soliditylang.org/en/latest/smtch
 
 {/* config-reference:end */}
 
-The following keys are available in the model checker section.
-
-##### `model_checker.contracts`
-
-- Type: table
-- Default: all
-- Environment: N/A
-
-Specifies what contracts the model checker will analyze.
-
-The key of the table is the path to a source file, and the value is an array of contract names to check.
-
-For example:
-
-```toml
-[profile.default.model_checker]
-contracts = { "src/MyContracts.sol" = ["ContractA", "ContractB"] }
-```
-
-##### `model_checker.div_mod_with_slacks`
-
-- Type: boolean
-- Default: false
-- Environment: N/A
-
-Sets how division and modulo operations should be encoded.
-
-Refer to the [Solidity documentation](https://docs.soliditylang.org/en/latest/smtchecker.html#division-and-modulo-with-slack-variables) for more information.
-
-##### `model_checker.engine`
-
-- Type: string (see below)
-- Default: all
-- Environment: N/A
-
-Specifies the model checker engine to run. Valid values are:
-
-- `chc`: The constrained horn clauses engine
-- `bmc`: The bounded model checker engine
-- `all`: Runs both engines
-
-Refer to the [Solidity documentation](https://docs.soliditylang.org/en/latest/smtchecker.html#model-checking-engines) for more information on the engines.
-
-##### `model_checker.invariants`
-
-- Type: array of strings
-- Default: N/A
-- Environment: N/A
-
-Sets the model checker invariants. Valid values are:
-
-- `contract`: Contract Invariants
-- `reentrancy`: Reentrancy Properties
-
-Refer to the [Solidity documentation](https://docs.soliditylang.org/en/latest/smtchecker.html#reported-inferred-inductive-invariants) for more information on the invariants.
-
-##### `model_checker.show_unproved`
-
-- Type: boolean
-- Default: false
-- Environment: N/A
-
-Whether or not to output all unproved targets.
-
-Refer to the [Solidity documentation](https://docs.soliditylang.org/en/latest/smtchecker.html#unproved-targets) for more information.
-
-##### `model_checker.solvers`
-
-- Type: array of strings
-- Default: N/A
-- Environment: N/A
-
-Sets the model checker solvers. Valid values are:
-
-- `cvc4`
-- `eld`: introduced in v0.8.18
-- `smtlib2`
-- `z3`
-
-Refer to the [Solidity documentation](https://docs.soliditylang.org/en/latest/smtchecker.html#smt-and-horn-solvers) for more information.
-
-##### `model_checker.timeout`
-
-- Type: number (milliseconds)
-- Default: N/A
-- Environment: N/A
-
-Sets the timeout for the underlying model checker engines (in milliseconds).
-
-##### `model_checker.targets`
-
-- Type: array of strings
-- Default: assert
-- Environment: N/A
-
-Sets the model checker targets. Valid values are:
-
-- `assert`: Assertions
-- `underflow`: Arithmetic underflow
-- `overflow`: Arithmetic overflow
-- `divByZero`: Division by zero
-- `constantCondition`: Trivial conditions and unreachable code
-- `popEmptyArray`: Popping an empty array
-- `outOfBounds`: Out of bounds array/fixed bytes index access
-- `default`: All of the above (note: not the default for Forge)
-
 ### Compilation Restrictions
 
 Compilation restrictions allows configuration of how individual files or directories within projects are compiled.
@@ -982,80 +874,9 @@ example with `vm.deployCode`.
 
 {/* config-reference:end */}
 
-##### `compilation_restriction.paths`
+To give `version` a range, separate the comparators with a comma. A range separated only by a space is rejected:
 
-- Type: regex
-
-Only applies compilation restrictions on files matching given paths.
-
-For example:
-
-- `src/contracts/Counter.sol` - apply restrictions for specific contract
-- `src/contracts/{Counter,CounterFactory}.sol` - apply restrictions for multiple contracts, by name
-- `src/v1/**` or `src/v3/**/libraries/**` - apply restrictions for all contracts in matching source path
-
-There are several configurable values for an compilation restriction:
-
-- `version`
-- `via_ir`
-- `bytecode_hash`
-- `optimizer_runs`
-- `min_optimizer_runs`
-- `max_optimizer_runs`
-- `evm_version`
-- `min_evm_version`
-- `max_evm_version`
-
-##### `compilation_restriction.version`
-
-- Type: string (semver)
-
-Restrict compilation for a specific [`solc`](#solc) version.
-
-##### `compilation_restriction.via_ir`
-
-- Type: boolean
-
-Restrict compilation for specific [via_ir](#via_ir) setting.
-
-##### `compilation_restriction.bytecode_hash`
-
-- Type: string
-
-Restrict compilation matching provided bytecode hash method.
-
-##### `compilation_restriction.optimizer_runs`
-
-- Type: integer
-
-Restrict compilation for specific [optimizer_runs](#optimizer_runs) setting. Conflicts with `min_optimizer_runs` and `max_optimizer_runs` settings.
-
-##### `compilation_restriction.min_optimizer_runs`
-
-- Type: integer
-
-Restrict compilation for min of [optimizer_runs](#optimizer_runs) setting. Conflicts with `optimizer_runs` setting, requires `max_optimizer_runs` setting.
-
-##### `compilation_restriction.max_optimizer_runs`
-
-- Type: integer
-
-Restrict compilation for max of [optimizer_runs](#optimizer_runs) setting. Conflicts with `optimizer_runs` setting, requires `min_optimizer_runs` setting.
-
-##### `compilation_restriction.evm_version`
-
-- Type: string
-
-Restrict compilation for specific [evm_version](#evm_version) setting. Conflicts with `min_evm_version` and `max_evm_version` settings.
-
-##### `compilation_restriction.min_evm_version`
-
-- Type: string
-
-Restrict compilation for a min version of [evm_version](#evm_version) setting. Conflicts with `evm_version` setting, requires `max_evm_version` setting.
-
-##### `compilation_restriction.max_evm_version`
-
-- Type: string
-
-Restrict compilation for a max version of [evm_version](#evm_version) setting. Conflicts with `evm_version` setting, requires `min_evm_version` setting.
+```toml
+[profile.default]
+compilation_restrictions = [{ paths = "src/v1/**", version = ">=0.8.11, <0.9.0" }]
+```
