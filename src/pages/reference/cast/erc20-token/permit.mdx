@@ -1,5 +1,5 @@
 ---
-description: "Sign an ERC-2612 approval without sending a transaction, or submit it with --broadcast. The owner is the signing wallet. Amounts are in raw token units and the deadline is an absolute Unix timestamp in seconds. This does not transfer tokens or deposit into a vault. For deposits, the permit must target the underlying asset, not the vault's share token. By default stdout contains the 65-byte signature (r, s, v). With --json, it contains the signature, permit calldata, owner, spender, value, nonce, deadline, token, and typed data. With --broadcast, output follows cast send: a receipt, or a transaction hash with --async. Anyone can submit the generated calldata to the token before the deadline. Transaction options require --broadcast; --nonce selects the transaction nonce, while the permit nonce is always read from the token. Uses EIP-5267 domain discovery when available. Otherwise uses name(), version \"1\", the RPC chain ID, and the token address. --domain-name and --domain-version override the name and version. The resulting domain must match DOMAIN_SEPARATOR() before signing. DAI-style permits are not supported; use `cast permit2 permit` for Permit2. Example: ```text cast erc20 permit $TOKEN $SPENDER 1000000 --deadline $DEADLINE \\ --account owner --rpc-url $RPC_URL --json cast erc20 permit $TOKEN $SPENDER 1000000 --deadline $DEADLINE \\ --account owner --rpc-url $RPC_URL --broadcast --async ```"
+description: "Sign an ERC-2612 or DAI-style approval without sending it, or submit it with --broadcast. The owner is the signing wallet. Amounts are in raw token units and the deadline is an absolute Unix timestamp in seconds. This does not transfer tokens or deposit into a vault. For deposits, the permit must target the underlying asset, not the vault's share token. By default stdout contains the 65-byte signature (r, s, v). With --json, it contains the signature, permit calldata, owner, spender, value, nonce, deadline, token, and typed data. With --broadcast, output follows cast send: a receipt, or a transaction hash with --async. Anyone can submit the generated calldata to the token before the deadline. Transaction options require --broadcast; --nonce selects the transaction nonce, while the permit nonce is always read from the token. Uses EIP-5267 domain discovery when available. Otherwise uses name(), version \"1\", the RPC chain ID, and the token address, with the chain ID as the salt instead for Polygon PoS bridged tokens. --domain-name and --domain-version override the name and version. The resulting domain must match DOMAIN_SEPARATOR() before signing. --dai signs DAI's permit(holder, spender, nonce, expiry, allowed) instead, with the same domain resolution, falling back to getDomainSeperator() and getNonce(owner) as on Polygon PoS DAI. Its AMOUNT must be 0 to revoke or $(cast max-uint) for an unlimited allowance, a deadline of 0 never expires, and --json reports `allowed` instead of `value`. Use `cast permit2 permit` for Permit2. Example: ```text cast erc20 permit $TOKEN $SPENDER 1000000 --deadline $DEADLINE \\ --account owner --rpc-url $RPC_URL --json cast erc20 permit $TOKEN $SPENDER 1000000 --deadline $DEADLINE \\ --account owner --rpc-url $RPC_URL --broadcast --async cast erc20 permit $DAI $SPENDER $(cast max-uint) --dai --deadline $DEADLINE \\ --account owner --rpc-url $RPC_URL ```"
 ---
 
 _Generated from `cast erc20-token permit --help`; see [CLI reference versions](/reference/versions). Regenerate this page instead of editing it directly._
@@ -7,10 +7,10 @@ _Generated from `cast erc20-token permit --help`; see [CLI reference versions](/
 ## cast erc20-token permit
 
 :::note[Nightly-only options]
-The [stable release used for comparison](/reference/versions) does not list `--azure`, `--tempo.pq-key` for this command.
+The [stable release used for comparison](/reference/versions) does not list `--azure`, `--dai`, `--tempo.pq-key` for this command.
 :::
 
-Sign an ERC-2612 approval without sending a transaction, or submit it with
+Sign an ERC-2612 or DAI-style approval without sending it, or submit it with
 --broadcast.
 
 The owner is the signing wallet. Amounts are in raw token units and the deadline
@@ -33,10 +33,20 @@ permit nonce is always read from the token.
 
 Uses EIP-5267 domain discovery when available. Otherwise uses name(), version
 "1", the
-RPC chain ID, and the token address. --domain-name and --domain-version override
-the name
-and version. The resulting domain must match DOMAIN_SEPARATOR() before signing.
-DAI-style permits are not supported; use `cast permit2 permit` for Permit2.
+RPC chain ID, and the token address, with the chain ID as the salt instead for
+Polygon PoS
+bridged tokens. --domain-name and --domain-version override the name and
+version. The
+resulting domain must match DOMAIN_SEPARATOR() before signing.
+
+--dai signs DAI's permit(holder, spender, nonce, expiry, allowed) instead, with
+the same
+domain resolution, falling back to getDomainSeperator() and getNonce(owner) as
+on Polygon
+PoS DAI. Its AMOUNT must be 0 to revoke or $(cast max-uint) for an unlimited
+allowance, a deadline of 0 never expires, and --json reports `allowed` instead
+of `value`.
+Use `cast permit2 permit` for Permit2.
 
 Example:
 ```text
@@ -44,6 +54,8 @@ cast erc20 permit $TOKEN $SPENDER 1000000 --deadline $DEADLINE \
     --account owner --rpc-url $RPC_URL --json
 cast erc20 permit $TOKEN $SPENDER 1000000 --deadline $DEADLINE \
     --account owner --rpc-url $RPC_URL --broadcast --async
+cast erc20 permit $DAI $SPENDER $(cast max-uint) --dai --deadline $DEADLINE \
+    --account owner --rpc-url $RPC_URL
 ```
 
 :::terminal
@@ -57,13 +69,16 @@ Usage: cast erc20-token permit [OPTIONS] --deadline <DEADLINE> <TOKEN> <SPENDER>
 
 Arguments:
   <TOKEN>
-          The ERC-2612 token contract address
+          The token contract address
 
   <SPENDER>
           The spender authorized by the permit
 
   <AMOUNT>
-          The allowance to set, in raw token units
+          The allowance to set, in raw token units.
+          
+          With --dai, 0 revokes the allowance and the maximum uint256 grants an
+          unlimited one.
 
 Options:
       --deadline <DEADLINE>
@@ -75,6 +90,12 @@ Options:
 
       --domain-version <DOMAIN_VERSION>
           Override the EIP-712 domain version (fallback: "1")
+
+      --dai
+          Sign a DAI-style permit, which sets an unlimited or zero allowance.
+          
+          The deadline becomes DAI's expiry, where 0 means the permit never
+          expires.
 
       --broadcast
           Submit the permit transaction using the signing wallet
@@ -356,9 +377,9 @@ Tempo:
       --tempo.session <SESSION_ID>
           Use a live Tempo wallet session for signing.
           
-          When set, Foundry resolves the authorization witness from
-          `$TEMPO_HOME/wallet/store.json` and signs with that Accounts access
-          key on behalf of its root account.
+          When set, Foundry resolves the authorization witness from Foundry's
+          Tempo Accounts store (`~/.foundry/tempo/store.json`) and signs with
+          that access key on behalf of its root account.
 
       --tempo.fee-token <FEE_TOKEN>
           Fee token address, numeric TIP-20 token id, or known symbol for Tempo

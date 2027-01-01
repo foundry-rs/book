@@ -10,6 +10,10 @@ _Generated from `anvil --help`; see [CLI reference versions](/reference/versions
 This reference is generated from the installed command's `--help` output. See [CLI reference versions](/reference/versions) for the exact binaries used.
 :::
 
+:::note[Nightly-only options]
+The [stable release used for comparison](/reference/versions) does not list `--fork-prefetch` for this command.
+:::
+
 A fast local Ethereum development node
 
 Examples:
@@ -331,6 +335,15 @@ Fork config:
 
       --fork-header <HEADERS>
           Headers to use for the rpc client, e.g. "User-Agent: test-agent"
+          
+          See --fork-url.
+
+      --fork-prefetch
+          Prefetch the fork state that calls and transactions read.
+          
+          Fetches the accounts and slots listed by an upstream
+          `eth_createAccessList` in batches. Each prefetch is an extra request
+          against the endpoint's rate limit.
           
           See --fork-url.
 

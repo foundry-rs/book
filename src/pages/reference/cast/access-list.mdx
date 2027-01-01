@@ -121,9 +121,9 @@ Tempo:
       --tempo.session <SESSION_ID>
           Use a live Tempo wallet session for signing.
           
-          When set, Foundry resolves the authorization witness from
-          `$TEMPO_HOME/wallet/store.json` and signs with that Accounts access
-          key on behalf of its root account.
+          When set, Foundry resolves the authorization witness from Foundry's
+          Tempo Accounts store (`~/.foundry/tempo/store.json`) and signs with
+          that access key on behalf of its root account.
 
       --tempo.fee-token <FEE_TOKEN>
           Fee token address, numeric TIP-20 token id, or known symbol for Tempo
