@@ -1,5 +1,5 @@
 ---
-description: "Verify the signature of a message Examples: - cast wallet verify --address $ADDRESS \"hello\" $SIGNATURE - cast wallet verify --address $ADDRESS --no-hash $HASH $SIGNATURE"
+description: "Verify the signature of a message With an RPC, including one from `ETH_RPC_URL` or `foundry.toml`, an address with code, such as a smart account or an EIP-7702 delegated account, is first asked through ERC-1271 `isValidSignature`, and an ERC-6492 signature of an undeployed account is checked by simulating its deployment. Examples: - cast wallet verify --address $ADDRESS \"hello\" $SIGNATURE - cast wallet verify --address $ADDRESS --no-hash $HASH $SIGNATURE - cast wallet verify --address $ACCOUNT \"hello\" $SIGNATURE --rpc-url $RPC_URL"
 ---
 
 _Generated from `cast wallet verify --help`; see [CLI reference versions](/reference/versions). Regenerate this page instead of editing it directly._
@@ -8,9 +8,18 @@ _Generated from `cast wallet verify --help`; see [CLI reference versions](/refer
 
 Verify the signature of a message
 
+With an RPC, including one from `ETH_RPC_URL` or `foundry.toml`, an address with
+code, such
+as a smart account or an EIP-7702 delegated account, is first asked through
+ERC-1271
+`isValidSignature`, and an ERC-6492 signature of an undeployed account is
+checked by
+simulating its deployment.
+
 Examples:
 - cast wallet verify --address $ADDRESS "hello" $SIGNATURE
 - cast wallet verify --address $ADDRESS --no-hash $HASH $SIGNATURE
+- cast wallet verify --address $ACCOUNT "hello" $SIGNATURE --rpc-url $RPC_URL
 
 :::terminal
 
@@ -38,8 +47,9 @@ Arguments:
           specification before signing. The data should be formatted as JSON.
 
   <SIGNATURE>
-          An ECDSA signature, a post-quantum Tempo signature, or a Tempo
-          configurable account envelope (verified via RPC)
+          An ECDSA signature, a post-quantum Tempo signature, a Tempo
+          configurable account envelope (verified via RPC), or an ERC-1271 or
+          ERC-6492 contract signature (verified via RPC)
 
 Options:
   -a, --address <ADDRESS>

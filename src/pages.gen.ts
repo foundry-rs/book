@@ -175,13 +175,13 @@ type Page =
   | { path: '/guides'; render: 'static' }
   | { path: '/guides/invariant-testing'; render: 'static' }
   | { path: '/guides/migrations/foundry-v1'; render: 'static' }
-  | { path: '/guides/mpp'; render: 'static' }
   | { path: '/guides/multi-chain-deployments'; render: 'static' }
   | { path: '/guides/mutation-testing'; render: 'static' }
   | { path: '/guides/script-ci-results'; render: 'static' }
   | { path: '/guides/stack-too-deep'; render: 'static' }
   | { path: '/guides/symbolic-testing'; render: 'static' }
   | { path: '/guides/tempo'; render: 'static' }
+  | { path: '/guides/tempo-signing'; render: 'static' }
   | { path: '/guides/upgrading-contracts'; render: 'static' }
   | { path: '/help/faq'; render: 'static' }
   | { path: '/help/troubleshooting'; render: 'static' }

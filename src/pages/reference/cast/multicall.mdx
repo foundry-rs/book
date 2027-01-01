@@ -1,5 +1,5 @@
 ---
-description: "Perform many calls in one request through Multicall3, all at the same block Prints one line per call, in order. Each call runs with Multicall3 as msg.sender, and Multicall3's own getEthBalance(address) reads native balances. Examples: - cast multicall --call \"$TOKEN::totalSupply()(uint256)\" --call \"$TOKEN::decimals()(uint8)\" - cast multicall --call \"$MULTICALL3::getEthBalance(address)(uint256):$ALICE\" -b 19000000"
+description: "Perform many calls in one request through Multicall3, all at the same block Prints one line per call, in order. Each call runs with Multicall3 as msg.sender, and Multicall3's own getEthBalance(address) reads native balances. Examples: - cast multicall --call \"$TOKEN::totalSupply()(uint256)\" --call \"$TOKEN::decimals()(uint8)\" - cast multicall --call \"$MULTICALL3::getEthBalance(address)(uint256):$ALICE\" -B 19000000"
 ---
 
 _Generated from `cast multicall --help`; see [CLI reference versions](/reference/versions). Regenerate this page instead of editing it directly._
@@ -19,7 +19,7 @@ Multicall3's own getEthBalance(address) reads native balances.
 Examples:
 - cast multicall --call "$TOKEN::totalSupply()(uint256)" --call
 "$TOKEN::decimals()(uint8)"
-- cast multicall --call "$MULTICALL3::getEthBalance(address)(uint256):$ALICE" -b
+- cast multicall --call "$MULTICALL3::getEthBalance(address)(uint256):$ALICE" -B
 19000000
 
 :::terminal
@@ -58,7 +58,7 @@ Options:
           
           [default: 0xcA11bde05977b3631167028862bE2a173976CA11]
 
-  -b, --block <BLOCK>
+  -B, --block <BLOCK>
           The block height to query at.
           
           Can also be the tags earliest, finalized, safe, latest, or pending.

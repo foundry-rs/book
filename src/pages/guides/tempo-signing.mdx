@@ -1,0 +1,112 @@
+---
+description: Sign Tempo transactions with owner keys, pay for RPC requests with a Tempo ID access key, manage MPP session deposits, and give scripts bounded access keys.
+---
+
+## Signing and paying on Tempo
+
+A Tempo account has two kinds of keys ([how Tempo accounts work](https://docs.tempo.xyz/docs/accounts/how-it-works)). Owners approve payments and every change to the account. [Access keys](https://docs.tempo.xyz/docs/accounts/access-keys) pay on their own, within a spending limit, an expiry, and call scopes that the owners set. Foundry follows the same split: you deploy and manage accounts with an owner key, and Foundry pays for RPC requests with an access key that you approve once in Tempo ID.
+
+:::note[Nightly only]
+Tempo ID login, `cast tempo session`, and the key store in `~/.foundry/tempo/` need a [nightly build](/introduction/installation) newer than December 29, 2026. Foundry v1.11.0 logs in through Tempo Wallet, which no longer answers.
+:::
+
+### Sign with an owner key
+
+Deploys, admin calls, and key management need an owner key. Use any Foundry signer: `--private-key`, a keystore with `--account`, `--ledger`, `--trezor`, or a [configurable account](/guides/tempo#accounts) whose owners reach its threshold:
+
+```bash
+$ forge create src/Counter.sol:Counter --rpc-url tempo --account dev --broadcast
+```
+
+`--browser` still works with any EVM wallet, but it no longer offers Tempo Wallet. A browser wallet signs standard EVM transactions, so Foundry refuses a `--browser` command with Tempo transaction options, such as `--tempo.fee-token`, a nonce lane, or a sponsor, before the wallet opens.
+
+### Pay for RPC requests with Tempo ID
+
+Some RPC endpoints, such as `https://rpc.mpp.tempo.xyz`, charge per request through the [Machine Payments Protocol (MPP)](https://mpp.dev). When an endpoint answers `402 Payment Required`, Foundry pays from an access key in its key store and retries the request. Authorize a key once:
+
+```bash
+$ cast tempo login
+// @log: To authorize a Foundry access key, open https://id.tempo.xyz/...
+// @log: and confirm the code ABCD-EFGH.
+```
+
+Foundry generates the key on your machine, opens Tempo ID's device page, and waits while you confirm the code with your passkey. The key may spend up to 10 PathUSD, which pays its fees, and expires after 30 days. Pass `--token` with a stablecoin's address to also let the key spend up to 10 of it, such as OUSD (`0x20c0000000000000000000006a37DA5C996874BE`) when an endpoint charges only OUSD. Pass `--chain-id 42431` for Moderato and `--no-browser` to only print the URL. See [`cast tempo login`](/reference/cast/tempo/login) for the options.
+
+You can also skip the login and make a request:
+
+```bash
+$ cast block-number --rpc-url https://rpc.mpp.tempo.xyz
+```
+
+When an endpoint on `tempo.xyz` asks for payment and no stored key can pay it, Foundry runs the same login, for the endpoint's chain and token. It does this only when stderr is a terminal and `CI` is not set. Elsewhere, the command fails and prints the `cast tempo login` command to run.
+
+When the store holds several keys, the newest key whose chain, scopes, spending limits, and expiry cover the payment pays, from its own account. Keys from [`cast tempo import-access-key`](/reference/cast/tempo/import-access-key) and [`cast wallet session create`](/reference/cast/wallet/session/create) count too. Foundry skips a key that the chain shows spent or revoked. When no other key can pay, it logs in again or prints the login command, as above.
+
+When the account cannot cover a payment, the error names the token, the chain, and the account to fund. Transfer the token to that account from any funded wallet and rerun the command. `cast keychain list` shows the accounts that hold keys. If you hold too little of the token that the endpoint charges, Foundry swaps PathUSD for it.
+
+:::note
+A Tempo ID key signs only the calls its scopes allow (stablecoin transfers, channel and swap calls), so deploys and other calls need an owner key or a [bounded key](#give-a-script-a-bounded-key).
+:::
+
+### Close session deposits
+
+An endpoint can open a session instead of charging each request. Foundry then locks a deposit in a payment channel on Tempo and pays later requests from it without another transaction. Channels never close on their own, so the unspent deposit stays locked until you close the channel:
+
+```bash
+$ cast tempo session list
+$ cast tempo session close --all --rpc-url https://rpc.mpp.tempo.xyz
+```
+
+`close` asks the endpoint's payee to close the channel, which refunds the unspent deposit at once. It pays nothing and needs the unexpired access key that opened the channel. Pass a channel ID from `list` instead of `--all` to close one channel. See [`cast tempo session`](/reference/cast/tempo/session) for the options. If the server no longer knows the channel, only the account's owner can reclaim the deposit, with `requestClose` on the escrow and `withdraw` after its 15-minute grace period.
+
+### Give a script a bounded key
+
+A bot or CI job should not hold an owner key. Create a key for it, as `BOT_KEY_ADDRESS` and `BOT_PRIVATE_KEY`, then authorize the key from an owner key with an expiry in Unix seconds, a spending limit in base units, and the calls it may make. With `ACCOUNT` set to the owner's account and `PATH_USD` to `0x20C0000000000000000000000000000000000000`, this key may transfer up to 50 PathUSD until the expiry:
+
+```bash
+$ cast wallet new --eoa  # Save its address and private key.
+$ EXPIRY=$(( $(date +%s) + 30 * 86400 ))
+$ cast keychain authorize $BOT_KEY_ADDRESS secp256k1 $EXPIRY \
+    --limit $PATH_USD:50000000 --scope $PATH_USD:transfer \
+    --rpc-url tempo --account dev
+```
+
+The job then signs for `ACCOUNT` with the key, here paying `RECIPIENT`. Fees count against the spending limit, so pass `--tempo.fee-token` with the limited token:
+
+```bash
+$ TEMPO_ACCESS_KEY=$BOT_PRIVATE_KEY TEMPO_ROOT_ACCOUNT=$ACCOUNT \
+    cast send $PATH_USD "transfer(address,uint256)" $RECIPIENT 1000000 \
+    --tempo.fee-token PathUSD --rpc-url tempo
+```
+
+A call outside the scopes fails with `CallNotAllowed`, and a payment past the limit with `SpendingLimitExceeded`, before anything is sent.
+
+Revoke the key with [`cast keychain revoke`](/reference/cast/keychain/revoke). See [keychain management](/guides/tempo#keychain-management) for limits, scopes, and offline authorizations.
+
+### Reference
+
+Foundry keeps its keys and channels in one directory:
+
+| Path | Contents |
+| --- | --- |
+| `~/.foundry/tempo/store.json` | Access keys from `cast tempo login`, `cast tempo import-access-key`, and `cast wallet session create` |
+| `~/.foundry/tempo/channels.db` | Open session channels, per endpoint |
+
+With `TEMPO_HOME` set, both live in `$TEMPO_HOME/foundry/` instead. On first use, Foundry copies the Tempo Wallet store, `~/.tempo/wallet/store.json` (or `$TEMPO_HOME/wallet/store.json`), and its channels into this directory once. The original file keeps its private keys, so delete it once nothing else uses it.
+
+| Setting | Value |
+| --- | --- |
+| Login chain | Tempo mainnet (`4217`); pass `--chain-id` for another |
+| Login limit | 10 PathUSD, and 10 of `--token` |
+| Login expiry | 30 days |
+| Session deposit | What the endpoint suggests, or 0.02 tokens; never more than 1 token |
+| Paid schemes | `https://` and `wss://` only |
+
+| Variable | Effect |
+| --- | --- |
+| `TEMPO_HOME` | Moves the key store and channels to `$TEMPO_HOME/foundry/`. |
+| `TEMPO_ID_URL` | Overrides the Tempo ID origin, `https://id.tempo.xyz`. |
+| `MPP_API_KEY` | Sent as the `x-api-key` header to every RPC endpoint, unless `--rpc-headers` sets one. Use it for an endpoint that answers `401 Unauthorized` and asks for an API key, where logging in does not help. |
+| `TEMPO_ACCESS_KEY`, `TEMPO_ROOT_ACCOUNT` | Same as `--tempo.access-key` and `--tempo.root-account`. |
+
+In nightly builds newer than December 30, 2026, the built-in `tempo` and `moderato` RPC aliases point to Tempo's public endpoints, which do not charge. An alias of the same name in `[rpc_endpoints]` takes precedence. v1.11.0 points them to the paid `rpc.mpp.tempo.xyz` and `rpc.mpp.moderato.tempo.xyz`. Pass a paid endpoint's URL to pay for requests.

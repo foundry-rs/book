@@ -53,7 +53,7 @@ export const guidesSidebar: Sidebar = {
         { text: "Tempo", link: "/guides/tempo" },
         { text: "Tempo Zones", link: "/guides/tempo-zones" },
         { text: "Monad", link: "/guides/monad" },
-        { text: "MPP-backed RPC Endpoints", link: "/guides/mpp" },
+        { text: "Signing and Paying on Tempo", link: "/guides/tempo-signing" },
       ],
     },
     {

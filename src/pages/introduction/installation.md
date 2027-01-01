@@ -87,7 +87,7 @@ $ foundryup
 
 The old `foundryup -n tempo` / `foundryup --network tempo` flow is deprecated and ignored.
 
-See the [Tempo guide](/guides/tempo) for project setup and [MPP-backed RPC endpoints](/guides/mpp) for paid RPC configuration.
+See the [Tempo guide](/guides/tempo) for project setup and [Signing and paying on Tempo](/guides/tempo-signing) for paid RPC configuration.
 
 ## Binary verification
 

@@ -1,0 +1,95 @@
+---
+description: "Ask the server's payee to close session channels and refund their unspent deposit. Signs a close for the amount the channel has already paid, with the access key that opened the channel, and sends it to the server, whose payee submits the close transaction. Nothing is paid and the access key sends no transaction. A channel is only closed when the server's session challenge pays it. A channel that the chain shows already closed is removed from the store."
+---
+
+_Generated from `cast tempo session close --help`; see [CLI reference versions](/reference/versions). Regenerate this page instead of editing it directly._
+
+## cast tempo session close
+
+:::note[Nightly only]
+This command is available in the nightly build. The [stable release used for comparison](/reference/versions) does not include it.
+:::
+
+Ask the server's payee to close session channels and refund their unspent
+deposit.
+
+Signs a close for the amount the channel has already paid, with the access key
+that opened the channel, and sends it to the server, whose payee submits the
+close transaction. Nothing is paid and the access key sends no transaction.
+
+A channel is only closed when the server's session challenge pays it. A channel
+that the chain shows already closed is removed from the store.
+
+:::terminal
+
+```bash
+$ cast tempo session close --help
+```
+
+```txt
+Usage: cast tempo session close [OPTIONS] --rpc-url <URL> [CHANNEL]
+
+Arguments:
+  [CHANNEL]
+          The channel to close
+
+Options:
+      --all
+          Close every open channel of `--rpc-url`
+
+      --rpc-url <URL>
+          The paid RPC endpoint that opened the channel
+
+      --settlement-rpc-url <URL>
+          RPC endpoint that reads channel state on chain.
+          
+          Defaults to Tempo's public RPC for the channel's chain.
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -j, --threads <THREADS>
+          Number of threads to use; also caps parallel solc processes.
+          Specifying 0 defaults to the number of logical cores
+          
+          [alias: --jobs]
+
+      --profile <PROFILE>
+          The configuration profile to use
+
+Display options:
+      --color <COLOR>
+          The color of the log messages
+
+          Possible values:
+          - auto:   Intelligently guess whether to use color output (default)
+          - always: Force color output
+          - never:  Force disable color output
+
+      --json
+          Format log messages as JSON
+
+      --md
+          Format log messages as Markdown
+
+  -q, --quiet
+          Do not print log messages
+
+  -v, --verbosity...
+          Verbosity level of the log messages.
+          
+          Pass multiple times to increase the verbosity (e.g. -v, -vv, -vvv).
+          
+          Depending on the context the verbosity levels have different meanings.
+          
+          For example, the verbosity levels of the EVM are:
+          - 2 (-vv): Print logs for all tests.
+          - 3 (-vvv): Print execution traces for failing tests.
+          - 4 (-vvvv): Print execution traces for all tests, and setup traces
+          for failing tests.
+          - 5 (-vvvvv): Print execution and setup traces for all tests,
+          including storage changes and
+            backtraces with line numbers.
+```
+
+:::
