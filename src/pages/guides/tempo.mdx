@@ -10,7 +10,7 @@ The Tempo guide is a Foundry workflow hub. It explains how Tempo capabilities sh
 
 T14 is the active hardfork on Tempo mainnet and the Moderato testnet, and the default for local Tempo execution in Foundry v1.11.0. Sections that need a certain hardfork say so. T15 is next; see [Prepare for a Tempo upgrade](#prepare-for-a-tempo-upgrade).
 
-For RPC endpoints that charge per request, see [MPP-backed RPC endpoints](/guides/mpp).
+For signing, paying for RPC requests with Tempo ID, and bounded access keys, see [Signing and paying on Tempo](/guides/tempo-signing).
 
 ## Setup and configuration
 
@@ -194,7 +194,7 @@ $ cast wallet upgrade --owner $ALICE --owner $BOB --threshold 2 --rpc-url tempo 
 ```
 
 :::warning
-You cannot undo an upgrade. Afterward, the old key can no longer sign for the account; only the owners can. Without `--owner`, the key itself becomes the only owner. Close the account's MPP payment channels first, because the old key can still spend their deposits.
+You cannot undo an upgrade. Afterward, the old key can no longer sign for the account; only the owners can. Without `--owner`, the key itself becomes the only owner. Close the account's MPP payment channels first with [`cast tempo session close`](/guides/tempo-signing#close-session-deposits), because the old key can still spend their deposits.
 :::
 
 ### Use a post-quantum key
@@ -387,7 +387,7 @@ The sponsor account defaults to the last dev account and pays with its stored fe
 
 ### Access-key and session signing
 
-For transaction-layer keychain signing, pass `--tempo.access-key` with `--tempo.root-account`. Foundry signs on behalf of the root account using the access key. For wallet sessions, use `--tempo.session` to sign with a temporary session key from `$TEMPO_HOME/wallet/store.json`.
+For transaction-layer keychain signing, pass `--tempo.access-key` with `--tempo.root-account`. Foundry signs on behalf of the root account using the access key. See [Give a script a bounded key](/guides/tempo-signing#give-a-script-a-bounded-key) for an example. For wallet sessions, use `--tempo.session` to sign with a temporary session key from Foundry's [key store](/guides/tempo-signing#reference).
 
 An access key can also be a configurable account, so that several people approve its transactions ([TIP-1111](https://tips.sh/1111)). Pass its address with `--tempo.configurable-access-key` and the account that authorized it with `--from`.
 
@@ -472,9 +472,7 @@ For support and protocol details, see the Tempo [TIP-403 overview](https://docs.
 
 Tempo accounts can authorize limited access keys, temporary sessions, and admin access keys. Foundry separates interactive wallet login, on-chain keychain management, offline authorization payloads, and transaction-layer signing.
 
-Use [`cast tempo login`](/reference/cast/tempo/login) for local key authorization against wallet.tempo. It saves keys in `$TEMPO_HOME/wallet/store.json`, where `TEMPO_HOME` defaults to `~/.tempo`, and it can print the browser URL with `--no-browser` when a browser cannot be opened.
-
-Use browser login for ordinary wallet authorization. For offline payloads, admin-key payloads, or flows that should not depend on a browser, use [`cast key-authorization`](/reference/cast/key-authorization) and [`cast keychain authorize`](/reference/cast/keychain/authorize).
+Use [`cast tempo login`](/reference/cast/tempo/login) to authorize an access key with Tempo ID that pays for RPC requests; see [Signing and paying on Tempo](/guides/tempo-signing). For keys that your own owner keys authorize, offline payloads, or admin-key payloads, use [`cast key-authorization`](/reference/cast/key-authorization) and [`cast keychain authorize`](/reference/cast/keychain/authorize).
 
 ### Keychain management
 
@@ -697,6 +695,6 @@ Use this map to jump from workflow prose to generated command output:
 - Storage credits: [`cast storage-credits`](/reference/cast/storage-credits).
 - Accounts and signing: [`cast wallet new`](/reference/cast/wallet/new), [`cast wallet owners`](/reference/cast/wallet/owners), [`cast wallet upgrade`](/reference/cast/wallet/upgrade), [`cast tempo login`](/reference/cast/tempo/login), [`cast keychain`](/reference/cast/keychain), [`cast key-authorization`](/reference/cast/key-authorization), [`cast wallet session`](/reference/cast/wallet/session), [`cast wallet session create`](/reference/cast/wallet/session/create), [`cast wallet session revoke`](/reference/cast/wallet/session/revoke).
 - Debugging: [`cast logs`](/reference/cast/logs), [`cast trace`](/reference/cast/trace), [`cast receive-policy receipt decode`](/reference/cast/receive-policy/receipt/decode), [`cast receive-policy claim`](/reference/cast/receive-policy/claim).
-- Payment-gated RPCs: [MPP-backed RPC endpoints](/guides/mpp).
+- Signing and payment-gated RPCs: [Signing and paying on Tempo](/guides/tempo-signing), [`cast tempo login`](/reference/cast/tempo/login), [`cast tempo session`](/reference/cast/tempo/session).
 
 Use generated references for flag-level syntax and this guide for how the pieces fit together.

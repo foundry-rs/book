@@ -27,6 +27,8 @@
 
     { "source": "/forge/overview", "destination": "/forge" },
 
+    { "source": "/guides/mpp", "destination": "/guides/tempo-signing" },
+
     { "source": "/forge/tests", "destination": "/forge/testing" },
     { "source": "/forge/tests/overview", "destination": "/forge/testing" },
     { "source": "/forge/tests/writing-tests", "destination": "/forge/testing" },
