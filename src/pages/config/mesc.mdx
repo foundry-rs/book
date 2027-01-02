@@ -12,12 +12,12 @@ Foundry has supported MESC since [foundry-rs/foundry#8760](https://github.com/fo
 
 ### How Foundry uses MESC
 
-When Foundry resolves an RPC endpoint (e.g. from `--fork-url`, `vm.createFork`, or `cast`), it checks sources in this order:
+When Foundry resolves an RPC endpoint from `--fork-url`, `--rpc-url`, or `eth_rpc_url`, it checks sources in this order:
 
-1. **MESC** — queried first if `MESC_PATH` is set
-2. **`[rpc_endpoints]`** in `foundry.toml` — checked as a fallback
+1. **`[rpc_endpoints]`** in `foundry.toml` — checked first
+2. **MESC** — queried if MESC is configured and no `[rpc_endpoints]` alias matches
 
-This means MESC endpoint names, chain IDs, and network names all work transparently wherever Foundry accepts an RPC URL.
+This means MESC endpoint names, chain IDs, and network names all work in these places. Fork cheatcodes such as `vm.createSelectFork` do not read MESC. Define the alias in `[rpc_endpoints]` for them.
 
 For example, if your MESC config defines an endpoint named `mainnet`, you can reference it directly:
 
@@ -68,7 +68,9 @@ A minimal `mesc.json` with a local and mainnet endpoint:
     "1": "mainnet_alchemy",
     "31337": "local"
   },
-  "network_names": {},
+  "network_names": {
+    "mainnet": "1"
+  },
   "endpoints": {
     "local": {
       "name": "local",
@@ -96,13 +98,12 @@ MESC resolves endpoint references in three ways (tried in order):
 
 ### Relationship to `[rpc_endpoints]`
 
-MESC and `[rpc_endpoints]` are complementary. MESC is checked first; if no match is found, Foundry falls back to `[rpc_endpoints]` in `foundry.toml`.
+MESC and `[rpc_endpoints]` are complementary. `[rpc_endpoints]` in `foundry.toml` is checked first; if no alias matches, Foundry queries MESC.
 
-You can continue using `[rpc_endpoints]` as before — MESC simply adds a higher-priority, cross-tool source for endpoint resolution.
+You can continue using `[rpc_endpoints]` as before — MESC simply adds a cross-tool source for names that your project does not define.
 
 ```toml [foundry.toml]
-# These are still used as a fallback if MESC is not configured
-# or if an endpoint isn't found in MESC
+# These take priority over MESC endpoints and networks with the same name
 [rpc_endpoints]
 local = "http://localhost:8545"
 ```
