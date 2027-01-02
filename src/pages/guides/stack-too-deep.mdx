@@ -47,6 +47,8 @@ function processOrder(
     uint256 amount,
     uint256 price,
     uint256 deadline,
+    address feeRecipient,
+    uint256 fee,
     bytes32 orderHash,
     uint8 v,
     bytes32 r,
@@ -65,6 +67,8 @@ struct Order {
     uint256 amount;
     uint256 price;
     uint256 deadline;
+    address feeRecipient;
+    uint256 fee;
     bytes32 orderHash;
 }
 
@@ -96,8 +100,10 @@ function calculate() external view returns (uint256) {
     uint256 d = getValue4();
     uint256 e = getValue5();
     uint256 f = getValue6();
-    // ... more variables
-    return a + b + c + d + e + f;
+    uint256 g = getValue7();
+    uint256 h = getValue8();
+    uint256 i = getValue9();
+    return a + b + c + d + e + f + g + h + i;
 }
 ```
 
@@ -110,6 +116,9 @@ struct CalcVars {
     uint256 d;
     uint256 e;
     uint256 f;
+    uint256 g;
+    uint256 h;
+    uint256 i;
 }
 
 function calculate() external view returns (uint256) {
@@ -120,7 +129,10 @@ function calculate() external view returns (uint256) {
     vars.d = getValue4();
     vars.e = getValue5();
     vars.f = getValue6();
-    return vars.a + vars.b + vars.c + vars.d + vars.e + vars.f;
+    vars.g = getValue7();
+    vars.h = getValue8();
+    vars.i = getValue9();
+    return vars.a + vars.b + vars.c + vars.d + vars.e + vars.f + vars.g + vars.h + vars.i;
 }
 ```
 
@@ -171,7 +183,8 @@ Instead of returning many values, return a struct:
 ```solidity [Before]
 // ❌ Too many return values
 function getData() external view returns (
-    uint256 a, uint256 b, uint256 c, uint256 d, uint256 e
+    uint256 a, uint256 b, uint256 c, uint256 d, uint256 e, uint256 f, uint256 g,
+    uint256 h, uint256 i, uint256 j, uint256 k, uint256 l, uint256 m
 ) {
     // Stack too deep!
 }
@@ -185,10 +198,21 @@ struct Data {
     uint256 c;
     uint256 d;
     uint256 e;
+    uint256 f;
+    uint256 g;
+    uint256 h;
+    uint256 i;
+    uint256 j;
+    uint256 k;
+    uint256 l;
+    uint256 m;
 }
 
 function getData() external view returns (Data memory) {
-    return Data({a: 1, b: 2, c: 3, d: 4, e: 5});
+    return Data({
+        a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7,
+        h: 8, i: 9, j: 10, k: 11, l: 12, m: 13
+    });
 }
 ```
 
