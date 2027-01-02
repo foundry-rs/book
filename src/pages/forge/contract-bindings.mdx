@@ -71,7 +71,7 @@ Use `--select <REGEX>` more than once to generate a narrow public surface:
 
 ```bash
 forge bind \
-  --bindings-path bindings \
+  --bindings-path treasury-bindings \
   --select '^Counter$' \
   --select '^Treasury$'
 ```
@@ -84,12 +84,15 @@ The default output is `out/bindings`. Pass `--bindings-path` to keep generated R
 
 Treat Solidity source and compiled ABIs as the source of truth. Do not edit generated Rust files by hand.
 
-During development, regenerate intentionally:
+During development, regenerate intentionally with the same crate options as the first run. Without them, `forge bind` writes a crate named `foundry-contracts`, and the `counter-bindings` dependency no longer resolves:
 
 ```bash
 forge bind \
   --bindings-path bindings \
   --select '^Counter$' \
+  --crate-name counter-bindings \
+  --crate-version 0.1.0 \
+  --crate-license MIT \
   --alloy-version 1.0 \
   --overwrite
 ```
@@ -100,11 +103,14 @@ In CI, omit `--overwrite`. If the directory already exists, `forge bind` compare
 forge bind \
   --bindings-path bindings \
   --select '^Counter$' \
+  --crate-name counter-bindings \
+  --crate-version 0.1.0 \
+  --crate-license MIT \
   --alloy-version 1.0
 cargo check --manifest-path bindings/Cargo.toml --locked
 ```
 
-Commit the generated crate's `Cargo.lock` when your repository policy permits it, or pin the dependency with `--alloy-rev`. Keep every generation option in a script or CI job so local and automated output cannot drift.
+`--locked` needs a `Cargo.lock`, which `forge bind` does not generate and `--overwrite` removes. Run `cargo generate-lockfile --manifest-path bindings/Cargo.toml` after each regeneration and commit the result, or drop `--locked` and pin alloy with `--alloy-rev` instead of `--alloy-version`. Keep every generation option in a script or CI job so local and automated output cannot drift.
 
 Only use `--skip-build` when the artifact directory is known to be current. Otherwise, stale artifacts can produce bindings that do not match the Solidity source under review.
 
@@ -119,7 +125,7 @@ cast source "$ADDRESS" \
   -d src/vendor/verified-contract
 
 forge bind \
-  --bindings-path bindings \
+  --bindings-path verified-bindings \
   --select '^VerifiedContract$' \
   --alloy-version 1.0
 ```

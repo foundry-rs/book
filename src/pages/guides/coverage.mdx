@@ -94,10 +94,10 @@ Source filters also apply to attribution output, so keep the same filters when c
 The gaps report is JSON that lists every source item the selected tests did not execute. Use it to find untested branches without parsing a terminal table or an LCOV file:
 
 ```bash
-$ forge coverage --report gaps
+$ forge coverage --report gaps --report-file coverage-gaps.json
 ```
 
-Foundry writes `coverage-gaps.json` in the project root. Use `--report-file` to choose another path. The top-level object has a schema `version` and a `files` map from each source path to its uncovered items. Foundry omits files that have no gaps. For example, a `set` function whose `else` path never ran produces these items, trimmed here:
+Without `--report-file` or a configured `report_file`, Foundry writes `coverage-gaps.json` in the project root. Pass the flag when `foundry.toml` sets `report_file`, as in the example above. Otherwise the gaps report overwrites `lcov.info`. The top-level object has a schema `version` and a `files` map from each source path to its uncovered items. Foundry omits files that have no gaps. For example, a `set` function whose `else` path never ran produces these items, trimmed here:
 
 ```json [coverage-gaps.json]
 {
@@ -136,7 +136,7 @@ Each item has a `kind` (`line`, `statement`, `branch`, or `function`), the `cont
 A gap means the selected tests never ran that item. The report does not say whether the item reverts. An agent can list the untested branches of one file and read the code at each location:
 
 ```bash
-$ jq -r '.files["src/Pricing.sol"][] | select(.kind == "branch")
+$ jq -r '.files["src/Pricing.sol"][]? | select(.kind == "branch")
     | "\(.function):\(.line_start) \(.snippet)"' coverage-gaps.json
 ```
 

@@ -41,9 +41,9 @@ function test_RevertWhen_Unauthorized() public {
 
 Upgrade to the latest `forge-std` and use the current `console.sol` signatures. Old signatures fail to compile.
 
-### Conflicting remappings now error
+### Root remappings override dependency remappings
 
-Foundry fails when remappings collide between root and dependencies. Make the root remapping explicit in `foundry.toml` and avoid duplicating it in dependencies.
+When the root project declares the same remapping as a dependency, or a broader one, Foundry uses the root target everywhere, including inside the dependency. It prints no error or warning about the conflict. Check that each root remapping points to a version that all dependencies can compile against, or keep a dependency's own copy with a [context remapping](/projects/dependencies#root-remappings-take-precedence).
 
 ### Coverage artifacts no longer persist
 
