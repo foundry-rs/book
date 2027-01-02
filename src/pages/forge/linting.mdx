@@ -26,19 +26,23 @@ The linter checks for:
 - Unused imports
 - Gas optimizations
 
+By default, only lints with high, medium, or low severity run. Naming conventions and unused imports
+are `info` lints and gas optimizations are `gas` lints, so
+[enable these severities](#severity-levels) or select a lint with `--only-lint`.
+
 ### Configuration
 
 Configure linter rules in `foundry.toml`:
 
 ```toml [foundry.toml]
 [lint]
-severity = ["high", "med", "low"]
+severity = ["high", "med", "low", "info", "gas"]
 exclude_lints = ["mixed-case-function", "custom-errors"]
 ```
 
 #### Severity levels
 
-Control which lints run by severity:
+Control which lints run by severity. The default is `["high", "med", "low"]`:
 
 ```toml [foundry.toml]
 [lint]
@@ -57,7 +61,7 @@ Disable specific lint rules globally:
 
 ```toml [foundry.toml]
 [lint]
-exclude_lints = ["mixed-case-variable", "asm-keccak256"]
+exclude_lints = ["unsafe-typecast"]
 ```
 
 ### Ignoring files
